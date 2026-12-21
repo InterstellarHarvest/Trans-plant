@@ -1,6 +1,6 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
-   CARGO HOLD — resources/demo-inventory.html canon. Styles in
+   CARGO HOLD — resources/demos/demo-inventory.html canon. Styles in
    resources/screen-inventory.css; markup is #overlay-inventory in
    index.html. Cruise's INV button calls openInventory().
 

@@ -1,7 +1,7 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
-   SHIP-TO-SHIP COMBAT — ported from resources/demo-combat.html per
-   resources/COMBAT_SYSTEM_HANDOFF.md + GAME_BIBLE.md §13.
+   SHIP-TO-SHIP COMBAT — ported from resources/demos/demo-combat.html per
+   resources/archive/COMBAT_SYSTEM_HANDOFF.md + GAME_BIBLE.md §13.
 
    Combat is an in-place mode swap on #screen-encounter: the choice
    column becomes the combat action panel, the narrative panel

@@ -1,7 +1,7 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
    STANDING ORDERS MODAL — Restoration item 5, ported from
-   resources/demo-orders.html.
+   resources/demos/demo-orders.html.
 
    Entry: window.openOrders() — opened by clicking any cell of the
    cruise readout strip (cruise.js). Markup is static in index.html

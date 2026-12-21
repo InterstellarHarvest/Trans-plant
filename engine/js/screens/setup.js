@@ -1,6 +1,6 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
-   SETUP SCREEN — migrated from resources/demo-setup.html.
+   SETUP SCREEN — migrated from resources/demos/demo-setup.html.
    Dev-controls panel and viewport-scaling harness stripped. The
    Launch button (final step's Next) now calls the engine's
    applySetupToState(sel) instead of showing an alert.

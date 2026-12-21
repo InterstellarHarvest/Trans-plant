@@ -1,6 +1,6 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
-   ENGINE-REPAIR SCENE — lifted from resources/demo-engine-repair.html
+   ENGINE-REPAIR SCENE — lifted from resources/demos/demo-engine-repair.html
    (Restoration item 1, RESTORATION_PLAN.md). The full engine-room
    fault-isolation scene: 4 hotspot microgames (breaker bank, ignition
    switches, coolant valve gauge + steam, fuel-line junction) routed

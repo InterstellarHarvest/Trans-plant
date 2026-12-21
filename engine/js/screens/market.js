@@ -1,7 +1,7 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
    MARKET MODAL — engine host wiring (Restoration item 2).
-   Ported from resources/demo-encounter.html's VENDORS/openMarket
+   Ported from resources/demos/demo-encounter.html's VENDORS/openMarket
    block. The generic modal machinery (mount/rows/log/close) is
    MarketModal in resources/shared.js — this file only provides the
    engine-side host contract:

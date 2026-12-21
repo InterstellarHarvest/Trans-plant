@@ -1,6 +1,6 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
-   FABRICATOR OVERLAY — lifted from resources/demo-fabricator.html
+   FABRICATOR OVERLAY — lifted from resources/demos/demo-fabricator.html
    (Phase 4). Local demo-state object was named STATE in the source;
    renamed FSTATE throughout. FSTATE.stock/wear/broken are live
    references onto STATE.materials/STATE.fabricator (see the FSTATE

@@ -1,6 +1,6 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
-   CRUISE SCREEN — migrated from resources/demo-cruise.html (GAME_BIBLE
+   CRUISE SCREEN — migrated from resources/demos/demo-cruise.html (GAME_BIBLE
    §18). The hub between legs: real resources/crew/crop/day data, the
    Stop Menu (region verbs → minigames / encounters), the MAP overlay.
 

@@ -1,6 +1,6 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
-   MAP GENERATION — algorithm ported from resources/demo-map.html's
+   MAP GENERATION — algorithm ported from resources/demos/demo-map.html's
    generateTrail() (weighted spine + fork placement per GAME_BIBLE
    §9), reshaped to write STATE.nodes/byId directly in the engine's
    own node shape ({id, name, description, node_type, position,

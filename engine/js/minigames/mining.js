@@ -1,6 +1,6 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
-   MINING MINIGAME — lifted from resources/demo-mining.html (Phase 4).
+   MINING MINIGAME — lifted from resources/demos/demo-mining.html (Phase 4).
    The demo's own state object is MSTATE here, so the bare identifier
    STATE resolves to the engine's global game state. The voyage's mining
    record persists on STATE.miningLifetime (saved); each visit's result

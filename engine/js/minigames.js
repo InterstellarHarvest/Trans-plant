@@ -1,6 +1,6 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
-   MINIGAMES — lifted from resources/demo-minigames.html (Phase 4).
+   MINIGAMES — lifted from resources/demos/demo-minigames.html (Phase 4).
    7 games (SCAN/ENGINE REPAIR/MEDICAL/FORAGE/SOLAR BRACE/HULL BREACH/
    SALVAGE), each a self-contained initX(container, onResult, opts)
    the game logic was already engine-ready per the earlier audit — this

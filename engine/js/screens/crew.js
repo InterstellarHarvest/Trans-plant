@@ -1,7 +1,7 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
    CREW DETAIL DOSSIER — engine port (Restoration item 4), from
-   resources/demo-crew.html. Entry: window.openCrewDetail(role) —
+   resources/demos/demo-crew.html. Entry: window.openCrewDetail(role) —
    role is a STATE.crew role string, or 'captain' for the captain's
    (reduced) dossier. Opened by clicking a cruise crew-strip slot.
 

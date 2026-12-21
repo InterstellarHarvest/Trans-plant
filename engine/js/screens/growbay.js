@@ -1,6 +1,6 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
-   GROWBAY OVERLAY — lifted from resources/demo-growbay.html (Phase 4).
+   GROWBAY OVERLAY — lifted from resources/demos/demo-growbay.html (Phase 4).
    Local demo-state object was named STATE in the source; renamed
    GSTATE throughout. Unlike mining.js's MSTATE (a fresh per-visit
    object), GSTATE is a LIVE REFERENCE to STATE.cropGrowth — every

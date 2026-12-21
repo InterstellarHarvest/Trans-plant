@@ -1,7 +1,7 @@
 /* Forage anchor registry — runtime canonical source.
  *
  * Workflow:
- *   1. Author anchors visually in resources/forage-anchor-editor.html
+ *   1. Author anchors visually in resources/demos/forage-anchor-editor.html
  *   2. Editor exports <bg_id>.json (also saves alongside the bg jpg)
  *   3. Paste the `anchors` array from that JSON into the matching entry below
  *
