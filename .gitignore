@@ -1,26 +1,51 @@
-# Source art stays off git (project rule, mirrors HHH)
+# The repository holds only what the game needs to run (owner rule,
+# 2026-12-20), plus the README and the published manual. Everything else
+# (tools/, tests, docs/RULINGS.md, registry/, the demos, notes, art
+# sources) stays on the owner's disk. Allow-list: ignore everything at the
+# top, then let the run files back in.
+/*
+!/.gitignore
+!/.github/
+!/README.md
+!/index.html
+!/engine/
+!/modules/
+!/sprites
+!/resources/
+!/docs/
+
+# resources/: the stylesheets, shared.js, fonts (with their OFL licences)
+# and the art. Not the demos, the archive or the notes.
+/resources/*
+!/resources/css/
+!/resources/shared.js
+!/resources/fonts/
+!/resources/sprites/
+
+# docs/: only the published manual (built page + PDF + its images) and the
+# README's screenshots. The manual's src/ and RULINGS.md stay local.
+/docs/*
+!/docs/manual/
+!/docs/readme/
+/docs/manual/src/
+
+# Art-pipeline files the engine never loads (the game reads only the
+# modules/ JSON and the npc / station-approach spritesheet.json files).
+/resources/sprites/interface/menu/source/
+/resources/sprites/interface/menu/RELEASE_RECORD.txt
+/resources/sprites/interface/menu/menu_leafclear_v1_manifest.json
+/resources/sprites/interface/menu/code/README.txt
+/resources/sprites/interface/menu/code/artwork-manifest.json
+/resources/sprites/crew_sprites/**/*.json
+/resources/sprites/growbay/*.json
+/resources/sprites/fabricator/*.json
+/resources/sprites/minigames/hullbreach/breaches.json
 *.psd
 **/originals/
 **/_originals/
 
-# Audio is permanently dormant in this project (design rule: no sounds)
-/sounds/
+# Notes stay local (the README is the one exception, let in above)
+*.md
+!/README.md
 
 .DS_Store
-
-# Local project notes / handoffs stay off the public repository
-*.md
-
-# …except the public README (play link + brochure)
-!/README.md
-# …and the owner rulings register that code comments cite
-!/docs/RULINGS.md
-
-# test outputs (tools/tests)
-tools/tests/*.json
-tools/tests/*.log
-tools/tests/safari/
-tools/tests/*.png
-
-# clicker soak output (tools/clicker_soak.js)
-tools/soak_out/
