@@ -75,21 +75,23 @@ flowchart TD
 
 <h3>2 · The setup wizard</h3>
 
-<p>Six quick steps, shown as pips across the top. Pick a card on the right and its flavor line appears on the left. <strong>NEXT</strong> (or <kbd>Enter</kbd>) moves on, <strong>BACK</strong> goes back, and on the first step <strong>MENU</strong> returns to the title. Each card states what it does in its green stat line, and those numbers are the game's real ones.</p>
+<p>Seven quick steps, shown as pips across the top. Pick a card on the right and its flavor line appears on the left. <strong>NEXT</strong> (or <kbd>Enter</kbd>) moves on, <strong>BACK</strong> goes back, and on the first step <strong>MENU</strong> returns to the title. Each card states what it does in its green stat line, and those numbers are the game's real ones.</p>
 
 <div class="shots">
-<figure><img src="img/play/w-wiz-trail.png" alt="Setup step 1, Choose Your Trail: Lunar, Mars and Interstellar cards with their stop counts and difficulty"><figcaption>Trail: how long, how many forks, how hard.</figcaption></figure>
-<figure><img src="img/play/w-wiz-ai.png" alt="Setup step 2, Choose Your AI: ARIA, MARV, REX, CHIP and AJOY with their passive effects"><figcaption>AI: your narrator, with one passive perk.</figcaption></figure>
-<figure><img src="img/play/w-wiz-crew.png" alt="Setup step 4, Choose Your Crew: seven crew cards with Kazuki and Dr. Vasquez selected, 2/2 selected"><figcaption>Crew: up to two specialists, or none.</figcaption></figure>
+<figure><img src="img/play/w-wiz-trail.png" alt="Setup step 1, Choose Your Trail: Lunar, Mars and Interstellar cards with their stop counts, difficulty, mishaps, hold size and harvests"><figcaption>Trail: how long, how hard, how big a hold, how many harvests.</figcaption></figure>
+<figure><img src="img/play/w-wiz-ship.png" alt="Setup step 2, Choose Your Ship: the Hermetic Seal, the Greasy Sprout and the Agri-Naught, each with two perks and one cost"><figcaption>Ship: two perks and one cost each.</figcaption></figure>
+<figure><img src="img/play/w-wiz-ai.png" alt="Setup step 3, Choose Your AI: ARIA, MARV, REX, CHIP and AJOY with their passive effects"><figcaption>AI: your narrator, with one passive perk.</figcaption></figure>
+<figure><img src="img/play/w-wiz-crew.png" alt="Setup step 5, Choose Your Crew: seven crew cards with Kazuki and Dr. Vasquez selected, 2/2 selected"><figcaption>Crew: up to two specialists, or none.</figcaption></figure>
 </div>
 
 <ul>
-<li><strong>Trail.</strong> Lunar, Mars or Interstellar (see <a href="#play-idea">The idea</a>). Longer trails mean more stops, more forks, tighter supplies and harder events.</li>
+<li><strong>Trail.</strong> Lunar, Mars or Interstellar (see <a href="#play-idea">The idea</a>). Longer trails mean more stops, more forks, tighter supplies and harder events, but a bigger hold and time for more harvests.</li>
+<li><strong>Ship.</strong> Three greenhouses that can technically fly. Each helps one way of playing and costs you something for it. See <a href="#play-ships">The three ships</a>.</li>
 <li><strong>AI.</strong> The ship computer narrates the whole voyage, comments on everything you do, and gives one passive perk. See <a href="#play-ais">The five AIs</a>.</li>
 <li><strong>Captain.</strong> That is you. Your background is what you studied, and it gives you a half-strength version of one specialist's skill, sometimes with a starting item or extra gold. See <a href="#play-captains">Captains</a>.</li>
 <li><strong>Crew.</strong> Pick up to two of seven specialists. Each one has an always-on passive skill, an active skill you trigger yourself, and choices in events that only they can unlock. Picking fewer than two asks you to confirm; picking none means flying solo. See <a href="#play-crew">Crew roles</a>.</li>
 <li><strong>Crop.</strong> What you are keeping alive: wheat, tomatoes, sweet potatoes, soybeans or zinnias. They differ in how fast they grow, how thirsty they are, what they resist and what a harvest gives. See <a href="#play-crops">Crops</a>.</li>
-<li><strong>Ship name.</strong> The ship arrives with a name from the colony registry. <strong>RE-ROLL</strong> draws another, or type your own. Then <strong>LAUNCH</strong>.</li>
+<li><strong>Ship name.</strong> The ship arrives with a name from its own registry (each ship has its own list). <strong>RE-ROLL</strong> draws another, or type your own. Then <strong>LAUNCH</strong>. During the voyage everyone calls the ship by this name.</li>
 </ul>
 
 <div class="tip"><p><strong>A good first run:</strong> the Lunar trail, any AI that amuses you, and a botanist or an engineer in the crew. Sweet potatoes or wheat forgive mistakes. Tomatoes and zinnias are for when you want drama.</p></div>
@@ -198,7 +200,7 @@ flowchart TD
 
 <h3>The cruise hub and its HUD</h3>
 
-<figure><img src="img/play/s-hub.png" alt="The cruise hub while flying: header with ship name, the ticker COMING UP ON HD 40307G, gold, cargo and map buttons and DAY 1 · 99 LEFT; the ship in the middle; ARIA's log in the right column; standing orders strip; crew strip, crop card and resource bars; a STOP button"><figcaption>The hub while flying. With the ship moving, the right-hand column is the AI log; when you stop, the Stop menu takes its place.</figcaption></figure>
+<figure><img src="img/play/s-hub.png" alt="The cruise hub while flying: header with the ship name THE DAILY SPECIAL, the ticker COMING UP ON RILLE 458, gold, cargo and map buttons and DAY 24 · 76 LEFT; the Greasy Sprout in the middle with flowering tomatoes in its dome; ARIA's log in the right column; standing orders strip; crew strip, crop card and resource bars; a STOP button"><figcaption>The hub while flying. With the ship moving, the right-hand column is the AI log; when you stop, the Stop menu takes its place.</figcaption></figure>
 
 <table>
 <tr><th>Part</th><th>What it shows and does</th></tr>
@@ -206,7 +208,7 @@ flowchart TD
 <tr><td><strong>Ticker</strong> (top middle)</td><td>What is happening right now: <code>COMING UP ON …</code> while flying, <code>STOPPED</code> at a stop, <code>TRADER IN RANGE</code> when one is nearby, and the news from a good SCAN.</td></tr>
 <tr><td><strong>Gold, cargo, map</strong></td><td>Your purse, then the crate button for the <a href="#play-screen-cargo">cargo hold</a> and the chart button for the <a href="#play-screen-map">route map</a>.</td></tr>
 <tr><td><strong>Day counter</strong> (top right)</td><td><code>DAY 1 · 99 LEFT</code>: today, and the days left before the deadline. Past the deadline it counts the days late instead.</td></tr>
-<tr><td><strong>Ship view</strong></td><td>Your ship, the starfield (faster engines, faster stars), the place you are stopped at, and alert labels when something needs attention.</td></tr>
+<tr><td><strong>Ship view</strong></td><td>Your ship, with your crop growing in it stage by stage (grey and still if it dies), the starfield (faster engines, faster stars), the place you are stopped at, and alert labels when something needs attention.</td></tr>
 <tr><td><strong>Standing orders strip</strong></td><td>ENGINES, RATIONS and the WATER split between plant and crew. Click it to open <a href="#play-screen-orders">ORDERS</a>.</td></tr>
 <tr><td><strong>AI log</strong> (right column)</td><td>Everything that happens, in your AI's voice, under day dividers. Lines with a link icon carry a real-science reference.</td></tr>
 <tr><td><strong>Crew strip</strong></td><td>Three same-size slots: the captain and up to two crew. HP (health) and MO (morale) bars; hover a bar for the exact number and, for morale, why it moved. The captain has no morale bar. Click a card for the <a href="#play-screen-crew">crew dossier</a>. An empty slot reads "vacant".</td></tr>
@@ -279,7 +281,7 @@ flowchart TD
 <figure><img src="img/play/s-orders.png" alt="The ORDERS modal: ENGINES with LIGHT SPEED, RIDICULOUS, LUDICROUS and PLAID, the arrival projection ARRIVAL · DAY 93 OF 100; RATIONS with VENDING MACHINE, STANDARD and PIG OUT; the WATER ALLOCATION slider between PLANT 50% and CREW 50%; ARIA's comment; CANCEL and APPLY"><figcaption>ORDERS. Every option comes with its own projection and an AI comment.</figcaption></figure>
 
 <ul>
-<li><strong>ENGINES</strong> sets the pace. <strong>LIGHT SPEED</strong>: crawl, burn little, the crew rests. <strong>RIDICULOUS</strong>: the default. <strong>LUDICROUS</strong>: faster, burns harder, the crew tires. <strong>PLAID</strong>: fastest, bleeds fuel and crew, and running at Plaid leg after leg heats the drive. The row projects your <strong>ARRIVAL</strong> day against the deadline, the day the fuel would run out, and the morale trend.</li>
+<li><strong>ENGINES</strong> sets the pace. <strong>LIGHT SPEED</strong>: crawl, burn little, the crew rests. <strong>RIDICULOUS</strong>: the default. <strong>LUDICROUS</strong>: faster, burns harder, the crew tires. <strong>PLAID</strong>: fastest, bleeds fuel and crew, and running at Plaid leg after leg heats the drive. The row projects your <strong>ARRIVAL</strong> day against the deadline, the day the fuel would run out, and the morale trend, all with your ship's effects counted; a SHIP line says what your ship does at that pace.</li>
 <li><strong>RATIONS</strong>: <strong>VENDING MACHINE</strong> (half rations: food lasts, morale sinks), <strong>STANDARD</strong> (morale holds), <strong>PIG OUT</strong> (extra: morale lifts, food empties fast). The row shows food per day and the day the food runs out.</li>
 <li><strong>WATER ALLOCATION</strong> splits the ship's water between the plant and the crew. Drag the slider. The marker shows what the crop needs; below it the crop is thirsty and slows, too far above it risks root rot, and starving the crew's side hurts morale and eventually health. The row projects when the plant matures and how the crew is doing.</li>
 </ul>
@@ -462,6 +464,19 @@ flowchart TD
 
 <p>The captain also brings their own pair of hands to every job, and has real health: if the captain dies, the run is over.</p>
 
+<h3 id="play-ships">The three ships</h3>
+
+<p>Every ship is a greenhouse with engines, and each one suits a way of playing. The perks are small on purpose: your trail, captain and pace still matter more than the ship. The setup card shows the real numbers.</p>
+
+<table>
+<tr><th>Ship</th><th>Good for</th><th>Perks</th><th>Cost</th></tr>
+<tr><td><strong>Hermetic Seal</strong><br>Three industrial Mason jars.</td><td>Careful flying, long trails</td><td><strong>Spare jar:</strong> the first time your crop would die, it lives on at 20 health (once a voyage). <strong>Sealed tight:</strong> the ship uses 10% less water.</td><td><strong>Heavy jars:</strong> LUDICROUS and PLAID burn 15% more fuel.</td></tr>
+<tr><td><strong>Greasy Sprout</strong><br>An old diner with the awning kept.</td><td>Flying fast</td><td><strong>Streamlined:</strong> a fast pace adds only half its extra mishap risk. <strong>Comfy booths:</strong> a fast pace tires the crew only half as much.</td><td><strong>All booths:</strong> the hold has 2 fewer slots.</td></tr>
+<tr><td><strong>Agri-Naught</strong><br>Two giant flowerpots and a watering can.</td><td>Slow flying, a big crop</td><td><strong>Big pots:</strong> the crop grows 10% faster. <strong>Watering can:</strong> the crop needs 15% less water, and what it doesn't drink stays in the tank.</td><td><strong>Clay rattles:</strong> every leg at LUDICROUS costs the crop 2 health, at PLAID 4 (never below 1).</td></tr>
+</table>
+
+<p>You can see each effect where it acts: ORDERS shows a SHIP line for the pace you are looking at, the growbay lists Big pots, the Watering can, the Spare jar and the rattle, the hold's capacity shows the booths, and the water bar's tooltip shows the sealed jars. The Records screen remembers which ship each voyage flew.</p>
+
 <h3 id="play-ais">The five AIs</h3>
 
 <p>Your AI is the voice of the whole game: the log, the bubble, the minigame briefings, the Ship's Log. Each has a personality and one passive perk.</p>
@@ -503,7 +518,7 @@ flowchart TD
 <ul>
 <li><strong>Items</strong> are things: instruments (a gas analyzer, a geiger counter, a portable drill…), consumables (fuel cells, ration bricks, water and O2 canisters, medkits, hull patches, crop treatments), trade goods worth gold, curiosities, and <strong>upgrades</strong> (a bigger fuel tank, hull plating, a shield module…). Gear takes a cargo slot each; small consumables stack several to a slot; upgrades take no slot and work as long as they are aboard. Many items open choices in events; the hold's detail panel lists where an item is used. Some story items take no slot either: papers, tokens, blueprints, the odd keepsake.</li>
 <li><strong>Materials</strong> are raw stock: metal, scrap, minerals, exotic matter and biocomponents. They come from mining, salvage, fights and events, and go into REPAIR and the fabricator, or get sold. Every 10 of a material takes one cargo slot.</li>
-<li><strong>The hold has limits.</strong> Capacity depends on the trail (and one upgrade adds more). A full hold means new finds stay behind: briefings warn you before you spend the time.</li>
+<li><strong>The hold has limits.</strong> Capacity depends on the trail and the ship (and one upgrade adds more). A full hold means new finds stay behind: briefings warn you before you spend the time.</li>
 </ul>
 
 <h3 id="play-species">Species space and stations</h3>
@@ -764,7 +779,7 @@ stateDiagram-v2
 </pre><figcaption>The lifecycle of a voyage. Accepting a failure that offers a way on carries on from where it struck: a stop it interrupted on the way in still plays; otherwise you are back at the hub.</figcaption></figure>
 
 <h3>Setup and the departure</h3>
-<p>The setup wizard collects the trail, the AI, the captain's background, up to two crew, the crop and the ship's name (left blank, the ship draws one). LAUNCH turns those choices into a fresh state: the trail's starting supplies, everyone at full health, each crew member at the trail's starting morale, the captain's starting bonus, a small default loadout, and a freshly generated map. Just before the map is built, LAUNCH rolls the <strong>voyage species</strong>: one of the six alien species, whose space this run crosses (see <a href="#eng-species">Species space</a>). About a third of voyages also quietly load a <strong>stowaway</strong>, who stays hidden for now.</p>
+<p>The setup wizard collects the trail, the ship (one of three, ruling 149), the AI, the captain's background, up to two crew, the crop and the ship's name (left blank, it draws one from the ship's own list). LAUNCH turns those choices into a fresh state: the trail's starting supplies, everyone at full health, each crew member at the trail's starting morale, the captain's starting bonus, a small default loadout, and a freshly generated map. Just before the map is built, LAUNCH rolls the <strong>voyage species</strong>: one of the six alien species, whose space this run crosses (see <a href="#eng-species">Species space</a>). About a third of voyages also quietly load a <strong>stowaway</strong>, who stays hidden for now.</p>
 <p>Then the departure plays: the AI names the voyage species in the log, and one launch event plays at Earth Orbital Station on day 0. Its Continue opens the hub, stopped at the station, with the Stop menu up, exactly like every later stop.</p>
 
 <h3>The loop: stop, resume, arrive</h3>
@@ -827,7 +842,7 @@ flowchart LR
   <tr><td>Map and position</td><td>Every stop and its connections, who lives at each station and which keep a back room, the voyage species, where you are, where you've been, and any events a SCAN locked in ahead.</td></tr>
   <tr><td>Day and deadline</td><td>Days elapsed, the trail's deadline, and the fraction of a day carried from leg to leg.</td></tr>
   <tr><td>Standing orders</td><td>Pace, rations and the water split between crop and crew.</td></tr>
-  <tr><td>Ship systems</td><td>Fabricator wear (and a print in progress), drive heat from PLAID burns.</td></tr>
+  <tr><td>Ship systems</td><td>Which of the three ships this is and whether its spare jar is spent, fabricator wear (and a print in progress), drive heat from PLAID burns.</td></tr>
   <tr><td>Event memory</td><td>Which one-time events have happened, when each repeatable event last fired, the hard-event streak, the post-combat window, which NPC each event rolled.</td></tr>
   <tr><td>The log</td><td>The Ship's Log journal, plus what the AI has already said (tips, callbacks, warnings) so it doesn't repeat itself.</td></tr>
 </table>
@@ -1071,7 +1086,7 @@ flowchart TD
 <ul>
   <li><strong>Food</strong> depends on rations (VENDING MACHINE eats half, PIG OUT half again as much), on mouths to feed (the captain, each crew member, any passengers; the engineer eats for two, though a newcomer in the engineer's role eats like anyone else), and is trimmed by a chef aboard and an insulated cargo bay.</li>
   <li><strong>Air</strong> is a slow draw set by the trail. An O2 recycler halves it, and a healthy crop makes some of the air itself.</li>
-  <li><strong>Water</strong> is one tank that both crop and crew drink from, at the trail's rate. The <strong>water split</strong> in Orders decides how it's shared. A botanist or a water purifier saves some of the crop's share, and the tank feels that saving.</li>
+  <li><strong>Water</strong> is one tank that both crop and crew drink from, at the trail's rate. The <strong>water split</strong> in Orders decides how it's shared. A botanist, a water purifier or the Agri-Naught's watering can saves some of the crop's share, and the tank feels that saving. The Hermetic Seal's sealed jars take 10% off the whole draw.</li>
 </ul>
 
 <h3>The water split, both sides</h3>
@@ -1096,10 +1111,10 @@ flowchart TD
   Chk -->|"all fine"| Arr["Arrive at the stop"]
 </pre><figcaption>What one RESUME costs. The final hop into the destination can't fail you for an empty tank: you made it.</figcaption></figure>
 
-<p>Each trail has a travel-day budget and a fuel budget, spread evenly over the legs you'll actually fly (a fork's detour included). Pace scales both: faster means fewer days and more fuel. LIGHT SPEED takes 1.35× the days for 0.6× the fuel; LUDICROUS 0.78× the days for 1.8× the fuel; PLAID 0.55× the days for 4× the fuel (ruling 148: at 3× PLAID ran dry, let the Adrift scene refuel it from the hull plating, and was still the best way to play). PLAID also builds up <strong>drive heat</strong>: each PLAID leg in a row makes a strain more likely (the chance doubles each time), a slower leg cools it a step, and LIGHT SPEED rests it fully. A strain means the next stop draws an engine-strain event.</p>
+<p>Each trail has a travel-day budget and a fuel budget, spread evenly over the legs you'll actually fly (a fork's detour included). Pace scales both: faster means fewer days and more fuel. LIGHT SPEED takes 1.35× the days for 0.6× the fuel; LUDICROUS 0.78× the days for 1.8× the fuel; PLAID 0.55× the days for 4× the fuel (ruling 148: at 3× PLAID ran dry, let the Adrift scene refuel it from the hull plating, and was still the best way to play). The ship adjusts these (ruling 149): the Hermetic Seal's heavy jars burn 1.15× the fuel at LUDICROUS and PLAID, the Greasy Sprout feels only half of a fast pace's extra tiredness, and the Agri-Naught's clay pots cost the crop 2 health a leg at LUDICROUS and 4 at PLAID. No ship makes a fast pace cheaper. PLAID also builds up <strong>drive heat</strong>: each PLAID leg in a row makes a strain more likely (the chance doubles each time), a slower leg cools it a step, and LIGHT SPEED rests it fully. A strain means the next stop draws an engine-strain event.</p>
 
 <h3 id="eng-mishaps">Mishaps</h3>
-<p>Every leg also rolls for a <strong>mishap</strong> (ruling 142): something nobody chose, from a list of 21 in <code>modules/mishaps/mishaps.json</code>, rolled by <code>engine/js/mishaps.js</code>. The base chance is 6% a leg on Lunar, 8% on Mars and 9% on Interstellar, times the pace (×0.7 at LIGHT SPEED up to ×1.7 at PLAID). There's never one on two legs running, and never on the leg into the destination. Each mishap has three tiers; how often each comes depends on the trail (Lunar 72% minor, 26% moderate, 2% severe; Mars 40/42/18; Interstellar 24/44/32), and their costs scale by trail too. A tier can have a <em>fixed</em> version that plays instead when the right role is aboard and comes through: a crew specialist always, a captain of that background or a wounded specialist half the time. The engineer covers the hull, the air and the tanks, the pilot fuel, the chef the galley and the stores, the botanist the growbay.</p>
+<p>Every leg also rolls for a <strong>mishap</strong> (ruling 142): something nobody chose, from a list of 21 in <code>modules/mishaps/mishaps.json</code>, rolled by <code>engine/js/mishaps.js</code>. The base chance is 6% a leg on Lunar, 8% on Mars and 9% on Interstellar, times the pace (×0.7 at LIGHT SPEED up to ×1.7 at PLAID; the Greasy Sprout counts only half of a fast pace's extra, so ×1.35 at PLAID). There's never one on two legs running, and never on the leg into the destination. Each mishap has three tiers; how often each comes depends on the trail (Lunar 72% minor, 26% moderate, 2% severe; Mars 40/42/18; Interstellar 24/44/32), and their costs scale by trail too. A tier can have a <em>fixed</em> version that plays instead when the right role is aboard and comes through: a crew specialist always, a captain of that background or a wounded specialist half the time. The engineer covers the hull, the air and the tanks, the pilot fuel, the chef the galley and the stores, the botanist the growbay.</p>
 <p>The hull changes the odds (ruling 143). Below 50 hull the chance of a mishap is ×1.5, hull mishaps count three times over in the draw, and severe tiers ×1.5. Below 25 those become ×2.4, six times over, and ×3. The popup must be acknowledged (no ✕, no ESC), the Ship's Log records it in red, and a reload shows the same popup without applying anything twice.</p>
 
 <h3>Wear</h3>
@@ -1239,6 +1254,7 @@ stateDiagram-v2
   <li><strong>Tending</strong>: whoever tends the bay adds growth (a botanist most, and a bonus to the yield).</li>
   <li><strong>Talking to it</strong>: after a station botanist's advice, a small lasting growth bonus.</li>
   <li><strong>Pests</strong>: slow growth and steadily eat health until treated.</li>
+  <li><strong>The ship</strong> (ruling 149): the Agri-Naught's big pots add 10% growth and its watering can lowers the crop's water need 15% (both listed as rows); at LUDICROUS or PLAID its rattling pots cost health each leg (shown as a row while that pace is set); the Hermetic Seal lists its spare jar until it is spent.</li>
 </ul>
 <p>Each crop has its own weaknesses and strengths that scale these (fragile zinnias, water-sensitive tomatoes, slow-recovering sweet potatoes, wheat's vulnerability to blight, soybeans that recover faster after pests). Tomatoes are also drama-prone: now and then a leg brings a small growbay incident that nudges their health or the crew's mood either way.</p>
 
@@ -1260,7 +1276,7 @@ flowchart LR
 <p>At full growth the crop is ready. Harvest (from the growbay or the crop card) pays its yield: food for most crops (anything past a full store is packed into ration bricks, if there's room), morale for zinnias. The bay replants at once and starts a new cycle.</p>
 
 <h3>The crop dying</h3>
-<p>If health reaches zero, the crop-dead failure appears. It offers <strong>Keep flying</strong>. Accepting turns on a lasting "crop dead" situation, so a few aftermath events can appear, and the arrival will be <em>hollow</em> no matter how well the rest went.</p>
+<p>Only the daily tick can take a crop's health to zero (an event or mishap that hurts the crop stops at 1). On the Hermetic Seal, the first time that happens the spare jar steps in: the crop lives on at 20 health and the log says so. Once a voyage. Otherwise, if health reaches zero, the crop-dead failure appears. It offers <strong>Keep flying</strong>. Accepting turns on a lasting "crop dead" situation, so a few aftermath events can appear, and the arrival will be <em>hollow</em> no matter how well the rest went.</p>
 
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <h2 id="eng-map">The map</h2>
@@ -1541,7 +1557,7 @@ flowchart LR
 
 
 <footer style="margin-top:64px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px">
-  Trans-plant manual · generated from the game at <code>5e6c42c</code> on 2026-11-09.
+  Trans-plant manual · generated from the game at <code>b6fbaf5</code> on 2026-12-21.
 </footer>
 
 </div>

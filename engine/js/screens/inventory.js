@@ -667,7 +667,7 @@ function invUpdateReadouts() {
   slots.dataset.tipTitle = 'CARGO SLOTS';
   slots.dataset.tipDescription = gear + ' gear · ' + mats + ' materials. Stackables (consumables and every material) cost a fraction of a slot per unit, rounded up per stack. The crop lives in the growbay, not the hold.';
   slots.dataset.tipRows = JSON.stringify([{ label: 'Gear', value: String(gear) }, { label: 'Materials', value: String(mats) },
-    { label: 'Capacity', value: parts.base + (parts.bonus ? ' + ' + parts.bonus + ' bay' : '') }]);
+    { label: 'Capacity', value: parts.base + (parts.ship ? (parts.ship < 0 ? ' \u2212 ' + (-parts.ship) + ' booths' : ' + ' + parts.ship + ' ship') : '') + (parts.bonus ? ' + ' + parts.bonus + ' bay' : '') }]);
   invRollGold(Math.round(STATE.goldAmount || 0));
 }
 // Earthbound-style rolling counter (demo animateGoldTo): ease-out over

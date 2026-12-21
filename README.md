@@ -39,6 +39,7 @@ funnier than a trip this doomed has any right to be.
 |---|---|
 | **500** hand-written events | so a run rarely repeats itself |
 | **3** trails | from a gentle lunar hop to ten months past the edge of the charts |
+| **3** ships | a truck full of Mason jars, a retired diner, and two flowerpots with engines |
 | **7** species | each with its own grammar, its own customs, and its own idea of a bribe |
 | **11** multi-stop quests | five that can turn up on any run, and one for each alien species, offered only in its space |
 | **5** ship AIs, **10** captains, **7** crew | and a lot of strong opinions about each other |
@@ -59,6 +60,12 @@ funnier than a trip this doomed has any right to be.
 Each trail is a freshly generated map of stations, planets, derelicts,
 asteroid fields, nebulae, anomalies and the void. Forks in the route are
 real decisions, and there's no going back.
+
+## Pick a ship. They're all greenhouses. Technically they all fly.
+
+- **Hermetic Seal**: apparently, three industrial-sized Mason jars are sufficient to save humanity. The lids are on very tight. A spare jar saves your crop once and the water lasts longer, but the jars are heavy to push.
+- **Greasy Sprout**: a decommissioned interstellar diner converted into a greenhouse. They kept the awning. Built to fly fast without falling apart, with comfy booths for the crew, and no room left for cargo.
+- **Agri-Naught**: two enormous terracotta flowerpots strapped to a spacecraft, complete with an external watering can. The crop grows faster and drinks less, but the pots rattle if you push it.
 
 ## Assemble the worst possible dream team
 
@@ -85,7 +92,7 @@ mission exactly once, if you remember to use it.
 sweet potato, soybean, or a zinnia. The zinnia feeds no one. It just makes
 everybody feel better, which out here counts for a lot.
 
-**Then name your ship.** Leave it blank and the ship picks one for itself.
+**Then name your ship.** Each ship comes with its own registry of names. Leave it blank and the ship picks one for itself.
 You can do better. You can also do much worse.
 
 ---

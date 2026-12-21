@@ -1,32 +1,89 @@
 {
   "_meta": {
-    "description": "Ship definitions. One ship in the base game — the colony transport, upgraded by items in cargo (ship upgrades activate passively while held). Ship stats are set per trail in map_rules.json. The engine reads name_pool (the run's ship name) and base_stats.cargo_capacity_base (the cargo fallback when a trail sets no cargo_capacity).",
-    "design_note": "There is one ship. The player does not choose it. They are already on it. The ship has a name — generated from name_pool at run start — which the ship computer refers to it by for the entire run. The name is always slightly wrong for what the ship actually is."
+    "description": "Ship definitions (ruling 149). The player picks one of three ships at setup, right after the trail. Each ship has its own art (resources/sprites/ships/<key>/: default.png is the empty ship, <crop>/1-4.png the plant layer for each growth stage) and its own name_pool (the run's name, pre-filled on the Ship Name step). The setup card text lives in setup.js and reads its numbers from `effects` here (one source of truth). The ship's model is never named during play; the Records screen shows it after the name.",
+    "effects_note": "Every effect is optional. spare_jar_health: the first time the crop would die, it is saved at this health instead (once per run). water_draw_mult: the ship's daily water draw. crop_water_mult: the crop's water need (as the botanist and the purifier: a lower ideal split, and the crop's unused share stays in the tank). pace_fuel_mult: { paceId: mult } on that pace's fuel per leg. speed_mishap_scale: the share of a pace's extra mishap odds (pace_mult above 1) that applies. speed_drain_scale: the share of a pace's extra crew tiredness (drainMult above 1) that applies. cargo_delta: hold slots added (negative takes them away). crop_growth_pct: a growth modifier in the growbay, in percent. speed_crop_damage: { paceId: health } the crop loses on each leg flown at that pace (never below 1).",
+    "design_note": "Each ship helps one style of play and has one cost that works against that style. Numbers stay small (8-25%): the trail, captain and pace matter more than the ship. The ship's name is the run's name and is always slightly wrong for what the ship actually is."
   },
-
   "ships": [
     {
-      "id": "ship_colony_transport_001",
+      "id": "ship_hermetic_seal",
+      "key": "hermetic_seal",
       "active": true,
-      "name": "Colony Transport (Class C)",
-
-      "base_stats": {
-        "cargo_capacity_base": 8
+      "name": "Hermetic Seal",
+      "effects": {
+        "spare_jar_health": 20,
+        "water_draw_mult": 0.9,
+        "pace_fuel_mult": {
+          "ludicrous": 1.15,
+          "plaid": 1.15
+        }
       },
-
       "name_pool": [
-        "The Considered Decision",
-        "Second Thoughts",
-        "The Working Title",
-        "Provisional Name Pending",
-        "The Best Available Option",
-        "The Greenfield",
-        "Adequate",
-        "The Optimistic Filing",
-        "Forward Motion",
-        "The Committed Course",
-        "Last Resort (Pre-emptive)",
-        "The Reasonable Bet"
+        "Best Before",
+        "Mind the Lid",
+        "Fresh Pressed",
+        "Righty Tighty",
+        "Shelf Stable",
+        "The Pickled Prospect",
+        "Vacuum Packed",
+        "Do Not Shake",
+        "The Preserving Instinct",
+        "Contents Under Pressure",
+        "Tamper Evident",
+        "Keep Refrigerated (Optional)"
+      ]
+    },
+    {
+      "id": "ship_greasy_sprout",
+      "key": "greasy_sprout",
+      "active": true,
+      "name": "Greasy Sprout",
+      "effects": {
+        "speed_mishap_scale": 0.5,
+        "speed_drain_scale": 0.5,
+        "cargo_delta": -2
+      },
+      "name_pool": [
+        "The Daily Special",
+        "Bottomless Cup",
+        "Table for Three",
+        "Over Easy",
+        "The Blue Plate",
+        "Hash Brown Horizon",
+        "Sunny Side Up",
+        "The Short Order",
+        "Kitchen's Closed",
+        "The Second Helping",
+        "No Substitutions",
+        "Order Up"
+      ]
+    },
+    {
+      "id": "ship_agri_naught",
+      "key": "agri_naught",
+      "active": true,
+      "name": "Agri-Naught",
+      "effects": {
+        "crop_growth_pct": 10,
+        "crop_water_mult": 0.85,
+        "speed_crop_damage": {
+          "ludicrous": 2,
+          "plaid": 4
+        }
+      },
+      "name_pool": [
+        "Repotted",
+        "Well Watered",
+        "Drainage Holes Optional",
+        "The Root Bound",
+        "Full Sun",
+        "Terra Cotta Firma",
+        "Partial Shade",
+        "Potting Mix",
+        "The Late Bloomer",
+        "Hardy Annual",
+        "Overwintered",
+        "Do Not Overwater"
       ]
     }
   ]

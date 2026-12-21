@@ -173,7 +173,7 @@
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 380px; height: calc(380px * 135 / 380);
   background-size: contain; background-position: center; background-repeat: no-repeat;
-  background-image: url('../sprites/ships/default.png');
+  /* The picked ship's empty hull is set by cruise.js syncShipSprite (ruling 149). */
   image-rendering: pixelated;
   font-size: 0; color: transparent;
   filter: drop-shadow(0 0 12px rgba(127,127,92,0.25)); /* demo c-ship-glow-alpha .25 */
@@ -187,6 +187,14 @@
 /* Ship-bob halts when stopped — parked in space (the starfield's
    deceleration does the rest). */
 body.stop-active #ship-silhouette, body.event-active #ship-silhouette { animation-play-state: paused; }
+/* The plant on its own layer over the hull (ruling 149), so a dead crop
+   greys out alone, as the growbay's .plant-sprite.dead does. */
+#ship-plant {
+  position: absolute; inset: 0;
+  background-size: contain; background-position: center; background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+#ship-plant.dead { filter: grayscale(0.9) brightness(0.55); }
 
 /* Scene alert — amber line fading in at the top of the scene, at the
    demo's 24px (the cruise HUD pill it used to clear is gone, owner

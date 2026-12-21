@@ -794,7 +794,7 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
               <div class="action-banner-bar"><div class="action-banner-fill" id="action-banner-fill"></div></div>
             </div>
             <div id="wait-flash"><div class="wait-flash-label"></div></div>
-            <div id="ship-silhouette"></div>
+            <div id="ship-silhouette"><div id="ship-plant"></div></div>
             <!-- Who rides along without a crew place (ruling 126; cruise.js). -->
             <div id="cruise-passengers"></div>
             <!-- The AI's speech bubble at a stop (ruling 91; cruise.js syncAiBubble). -->
@@ -1879,6 +1879,8 @@ const STATE = {
   captain:      null, // captain background (also a role name — grants a discounted crew skill)
   crop:         null, // crop id selected at setup, for growbay
   shipName:     null,
+  shipModel:    null, // ruling 149: ships.json key (hermetic_seal / greasy_sprout / agri_naught)
+  spareJarUsed: false, // ruling 149: the spare jar has saved the crop this run
   items:        [],   // item ids in cargo
   itemValues:   {},   // trade goods with a sell_range: shortId → [rolled value of copy 1, copy 2, …] (syncItemValues)
   materials:    {},   // material id -> quantity (mining/salvage yields, fabricator inputs)
@@ -1932,7 +1934,7 @@ const STATE = {
 const SAVE_KEY = 'transplant_save_v1';
 const SAVED_FIELDS = [
   'trail', 'mapName', 'destination', 'nodes', 'currentId',
-  'crew', 'captain', 'crop', 'shipName', 'items', 'materials', 'goldAmount',
+  'crew', 'captain', 'crop', 'shipName', 'shipModel', 'spareJarUsed', 'items', 'materials', 'goldAmount',
   'resources', 'daysElapsed', 'baseDays', 'activeAI',
   'hardStreak', 'pityRelief', 'npcCache', 'crewHP', 'shipLog',
   'crewMorale', 'moraleWarned', // per-crew morale + who is warned at 0 (owner ruling 15)
@@ -2044,7 +2046,7 @@ function loadRun(key) {
   for (const k of SAVED_FIELDS) if (k in snap) STATE[k] = snap[k];
   // A save from before a field existed must not inherit the run that was
   // in memory (Continue after a finished run kept its callbacks/carry).
-  const FRESH = { pendingMishap: () => null, mishapLastLeg: () => null, mishapCount: () => 0, tradersMet: () => ({}), flagFirstSeen: () => ({}), calledBack: () => [], lastCallbackLeg: () => null, dayCarry: () => 0, soilSurveys: () => 0, researchReady: () => true, researchKey: () => null, crisisPatient: () => null, scanIntelEvent: () => null, itemValues: () => ({}), itemPickups: () => ({}), crafted: () => ({}), plaidLegs: () => 0, engineStrain: () => false, tipsShown: () => [], pendingArrival: () => null, waitInProgress: () => null, eventDraws: () => ({}), itemSeq: () => 0, materialPickups: () => ({}), artSeed: rollArtSeed, traderAt: () => ({}), forcedEvent: () => null, alertedNode: () => null, passengers: () => [], stationVisit: () => null, eventLastStop: () => ({}), captainHP: () => 100, moraleWhy: () => ({}) }; // traderAt/forcedEvent: cruise.js; captainHP: pre-ruling-29 saves start the captain at full HP
+  const FRESH = { pendingMishap: () => null, mishapLastLeg: () => null, mishapCount: () => 0, tradersMet: () => ({}), flagFirstSeen: () => ({}), calledBack: () => [], lastCallbackLeg: () => null, dayCarry: () => 0, soilSurveys: () => 0, researchReady: () => true, researchKey: () => null, crisisPatient: () => null, scanIntelEvent: () => null, itemValues: () => ({}), itemPickups: () => ({}), crafted: () => ({}), plaidLegs: () => 0, engineStrain: () => false, tipsShown: () => [], pendingArrival: () => null, waitInProgress: () => null, eventDraws: () => ({}), itemSeq: () => 0, materialPickups: () => ({}), artSeed: rollArtSeed, traderAt: () => ({}), forcedEvent: () => null, alertedNode: () => null, passengers: () => [], stationVisit: () => null, eventLastStop: () => ({}), captainHP: () => 100, moraleWhy: () => ({}), shipModel: () => SHIP_DEFAULT, spareJarUsed: () => false }; // traderAt/forcedEvent: cruise.js; captainHP: pre-ruling-29 saves start the captain at full HP
   for (const [k, mk] of Object.entries(FRESH)) if (!(k in snap)) STATE[k] = mk();
   STATE.visited = new Set(snap.visited || []);
   STATE.flags = new Set(snap.flags || []);
@@ -2178,6 +2180,7 @@ function loadRun(key) {
    TITLE → SETUP → CRUISE handoff
    ──────────────────────────────────────────────────────────────── */
 function startNewGame() {
+  if (typeof window.setupRefresh === 'function') window.setupRefresh();
   showScreen('screen-setup');
 }
 
@@ -2221,8 +2224,10 @@ function applySetupToState(sel) {
     const cropDef = (MOD.crops && MOD.crops.crops || []).find(c => c.id === 'crop_' + sel.crop);
     STATE.cropGrowth = { growth: 0, health: (cropDef && cropDef.starting_health) || 80, pest: false, waterPlant: 50, tenderId: 'none', day: 0, lastTickDay: 0 };
   }
-  // ships.json: "the ship has a name — generated from name_pool at run
-  // start". A blank name field draws one.
+  // Ruling 149: the ship the player picked (ships.json key) — its art,
+  // effects and name pool. A blank name field draws from its pool.
+  { const v = sel.vessel ? shipDef(sel.vessel) : null; STATE.shipModel = v ? v.key : SHIP_DEFAULT; }
+  STATE.spareJarUsed = false;
   const namePool = shipNamePool();
   STATE.shipName  = (sel.ship && String(sel.ship).trim()) || (namePool.length ? namePool[Math.floor(Math.random() * namePool.length)] : 'The Ship');
 
@@ -2341,7 +2346,7 @@ function materialNameOf(id) {
   return (m && m.name) || (id.charAt(0).toUpperCase() + id.slice(1));
 }
 
-function cargoCapacity() { const p = cargoCapacityParts(); return p.base + p.bonus; }
+function cargoCapacity() { const p = cargoCapacityParts(); return p.base + p.ship + p.bonus; }
 // { base, bonus }: the hold's base plus every held upgrade's items.json
 // slot_bonus (Bible §14.1 slots_total; the cargo bay's +5 — it was a
 // hard-coded 5). The inventory's slot readout breaks it down.
@@ -2353,7 +2358,9 @@ function cargoCapacityParts() {
     && MOD.ships.ships[0].base_stats.cargo_capacity_base) || 8;
   let bonus = 0;
   for (const id of new Set(STATE.items)) { const d = itemDef(id); if (d && Number.isFinite(d.slot_bonus)) bonus += d.slot_bonus; }
-  return { base, bonus };
+  // Ruling 149: the ship's own hold (cargo_delta; the booths take two).
+  const ship = shipEffect('cargo_delta');
+  return { base, ship: Number.isFinite(ship) ? ship : 0, bonus };
 }
 
 /* Would the hold still fit without one `id`? Only the cargo bay can
@@ -4369,6 +4376,20 @@ function ordersChanges(o) {
 // PLAID leg rolls engineStrainChance(heat); a slower leg cools it a step,
 // LIGHT SPEED to zero. Returns whether this leg strained the drive.
 function engineStrainChance(heat) { return heat > 0 ? Math.min(ENGINE_STRAIN_MAX, ENGINE_STRAIN_BASE * Math.pow(2, heat - 1)) : 0; }
+// Ruling 149: a ship whose pots rattle at speed (speed_crop_damage) costs
+// the living crop health on every leg flown at that pace, never below 1
+// (as an event's crop harm: the daily tick is what kills).
+function shipRattle() {
+  const dmg = shipEffect('speed_crop_damage.' + ordersPace().id);
+  const cg = STATE.cropGrowth;
+  if (!Number.isFinite(dmg) || dmg <= 0 || !STATE.crop || !cg) return;
+  if (typeof window.tickCropGrowth === 'function') window.tickCropGrowth(); // caught up to today first
+  if (!(cg.health > 1)) return;
+  const h0 = cg.health;
+  cg.health = clamp(h0 - dmg, 1, 100);
+  noteCropSwing(cg.health - h0);
+  window.pushCruiseLog('\u25c6 The pots rattle the whole burn. Crop \u2212' + Math.round(h0 - cg.health) + ' health.');
+}
 function rollEngineStrain(paceId) {
   const heat = STATE.plaidLegs || 0;
   if (paceId !== 'plaid') { STATE.plaidLegs = paceId === 'light' ? 0 : Math.max(0, heat - 1); return false; }
@@ -4385,7 +4406,7 @@ function ensureOrders() {
   }
   return STATE.orders;
 }
-function ordersPace()    { const o = ensureOrders(); return ORDERS_PACE.find(p => p.id === o.pace) || ORDERS_PACE[1]; }
+function ordersPace()    { const o = ensureOrders(); return paceDef(ORDERS_PACE.find(p => p.id === o.pace) || ORDERS_PACE[1]); } // ruling 149: with the ship's effects
 function ordersRations() { const o = ensureOrders(); return ORDERS_RATIONS.find(r => r.id === o.rations) || ORDERS_RATIONS[1]; }
 
 /* One write point for the water split — keeps orders.waterSplit and
@@ -4413,7 +4434,8 @@ function cropWaterNeed() {
   // the water purifier's passive −10%.
   return cropWaterNeedBase()
     * (1 - roleAmount('botanist', 'crop_water_modifier', 'crop_water_modifier', 0.85, true))
-    * (STATE.items.includes('water_purifier') ? PURIFIER_CROP_WATER_MULT : 1);
+    * (STATE.items.includes('water_purifier') ? PURIFIER_CROP_WATER_MULT : 1)
+    * (shipEffect('crop_water_mult') ?? 1); // ruling 149: the Agri-Naught's watering can
 }
 
 /* Station botanist (event_station_012, owner ruling 2026-10-11). Their
@@ -4553,9 +4575,72 @@ function resMax(k) {
   if (b && Number.isFinite(b[k]) && (k === 'fuel' || k === 'hull' || k === 'food')) max += b[k];
   return max;
 }
-function shipNamePool() {
-  const ship = ((MOD.ships && MOD.ships.ships) || []).find(x => x.active !== false);
+/* Ruling 149: three ships (ships.json). The player picks one at setup;
+   its `effects` nudge numbers the engine already has (pace, water, hold,
+   crop) and the setup card reads them. STATE.shipModel is its key; a
+   save from before the choice flies the default. */
+const SHIP_DEFAULT = 'hermetic_seal';
+function shipDefs() { return ((MOD.ships && MOD.ships.ships) || []).filter(x => x.active !== false); }
+function shipDef(key) {
+  const all = shipDefs();
+  const k = key === undefined ? STATE.shipModel : key;
+  return all.find(x => x.key === k) || (key === undefined ? (all.find(x => x.key === SHIP_DEFAULT) || all[0] || null) : null);
+}
+// A ship effect (a dotted path into `effects`), or null when it has none.
+function shipEffect(path, key) {
+  const d = key === undefined ? shipDef() : shipDef(key);
+  const v = d && pathOf(d.effects, path);
+  return v === undefined ? null : v;
+}
+function shipNamePool(key) {
+  const ship = key === undefined ? shipDef() : shipDef(key);
   return (ship && Array.isArray(ship.name_pool)) ? ship.name_pool.slice() : [];
+}
+// The art folder (resources/sprites/ships/<key>/).
+function shipArtKey(key) { const d = key === undefined ? shipDef() : shipDef(key); return d ? d.key : SHIP_DEFAULT; }
+/* A pace row with the ship's effects on it (ruling 149): pace_fuel_mult on
+   that pace's fuel, and
+   speed_drain_scale on the tiredness a hard burn adds (drainMult above 1).
+   Takes an ORDERS_PACE index, id or row. */
+function paceDef(p) {
+  const base = typeof p === 'number' ? ORDERS_PACE[p] : typeof p === 'string' ? ORDERS_PACE.find(x => x.id === p) : p;
+  if (!base) return base;
+  const fuel = shipEffect('pace_fuel_mult.' + base.id), ds = shipEffect('speed_drain_scale');
+  if (!Number.isFinite(fuel) && !Number.isFinite(ds)) return base;
+  return Object.assign({}, base, {
+    fuelMult: base.fuelMult * (Number.isFinite(fuel) ? fuel : 1),
+    drainMult: (Number.isFinite(ds) && base.drainMult > 1) ? 1 + (base.drainMult - 1) * ds : base.drainMult,
+  });
+}
+// The ship's notes on a pace, for the Orders ENGINES figures (ruling 149):
+// every effect the pace carries, in the player's terms.
+function shipPaceNotes(paceId) {
+  const out = [];
+  const pct = v => Math.round(Math.abs(v - 1) * 100);
+  const fuel = shipEffect('pace_fuel_mult.' + paceId);
+  if (Number.isFinite(fuel) && fuel !== 1) out.push((fuel > 1 ? 'HEAVY JARS: FUEL +' : 'FUEL \u2212') + pct(fuel) + '%');
+  const row = ORDERS_PACE.find(x => x.id === paceId);
+  const ms = shipEffect('speed_mishap_scale');
+  const pm = MOD.mishaps && MOD.mishaps.odds && MOD.mishaps.odds.pace_mult && MOD.mishaps.odds.pace_mult[paceId];
+  const share = v => v === 0.5 ? 'HALF' : Math.round(v * 100) + '% OF';
+  if (Number.isFinite(ms) && Number.isFinite(pm) && pm > 1) out.push('STREAMLINED: ' + share(ms) + ' THE EXTRA MISHAPS');
+  const ds = shipEffect('speed_drain_scale');
+  if (Number.isFinite(ds) && row && row.drainMult > 1) out.push('BOOTHS: ' + share(ds) + ' THE FATIGUE');
+  const dmg = shipEffect('speed_crop_damage.' + paceId);
+  if (Number.isFinite(dmg) && dmg > 0) out.push('POTS RATTLE: CROP \u2212' + dmg + ' A LEG');
+  return out;
+}
+/* The spare jar (ruling 149): the first time the crop would die it is
+   saved at spare_jar_health, once a run. The growbay's daily tick asks;
+   returns the health it lives on at, or 0. */
+function shipSpareJar() {
+  const h = shipEffect('spare_jar_health');
+  if (!Number.isFinite(h) || h <= 0 || STATE.spareJarUsed) return 0;
+  STATE.spareJarUsed = true;
+  if (typeof window.pushCruiseLog === 'function') {
+    window.pushCruiseLog({ text: '\u25c6 SPARE JAR \u2014 the crop died in two jars. The third held on. Crop health ' + h + '. There is no fourth jar.', type: 'event' }, { instant: true });
+  }
+  return h;
 }
 function captainDef(bg) {
   const list = (MOD.captains && MOD.captains.captains) || [];
@@ -4764,11 +4849,11 @@ function remainingLegs() {
   return Math.max(1, depth);
 }
 function projectedLegDays(paceIdx) {
-  const pace = ORDERS_PACE[paceIdx] || ordersPace();
+  const pace = paceDef(ORDERS_PACE[paceIdx]) || ordersPace();
   return Math.max(1, travelDayBudget() / pathLegs()) * pace.etaMult + AVG_STOP_DAYS;
 }
 function projectedArrivalDay(paceIdx) {
-  if (paceIdx == null) paceIdx = ORDERS_PACE.indexOf(ordersPace());
+  if (paceIdx == null) paceIdx = ORDERS_PACE.findIndex(p => p.id === ordersPace().id);
   return STATE.daysElapsed + Math.max(1, Math.round(remainingLegs() * projectedLegDays(paceIdx)));
 }
 
@@ -4867,7 +4952,8 @@ function dailyDraw() {
     o2: (trailNumber('o2_per_day') ?? ORDERS_BASE.o2PerDay) * (STATE.items.includes('o2_recycler') ? RECYCLER_O2_DRAW_MULT : 1) * (cropBreathes ? CROP_O2_DRAW_MULT : 1),
     // The crop's share drinks less with a botanist / purifier (their
     // "crop water consumption reduced"): the tank feels the saving.
-    water: (trailNumber('water_per_day') ?? ORDERS_BASE.waterPerDay) * (1 - cropWaterShareSaved()),
+    water: (trailNumber('water_per_day') ?? ORDERS_BASE.waterPerDay) * (1 - cropWaterShareSaved())
+      * (shipEffect('water_draw_mult') ?? 1), // ruling 149: the sealed jars keep their moisture
   };
 }
 function cropWaterShareSaved() {
@@ -5002,6 +5088,7 @@ function travelTo(nodeId, opts) {
       applyHullConcern(h0 - STATE.resources.hull);
     }
     passDays(leg.days, { travel: true });
+    shipRattle();
     // Engine strain (ruling 82): legs in a row at PLAID; any slower leg resets it.
     STATE.engineStrain = rollEngineStrain(ordersPace().id) || !!STATE.engineStrain;
     // Ruling 142: something can just happen on the way (never the leg into

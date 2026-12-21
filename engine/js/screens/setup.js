@@ -59,7 +59,7 @@
   }
 
   function rollShipName(current) {
-    const pool = window.shipNamePool();
+    const pool = window.shipNamePool(sel.vessel || undefined);
     const pick = pool.filter(n => n !== current);
     return pick.length ? pick[Math.floor(Math.random() * pick.length)] : (current || '');
   }
@@ -70,9 +70,26 @@
       key: 'trail', label: 'Choose Your Trail', cat: 'Destination',
       desc: 'How far are you willing to go? Shorter trails are safer. Longer trails have more opportunities — and more things that can go wrong.',
       options: [
-        { id: 'lunar',        icon: '\u{1F319}', sprite: 'sprites/interface/trails/moon.png',         name: 'Lunar Trail',        desc: 'Three months. Established corridors. You\'ll be fine. Probably.',        stat: '~12 stops · 1 fork · Easy',   flavor: 'The sensible choice. You will not tell stories about this trip.' },
-        { id: 'mars',         icon: '\u{1F534}', sprite: 'sprites/interface/trails/mars.png',         name: 'Mars Trail',         desc: 'Six months. Some charted territory. Some not. Leaves short on water and food.', stat: '~19 stops · 2 forks · Medium', flavor: 'The map has helpful annotations like “here be problems.”' },
-        { id: 'interstellar', icon: '✦',    sprite: 'sprites/interface/trails/interstellar.png', name: 'Interstellar Trail', desc: 'Ten months. Charts stop being useful around month six.',            stat: '~24 stops · 3 forks · Hard',   flavor: 'The destination is called Far Garden. It was named by an optimist.' }
+        { id: 'lunar',        icon: '\u{1F319}', sprite: 'sprites/interface/trails/moon.png',         name: 'Lunar Trail',        desc: 'Three months. Established corridors. You\'ll be fine. Probably.',        stat: '~12 stops · 1 fork · Easy',   get note() { return trailNote('lunar', 'Mishaps: mostly a fright', 'Maybe one quick harvest'); }, flavor: 'The sensible choice. You will not tell stories about this trip.' },
+        { id: 'mars',         icon: '\u{1F534}', sprite: 'sprites/interface/trails/mars.png',         name: 'Mars Trail',         desc: 'Six months. Some charted territory. Some not. Leaves short on water and food.', stat: '~19 stops · 2 forks · Medium', get note() { return trailNote('mars', 'Mishaps: they bite', 'One or two harvests'); }, flavor: 'The map has helpful annotations like “here be problems.”' },
+        { id: 'interstellar', icon: '✦',    sprite: 'sprites/interface/trails/interstellar.png', name: 'Interstellar Trail', desc: 'Ten months. Charts stop being useful around month six.',            stat: '~24 stops · 3 forks · Hard',   get note() { return trailNote('interstellar', 'Mishaps: hard and often', 'Two to four harvests'); }, flavor: 'The destination is called Far Garden. It was named by an optimist.' }
+      ]
+    },
+    {
+      // Ruling 149: three ships. The card numbers come from ships.json
+      // `effects` (shipTraits below); the joke is the left panel's flavor.
+      key: 'vessel', label: 'Choose Your Ship', cat: 'The Ship', shipCards: true,
+      desc: 'Three ships survived the budget review. Each is a greenhouse that can technically fly. Pick the one whose problems you would rather have.',
+      options: [
+        { id: 'hermetic_seal', name: 'Hermetic Seal',
+          desc: 'Apparently, three industrial-sized Mason jars are sufficient to save humanity. The lids are on very tight. Nobody can open them.',
+          flavor: 'Best before: the heat death of the universe.' },
+        { id: 'greasy_sprout', name: 'Greasy Sprout',
+          desc: 'A decommissioned interstellar diner converted into a greenhouse. They kept the awning. They kept the grill. The grill is still on.',
+          flavor: 'Breakfast served all day. Day 214 counts.' },
+        { id: 'agri_naught', name: 'Agri-Naught',
+          desc: 'Two enormous terracotta flowerpots strapped to a spacecraft. Complete with an external watering can, for when it rains in space.',
+          flavor: 'Agricultural expertise aboard: naught. Pots aboard: two. Confidence: industrial.' }
       ]
     },
     {
@@ -129,7 +146,7 @@
       ]
     },
     {
-      key: 'ship', label: 'Name Your Ship', cat: 'The Ship',
+      key: 'ship', label: 'Name Your Ship', cat: 'The Name',
       desc: 'Every ship needs a name. This one is yours. Name it well. Or don\'t. It doesn\'t know.',
       nameInput: true
     }
@@ -141,8 +158,47 @@
     return 'Pest-resistant' + (cr ? ' \u00b7 Recovery \u00d7' + cr.mult + ' for ' + cr.days + 'd after pests' : '');
   }
 
+  // Trail cards' second line (ruling 149): what the trail asks of you,
+  // with the hold read from map_rules (cargo_capacity).
+  function trailNote(trail, mishaps, harvests) {
+    // This script runs before index.html declares MOD (the first render,
+    // before the modules load): the hold joins once they are in
+    // (startNewGame re-renders the wizard).
+    let t = null;
+    try { t = MOD.map_rules && MOD.map_rules.trails && MOD.map_rules.trails[trail]; } catch (_) { t = null; }
+    const hold = t && Number.isFinite(t.cargo_capacity) ? ' \u00b7 Hold ' + t.cargo_capacity + ' slots' : '';
+    return mishaps + hold + ' \u00b7 ' + harvests;
+  }
+
+  /* A ship card's trait lines (ruling 149), every number read from its
+     ships.json effects: [{ good, label, text }]. */
+  function shipTraits(key) {
+    const e = p => shipEffect(p, key);
+    const pct = v => Math.round(Math.abs(1 - v) * 100);
+    const out = [];
+    const jar = e('spare_jar_health');
+    if (Number.isFinite(jar)) out.push({ good: true, label: 'Spare jar', text: 'crop survives one death' });
+    const water = e('water_draw_mult');
+    if (Number.isFinite(water)) out.push({ good: water < 1, label: 'Sealed tight', text: 'water use ' + (water < 1 ? '\u2212' : '+') + pct(water) + '%' });
+    const can = e('crop_water_mult');
+    if (Number.isFinite(can)) out.push({ good: can < 1, label: 'Watering can', text: 'crop drinks ' + pct(can) + '% ' + (can < 1 ? 'less' : 'more') });
+    const ms = e('speed_mishap_scale');
+    if (Number.isFinite(ms)) out.push({ good: ms < 1, label: 'Streamlined', text: (ms === 0.5 ? 'half' : pct(ms) + '% fewer of') + ' the speed mishaps' });
+    const ds = e('speed_drain_scale');
+    if (Number.isFinite(ds)) out.push({ good: ds < 1, label: 'Comfy booths', text: (ds === 0.5 ? 'half' : pct(ds) + '% less of') + ' the speed fatigue' });
+    const grow = e('crop_growth_pct');
+    if (Number.isFinite(grow)) out.push({ good: grow > 0, label: 'Big pots', text: 'crop grows ' + (grow > 0 ? '+' : '') + grow + '%' });
+    const fast = e('pace_fuel_mult.ludicrous');
+    if (Number.isFinite(fast)) out.push({ good: fast < 1, label: 'Heavy jars', text: 'fast speeds fuel ' + (fast < 1 ? '\u2212' : '+') + pct(fast) + '%' });
+    const cargo = e('cargo_delta');
+    if (Number.isFinite(cargo)) out.push({ good: cargo > 0, label: 'All booths', text: 'hold ' + (cargo > 0 ? '+' : '\u2212') + Math.abs(cargo) + ' slots' });
+    const dmg = e('speed_crop_damage');
+    if (dmg && typeof dmg === 'object') out.push({ good: false, label: 'Clay rattles', text: 'speed hurts the crop' });
+    return out.sort((a, b) => b.good - a.good);
+  }
+
   let step = 0;
-  const sel = { trail: null, ai: null, captain: null, crew: [], crop: null, ship: '' };
+  const sel = { trail: null, vessel: null, ai: null, captain: null, crew: [], crop: null, ship: '' };
 
   const TYPE_SPEED_MS = 25;
   let twTimers = [];
@@ -225,18 +281,22 @@
     if (s.nameInput) {
       right.innerHTML =
         '<div id="ship-name-wrap">' +
-        '<img src="sprites/ships/default.png" alt="" class="ship-bob" style="display:block; margin-bottom:8px; image-rendering:pixelated; image-rendering:crisp-edges;">' +
+        '<img src="sprites/ships/' + shipArtKey(sel.vessel || undefined) + '/default.png" alt="" class="ship-bob" style="display:block; margin-bottom:8px; image-rendering:pixelated; image-rendering:crisp-edges;">' +
         '<div style="font-family:\'Press Start 2P\'; font-size:8px; color:#5a7a6a; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px">Ship Name</div>' +
         '<input type="text" id="ship-name-input" value="" maxlength="30">' +
         '<button type="button" id="ship-name-reroll" title="Another name from the colony registry">RE-ROLL</button>' +
         '</div>';
-      // ships.json name_pool: the ship arrives with a name from the pool
-      // (pre-filled once); RE-ROLL draws another, typing overrides it.
-      if (!sel.shipRolled) { sel.ship = rollShipName(''); sel.shipRolled = true; }
+      // ships.json name_pool: the ship arrives with a name from the picked
+      // ship's own pool (ruling 149), pre-filled once; RE-ROLL draws
+      // another, typing overrides it. Going back and picking another ship
+      // draws from its pool again, unless the player typed their own.
+      if (!sel.shipRolled || (!sel.shipTyped && sel.shipRolledFor !== sel.vessel)) {
+        sel.ship = rollShipName(''); sel.shipRolled = true; sel.shipRolledFor = sel.vessel;
+      }
       const inp = $('ship-name-input');
       inp.value = sel.ship;
       inp.placeholder = 'Name your ship';
-      inp.addEventListener('input', e => { sel.ship = e.target.value; });
+      inp.addEventListener('input', e => { sel.ship = e.target.value; sel.shipTyped = true; });
       $('ship-name-reroll').addEventListener('click', () => { sel.ship = rollShipName(sel.ship); inp.value = sel.ship; });
       $('setup-flavor').textContent = 'It doesn\'t know its name. It doesn\'t need to. You do.';
       return;
@@ -253,6 +313,24 @@
         : opt.sprite
           ? '<div class="card-icon has-sprite" style="background-image: url(\'' + opt.sprite + '\')">' + opt.icon + '</div>'
           : '<div class="card-icon">' + opt.icon + '</div>';
+      if (s.shipCards) {
+        // Ruling 149: a ship card — the empty ship beside its name and
+        // traits, the story across the card below.
+        card.className += ' ship-card';
+        card.innerHTML =
+          '<div class="card-led"></div>' +
+          '<div class="ship-card-body">' +
+            '<div class="ship-card-top">' +
+              '<div class="ship-card-art" style="background-image: url(\'sprites/ships/' + opt.id + '/default.png\')"></div>' +
+              '<div class="card-info">' +
+                '<div class="card-name">' + opt.name + '</div>' +
+                shipTraits(opt.id).map(t => '<div class="ship-trait ' + (t.good ? 'good' : 'bad') + '"><span class="ship-trait-mark">' + (t.good ? '\u271a' : '\u2716') + '</span> <b>' + t.label + ':</b> ' + t.text + '</div>').join('') +
+              '</div>' +
+            '</div>' +
+            '<div class="card-desc">' + opt.desc + '</div>' +
+          '</div>';
+      } else {
+      if (s.key === 'trail') card.className += ' trail-card';
       card.innerHTML =
         '<div class="card-led"></div>' +
         iconHtml +
@@ -260,7 +338,9 @@
           '<div class="card-name">' + opt.name + '</div>' +
           '<div class="card-desc">' + opt.desc + '</div>' +
           (opt.stat ? '<div class="card-stat">' + liveStat(s.key, opt) + '</div>' : '') +
+          (opt.note ? '<div class="card-note">' + opt.note + '</div>' : '') +
         '</div>';
+      }
       card.addEventListener('click', () => {
         if (isMulti) {
           const idx = sel[s.key].indexOf(opt.id);
@@ -330,7 +410,7 @@
   // first step with nothing picked, as a fresh page does).
   function resetWizard() {
     step = 0;
-    Object.assign(sel, { trail: null, ai: null, captain: null, crew: [], crop: null, ship: '', shipRolled: false });
+    Object.assign(sel, { trail: null, vessel: null, ai: null, captain: null, crew: [], crop: null, ship: '', shipRolled: false, shipTyped: false, shipRolledFor: null });
     for (const k of Object.keys(scrollMemory)) delete scrollMemory[k];
     twTimers.forEach(clearTimeout); twTimers = [];
     typedStep = -1;
@@ -362,5 +442,6 @@
   Object.assign(window, {
     // engine API
     setupLiveStat: liveStat,
+    setupRefresh: () => render(), // startNewGame: numbers read from the modules (trail holds) are in now
   });
 })();

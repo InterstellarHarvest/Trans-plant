@@ -310,6 +310,8 @@
       }
       if (GSTATE.health > 0) {
         GSTATE.health = Math.max(0, Math.min(100, GSTATE.health + dailyHealthDelta(mods)));
+        // Ruling 149: the spare jar saves the crop the first time it dies.
+        if (GSTATE.health <= 0) { const saved = window.shipSpareJar(); if (saved > 0) GSTATE.health = saved; }
 
         // Pest onset — daily roll scaled by the crop's authored
         // contamination_resistance (crops.json). Only once the plant
@@ -532,6 +534,9 @@
     // A station botanist's advice, taken (index.html applyCropAdvice): the
     // crew talks to the crop now — the "4% faster" is this modifier.
     if (GSTATE.talked) add('positive', 'Talked to daily', CROP_TALK_GROWTH, 0);
+    // Ruling 149: the ship's own growbay — the big pots grow it faster.
+    const potGrowth = shipEffect('crop_growth_pct');
+    if (Number.isFinite(potGrowth) && potGrowth) add(potGrowth > 0 ? 'positive' : 'negative', 'Big pots', potGrowth, 0);
 
     // WATER — the ship's tanks first, then the Orders split vs the
     // crop's need.
@@ -604,6 +609,27 @@
              ' days after an outbreak is cleared, health recovery runs ' + fmtMult(boost.mult) + '. ' +
              boost.daysLeft + (boost.daysLeft === 1 ? ' day' : ' days') + ' left.'
       });
+    }
+
+    // Ruling 149: the ship's per-leg and once-a-run crop effects. They
+    // move nothing day to day (growth 0, health 0): each row says what it
+    // does and when.
+    const jar = shipEffect('spare_jar_health');
+    if (Number.isFinite(jar) && jar > 0 && !STATE.spareJarUsed) {
+      active.push({ kind: 'positive', name: 'Spare jar', growth: 0, health: 0, delta: 'saves the crop once',
+        tip: 'The crop grows in three sealed jars. The first time it would die, one jar holds on and the crop lives at ' + jar + ' health. Once a voyage.' });
+    }
+    const can = shipEffect('crop_water_mult');
+    if (Number.isFinite(can) && can < 1) {
+      const cut = Math.round((1 - can) * 100);
+      active.push({ kind: 'positive', name: 'Watering can', growth: 0, health: 0, delta: 'needs ' + cut + '% less water',
+        tip: 'The watering can on the hull tops the pots up: the crop needs ' + cut + '% less of the water split, and whatever it does not drink stays in the ship\'s tanks.' });
+    }
+    const pace = ordersPace();
+    const rattle = shipEffect('speed_crop_damage.' + pace.id);
+    if (Number.isFinite(rattle) && rattle > 0) {
+      active.push({ kind: 'negative', name: 'Pots rattle at ' + pace.name, growth: 0, health: 0, delta: '\u2212' + rattle + ' health a leg',
+        tip: 'Heavy clay pots at a hard burn: every leg flown at ' + pace.name + ' costs the crop ' + rattle + ' health (never below 1). A slower pace stops it.' });
     }
 
     // MONITORED = canonical threats NOT currently firing.

@@ -44,7 +44,12 @@
     const o = odds();
     let p = (o.per_leg || {})[trailKey()] || 0;
     p *= 1 + (o.late_mult || 0) * Math.min(1, journeyFrac());
-    p *= (o.pace_mult || {})[ordersPace().id] || 1;
+    // Ruling 149: a streamlined ship takes only speed_mishap_scale of the
+    // extra odds a fast pace adds (pace_mult above 1).
+    let pm = (o.pace_mult || {})[ordersPace().id] || 1;
+    const sc = shipEffect('speed_mishap_scale');
+    if (pm > 1 && Number.isFinite(sc)) pm = 1 + (pm - 1) * sc;
+    p *= pm;
     const band = hullBand();
     if (band) p *= band.odds_mult || 1;
     return Math.min(Number.isFinite(o.max_per_leg) ? o.max_per_leg : 0.95, p);

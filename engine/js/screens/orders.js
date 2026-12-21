@@ -156,7 +156,7 @@
   // is index.html projectedArrivalDay, the same projection the
   // behind_schedule trigger reads.
   function fuelEmptyDay(paceIdx) {
-    const perLegFuel = fuelPerLegBase() * ORDERS_PACE[paceIdx].fuelMult
+    const perLegFuel = fuelPerLegBase() * paceDef(paceIdx).fuelMult // ruling 149: the ship's pace effects
       * fuelBurnMult(); // pilot / drive coil
     const legsOfFuel = STATE.resources.fuel / perLegFuel;
     return STATE.daysElapsed + Math.floor(legsOfFuel * projectedLegDays(paceIdx));
@@ -206,6 +206,12 @@
       ' <span class="od-warn-badge">⚠</span>' +
       '</div>';
   }
+  // Ruling 149: what the ship does at the pace in view (its effects are
+  // already in the figures above; this says why). Nothing when it does nothing.
+  function shipLine(paceId) {
+    const notes = shipPaceNotes(paceId);
+    return notes.length ? '<div class="od-preview-stat od-ship-note">SHIP \u00b7 <strong>' + escapeHTML(notes.join(' \u00b7 ')) + '</strong></div>' : '';
+  }
   function dayDelta(cur, base, laterIsBetter) {
     if (cur === base) return { text: null, cls: null };
     const d = cur - base;
@@ -247,8 +253,8 @@
   // ── Section renders (demo logic on engine state) ──────────────
   function renderEngines() {
     const sv = savedIdx();
-    const p = ORDERS_PACE[preview.pace];
-    const s = ORDERS_PACE[sv.pace];
+    const p = paceDef(preview.pace); // ruling 149: with the ship's effects
+    const s = paceDef(sv.pace);
     const arrival   = projectedArrivalDay(preview.pace);
     const savedArr  = projectedArrivalDay(sv.pace);
     const fuelEmpty = fuelEmptyDay(preview.pace);
@@ -284,7 +290,8 @@
       statLine('ARRIVAL',    'DAY ' + arrival + (STATE.baseDays > 0 ? ' OF ' + STATE.baseDays : ''), arrDelta.text, arrDelta.cls, lateWarn) +
       statLine('FUEL EMPTY', 'DAY ' + fuelEmpty, fuelDelta.text, fuelDelta.cls, fuelWarn) +
       statLine('MORALE',     crewLabel,          crewDeltaText,  crewDeltaCls,  false) +
-      driveHeatLine(p.id);
+      driveHeatLine(p.id) +
+      shipLine(p.id);
 
     $('od-engines-desc').textContent = PACE_DESCS[preview.pace];
     $('od-engines-warn').classList.toggle('on', fuelWarn);

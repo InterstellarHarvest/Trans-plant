@@ -230,6 +230,31 @@
 #screen-setup .sel-card .card-stat { font-size: var(--card-stat-size); color: var(--card-stat-color); margin-top: 3px; line-height: 1; }
 #screen-setup .sel-card.crew-card { padding-top: calc(var(--card-pady) - 2px); padding-bottom: calc(var(--card-pady) - 2px); }
 
+/* Trail cards (ruling 149): taller, with a bigger planet and a second
+   line saying what the trail asks of you. */
+#screen-setup .sel-card.trail-card { min-height: 128px; align-items: center; }
+#screen-setup .sel-card.trail-card .card-led { align-self: flex-start; margin-top: 8px; }
+#screen-setup .sel-card.trail-card .card-icon.has-sprite { width: 88px; height: 88px; }
+#screen-setup .sel-card .card-note { font-size: var(--card-stat-size); color: #8a9a78; margin-top: 6px; line-height: 1.15; }
+
+/* Ship cards (ruling 149): the empty ship beside its name and traits,
+   the story across the card below. Three fit the panel without a scroll. */
+#screen-setup .sel-card.ship-card { padding-top: 8px; padding-bottom: 8px; }
+#screen-setup .ship-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+#screen-setup .ship-card-top { display: flex; align-items: center; gap: 12px; }
+#screen-setup .ship-card-art {
+  flex-shrink: 0; width: 266px; height: 95px; /* 380×135 at 0.7 */
+  background-size: contain; background-repeat: no-repeat; background-position: center;
+}
+#screen-setup .sel-card.ship-card.selected .ship-card-art { animation: ship-bob 3.6s ease-in-out infinite; }
+#screen-setup .ship-card .card-info { min-width: 0; }
+#screen-setup .ship-card .card-name { margin-bottom: 7px; }
+#screen-setup .ship-trait { font-size: var(--card-stat-size); line-height: 1.15; color: var(--card-stat-color); }
+#screen-setup .ship-trait b { font-weight: normal; color: #9aa8b4; }
+#screen-setup .ship-trait.good .ship-trait-mark { color: #8cc890; }
+#screen-setup .ship-trait.bad .ship-trait-mark { color: #d0705c; }
+#screen-setup .ship-card .card-desc { line-height: 1.2; }
+
 #ship-name-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 50px 20px; }
 #ship-name-input {
   background: rgba(20,28,40,0.8);

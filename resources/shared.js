@@ -2236,7 +2236,11 @@ window.Tooltip = (() => {
     }
     if (typeof dailyDraw !== 'function') return [];
     const d = dailyDraw();
-    return Number.isFinite(d[k]) ? [{ label: 'Per day', value: num(d[k]) }] : [];
+    const rows = Number.isFinite(d[k]) ? [{ label: 'Per day', value: num(d[k]) }] : [];
+    // Ruling 149: the sealed jars' share of the water draw.
+    const wm = k === 'water' && typeof shipEffect === 'function' ? shipEffect('water_draw_mult') : null;
+    if (rows.length && Number.isFinite(wm) && wm !== 1) rows.push({ label: 'Sealed jars', value: (wm < 1 ? '\u2212' : '+') + Math.round(Math.abs(1 - wm) * 100) + '%' });
+    return rows;
   };
   for (const [k, [title, description]] of Object.entries(RES)) {
     Tooltip.register('resource_' + k, () => ({ title, description, rows: cur(k)().concat(perDay(k)) }));

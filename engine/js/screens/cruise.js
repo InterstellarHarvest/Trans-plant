@@ -132,28 +132,35 @@
   const capWord = s => { s = String(s || '').replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
 
   // Bible §"Ship Sprite System": the scene ship is two layered sprites —
-  // shared base (ships/default.png, already the silhouette's CSS bg) +
-  // a crop overlay at ships/<crop>/<stage 1-4>.png keyed to growth
-  // quartiles. Dead crop (health ≤ 0) reverts to base-only until a
-  // replant crosses the first threshold again.
+  // the picked ship's empty hull (ships/<ship>/default.png, ruling 149) on
+  // #ship-silhouette, and the plant on its own layer (#ship-plant) at
+  // ships/<ship>/<crop>/<stage 1-4>.png keyed to growth quartiles.
+  // A dead crop keeps its last stage, greyed and still (the growbay's
+  // .plant-sprite.dead look, owner 2026-12-20), instead of vanishing.
   const CROP_SHIP_FOLDER = { wheat: 'wheat', tomato: 'tomato', sweet_potato: 'potato', soybean: 'soybean', zinnia: 'zinnia' };
   function syncShipSprite() {
     const sil = document.getElementById('ship-silhouette');
-    if (!sil) return;
-    const base = "url('sprites/ships/default.png')";
+    const plant = document.getElementById('ship-plant');
+    if (!sil || !plant) return;
+    const dir = 'sprites/ships/' + window.shipArtKey() + '/';
+    const base = "url('" + dir + "default.png')";
+    if (sil.style.backgroundImage !== base) sil.style.backgroundImage = base;
     const cg = STATE.cropGrowth;
     const folder = CROP_SHIP_FOLDER[STATE.crop];
-    // Demo applyShipSprite: the empty pods only for the first days after
+    const dead = !!(cg && cg.health <= 0);
+    // Demo applyShipSprite: the empty pots only for the first days after
     // planting (POST_HARVEST_DAYS = 3 — "nothing's grown back yet"), then
     // the stage by growth with the card's own thresholds (≤25 sprouting,
     // ≤50 vegetative, ≤75 flowering, else maturing).
-    if (!folder || !cg || cg.health <= 0 || (cg.day || 0) < 3) {
-      sil.style.backgroundImage = base;
+    if (!folder || !cg || (cg.day || 0) < 3) {
+      plant.style.backgroundImage = 'none';
+      plant.classList.remove('dead');
       return;
     }
     const g = cg.growth || 0;
     const stage = g <= 25 ? 1 : g <= 50 ? 2 : g <= 75 ? 3 : 4;
-    sil.style.backgroundImage = "url('sprites/ships/" + folder + "/" + stage + ".png'), " + base;
+    plant.style.backgroundImage = "url('" + dir + folder + "/" + stage + ".png')";
+    plant.classList.toggle('dead', dead);
   }
 
   // Crop card plant sprite (demo-cruise.html canon, dropped in the

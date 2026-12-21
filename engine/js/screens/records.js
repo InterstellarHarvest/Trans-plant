@@ -67,6 +67,7 @@
       id: [run.artSeed || 0, run.daysElapsed, view.toneId, arrival ? runScore() : 'x'].join(':'),
       ts: Date.now(),
       ship: run.shipName || 'The Ship',
+      model: run.shipModel || null, // ruling 149: shown after the name here, never during play
       trail: run.trail,
       crop,
       cropAlive: !!(crop && run.cropGrowth && run.cropGrowth.health > 0),
@@ -147,6 +148,12 @@
     return c ? c.name : (id ? id : 'No crop');
   };
   const captainName = id => id ? id.charAt(0).toUpperCase() + id.slice(1) : '';
+  // "The Daily Special (Greasy Sprout)" (ruling 149); runs from before
+  // the ship choice have no model and show the name alone.
+  const shipLine = e => {
+    const d = e.model && ((MOD.ships && MOD.ships.ships) || []).find(x => x.key === e.model);
+    return escapeHTML(e.ship) + (d ? ' (' + escapeHTML(d.name) + ')' : '');
+  };
   const fmtDate = ts => { try { return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (_) { return ''; } };
 
   // The end screen's colour table (screen-end.css, scoped to this overlay too).
@@ -157,7 +164,7 @@
     return `<div class="rec-best"><span class="rec-dest">${DEST_LABEL[trail]}</span>` +
       `<span class="rec-score">${e.score}</span>` +
       `<span class="rec-what"><span class="rec-tone" style="${toneStyle(e)}">${escapeHTML(e.title)}</span>` +
-      `<span class="rec-sub">${escapeHTML(e.ship)} · ${escapeHTML(cropName(e.crop))} · ${escapeHTML(captainName(e.captain))} · day ${e.days} of ${e.baseDays} · ${e.crew > e.startCrew ? `crew ${e.crew} (launched with ${e.startCrew})` : `crew ${e.crew}/${e.startCrew}`}</span></span></div>`;
+      `<span class="rec-sub">${shipLine(e)} · ${escapeHTML(cropName(e.crop))} · ${escapeHTML(captainName(e.captain))} · day ${e.days} of ${e.baseDays} · ${e.crew > e.startCrew ? `crew ${e.crew} (launched with ${e.startCrew})` : `crew ${e.crew}/${e.startCrew}`}</span></span></div>`;
   }
   function runRow(e) {
     return `<div class="rec-run">` +
@@ -166,7 +173,7 @@
       `<span class="rec-tone" style="${toneStyle(e)}">${escapeHTML(e.title)}</span>` +
       `<span class="rec-score">${e.score == null ? '—' : e.score}</span>` +
       `<span class="rec-sub">${oldScale(e) ? '<span class="rec-old" title="Scored before the current scale: it never counts as a best">OLD SCALE</span> ' : ''}` +
-      `${escapeHTML(e.ship)} · ${escapeHTML(cropName(e.crop))} · day ${e.days}</span></div>`;
+      `${shipLine(e)} · ${escapeHTML(cropName(e.crop))} · day ${e.days}</span></div>`;
   }
   // An arrival scored on the old scale (no scoreVersion: before ruling
   // 99's rescore) stays in the history, marked; it can't be a best.
