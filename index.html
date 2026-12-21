@@ -6,25 +6,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link href="resources/shared.css" rel="stylesheet">
+<link href="resources/css/shared.css" rel="stylesheet">
 <link href="resources/sprites/interface/menu/code/menu.css" rel="stylesheet">
 <link href="resources/sprites/interface/menu/code/background-effects.css" rel="stylesheet">
-<link href="resources/screen-setup.css" rel="stylesheet">
-<link href="resources/screen-cruise.css" rel="stylesheet">
-<link href="resources/screen-minigames.css" rel="stylesheet">
-<link href="resources/screen-mining.css" rel="stylesheet">
-<link href="resources/screen-engine-repair.css" rel="stylesheet">
-<link href="resources/screen-growbay.css" rel="stylesheet">
-<link href="resources/screen-fabricator.css" rel="stylesheet">
-<link href="resources/screen-combat.css" rel="stylesheet">
-<link href="resources/screen-encounter-art.css" rel="stylesheet">
-<link href="resources/screen-market.css" rel="stylesheet">
-<link href="resources/screen-crew.css" rel="stylesheet">
-<link href="resources/screen-orders.css" rel="stylesheet">
-<link href="resources/screen-end.css" rel="stylesheet">
-<link href="resources/screen-shipslog.css" rel="stylesheet">
-<link href="resources/screen-records.css" rel="stylesheet">
-<link href="resources/screen-inventory.css" rel="stylesheet"> <!-- cargo hold -->
+<link href="resources/css/screen-setup.css" rel="stylesheet">
+<link href="resources/css/screen-cruise.css" rel="stylesheet">
+<link href="resources/css/screen-minigames.css" rel="stylesheet">
+<link href="resources/css/screen-mining.css" rel="stylesheet">
+<link href="resources/css/screen-engine-repair.css" rel="stylesheet">
+<link href="resources/css/screen-growbay.css" rel="stylesheet">
+<link href="resources/css/screen-fabricator.css" rel="stylesheet">
+<link href="resources/css/screen-combat.css" rel="stylesheet">
+<link href="resources/css/screen-encounter-art.css" rel="stylesheet">
+<link href="resources/css/screen-market.css" rel="stylesheet">
+<link href="resources/css/screen-crew.css" rel="stylesheet">
+<link href="resources/css/screen-orders.css" rel="stylesheet">
+<link href="resources/css/screen-end.css" rel="stylesheet">
+<link href="resources/css/screen-shipslog.css" rel="stylesheet">
+<link href="resources/css/screen-records.css" rel="stylesheet">
+<link href="resources/css/screen-inventory.css" rel="stylesheet"> <!-- cargo hold -->
 <script>
 /* Double-click launch: browsers block fetch()/XHR on file:// pages, so
    opened from disk the engine reads its JSON from a generated bundle
@@ -652,11 +652,11 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
 }
 
 /* End screen (Phase 6 two-screen cinematic+report flow) now lives in
-   resources/screen-end.css, matching every other migrated screen. */
+   resources/css/screen-end.css, matching every other migrated screen. */
 
-/* Ship's Log journal + memorial: resources/screen-shipslog.css. */
+/* Ship's Log journal + memorial: resources/css/screen-shipslog.css. */
 
-/* Cargo hold styles: resources/screen-inventory.css. */
+/* Cargo hold styles: resources/css/screen-inventory.css. */
 /* Header ✕ (DESIGN_SYSTEM close path 1: 26×26, 2px accent border). */
 .modal-x {
   font-family: 'Press Start 2P', cursive; font-size: 10px; line-height: 1;
@@ -1066,7 +1066,7 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
 
   <!-- Records — run history + best scores (owner ruling 89). Opened from
        the title screen; logic engine/js/screens/records.js, styles
-       resources/screen-records.css. -->
+       resources/css/screen-records.css. -->
   <div id="overlay-records" class="overlay dim-behind" role="dialog" aria-label="Records">
     <div id="rec-card">
       <header class="rec-header">
@@ -1086,7 +1086,7 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
   </div>
 
   <!-- Cargo hold — resources/demos/demo-inventory.html canon.
-       Styles: resources/screen-inventory.css; logic: engine/js/screens/inventory.js. -->
+       Styles: resources/css/screen-inventory.css; logic: engine/js/screens/inventory.js. -->
   <div id="overlay-inventory" class="overlay dim-behind">
     <div id="inv-card">
       <div id="inv-header">
@@ -1174,7 +1174,7 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
        #enc-dialog running log (the engine's #enc-dialog carries live
        name/line spans that renderEncounterState re-queries — wiping it
        the way the demo does would null those lookups). Positioning CSS
-       lives in resources/screen-market.css, scoped under this overlay. -->
+       lives in resources/css/screen-market.css, scoped under this overlay. -->
   <div id="overlay-market" class="overlay">
     <div id="market-log" class="hidden"></div>
     <div class="enc-market hidden" id="enc-market">
@@ -1256,7 +1256,7 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
        resources/demos/demo-orders.html (ENGINES pace pills, RATIONS pills,
        WATER allocation slider, live projections, AI quip line). All
        ids od-prefixed to keep clear of cruise/growbay lookups; CSS in
-       resources/screen-orders.css scoped under this overlay; behavior
+       resources/css/screen-orders.css scoped under this overlay; behavior
        in engine/js/screens/orders.js (window.openOrders()). -->
   <div id="overlay-orders" class="overlay dim-behind">
     <div id="od-backdrop"></div>

@@ -432,7 +432,7 @@
       const img = new Image();
       img.onload = () => {
         spriteEl.classList.add('has-sprite');
-        spriteEl.style.setProperty('--detail-sprite', "url('" + r.output.sprite + "')");
+        spriteEl.style.setProperty('--detail-sprite', "url('" + new URL(r.output.sprite, document.baseURI).href + "')");
         spriteEl.textContent = '';
       };
       img.onerror = () => {
@@ -988,7 +988,7 @@
     const slot = $('fb-output-slot');
     const emo  = $('fb-output-emoji');
     if (recipe.output.sprite) {
-      slot.style.setProperty('--output-sprite', "url('" + recipe.output.sprite + "')");
+      slot.style.setProperty('--output-sprite', "url('" + new URL(recipe.output.sprite, document.baseURI).href + "')");
       emo.textContent = '';
     } else {
       slot.style.setProperty('--output-sprite', 'none');

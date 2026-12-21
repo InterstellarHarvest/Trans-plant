@@ -1,7 +1,7 @@
 'use strict';
 /* ────────────────────────────────────────────────────────────────
    CARGO HOLD — resources/demos/demo-inventory.html canon. Styles in
-   resources/screen-inventory.css; markup is #overlay-inventory in
+   resources/css/screen-inventory.css; markup is #overlay-inventory in
    index.html. Cruise's INV button calls openInventory().
 
    What the hold shows is the engine's own state, never mock data:

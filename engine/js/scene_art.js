@@ -632,7 +632,7 @@
     if (!head) return;
     const grid = sheet.crew ? CREW_FRAME_COORDS : NPC_FRAME_COORDS;
     const coords = grid[Math.min(frameIdx, grid.length - 1)];
-    head.style.setProperty('--sheet-url', "url('" + sheet.url + "')");
+    head.style.setProperty('--sheet-url', "url('" + new URL(sheet.url, document.baseURI).href + "')");
     head.style.setProperty('--sheet-w', sheet.crew ? sheet.sheetW : NPC_SHEET_W);
     head.style.setProperty('--sheet-h', sheet.crew ? sheet.sheetH : NPC_SHEET_H);
     head.style.setProperty('--frame-x', coords[0]);
@@ -768,7 +768,7 @@
       const img = new Image();
       img.onload = () => {
         if (_currentSubjKey !== startedKey) return;
-        head.style.setProperty('--subj-sprite', "url('" + path + "')");
+        head.style.setProperty('--subj-sprite', "url('" + new URL(path, document.baseURI).href + "')");
         head.textContent = '';
       };
       img.onerror = () => {

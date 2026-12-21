@@ -10,7 +10,7 @@
    Dev-only demo chrome (devtool panel, size toggle, bbox drag,
    scale-root frame) stripped. All ids prefixed er-, all state kept
    inside this IIFE (load-order rule: nothing reads MOD/STATE at top
-   level). CSS lives in resources/screen-engine-repair.css, scoped
+   level). CSS lives in resources/css/screen-engine-repair.css, scoped
    under #engrepair-root (screen-mining.css lesson).
 
    Entry point: window.openEngineRepair(onDone). onDone(result) fires

@@ -884,7 +884,7 @@ const PauseMenu = (() => {
   const PAUSE_ICON_DIR = 'sprites/interface/pause/';
   // CSS mask-image is a CORS fetch, refused on file:// — a double-click
   // launch reads the icons as data: URIs from the portable bundle.
-  const pauseIconUrl = f => (window.TP_PORTABLE && window.TP_PORTABLE.images && window.TP_PORTABLE.images[PAUSE_ICON_DIR + f]) || PAUSE_ICON_DIR + f;
+  const pauseIconUrl = f => (window.TP_PORTABLE && window.TP_PORTABLE.images && window.TP_PORTABLE.images[PAUSE_ICON_DIR + f]) || new URL(PAUSE_ICON_DIR + f, document.baseURI).href;
   const SECTIONS = [
     { id: 'resume',   label: 'RESUME',     icon: 'resume.png'   },
     { id: 'settings', label: 'SETTINGS',   icon: 'settings.png' },
