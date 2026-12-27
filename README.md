@@ -237,25 +237,17 @@ nothing to install and no server to run.
 
 Plain HTML, CSS and JavaScript: no framework and no build step to play.
 Game content (events, crew, items, endings and flavor text) lives as JSON
-in `modules/`. The engine is `index.html` plus `engine/js/`. Owner design
-decisions are numbered in [`docs/RULINGS.md`](docs/RULINGS.md), and code
-comments cite them.
+in `modules/`. The engine is `index.html` plus `engine/js/`. Code comments
+cite numbered design rulings from the project's own notes, which aren't
+part of this repository.
 
-After editing anything in `modules/`, regenerate the double-click data
-bundle, then run the checks:
+To try a change, serve the folder and open <http://localhost:8177>:
 
 ```sh
-node tools/build_portable.js     # refresh engine/js/portable_data.js (file:// launch)
-node tools/lint_modules.js       # content lint; also fails if the bundle is stale
-node tools/lint_code.js          # engine lint
-python3 -m http.server 8177      # then, with Playwright installed:
-node tools/fuzz_playthrough.js   # randomized full-run audits
-node tools/ui_sweep.js           # real-click UI sweep
-bash tools/tests/run_all.sh      # every regression battery (SMOKE=1 for the quick set,
-                                 # PW_BROWSER=firefox for Firefox)
-SEEDS=1-12 node tools/clicker_soak.js  # seeded random player on the real UI, whole runs
-                                 # (serves itself; ~15 min a run; findings in tools/soak_out)
+python3 -m http.server 8177
 ```
 
-Served over http, the engine reads the JSON directly. Opened from disk, it
-reads the generated bundle, because browsers block file:// fetches.
+Served over http, the engine reads the JSON directly. Opened from disk
+(double-click), it reads a generated copy, `engine/js/portable_data.js`,
+because browsers block file:// fetches. Edits to `modules/` only show up
+when the game is served.
