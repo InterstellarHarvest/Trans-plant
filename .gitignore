@@ -30,7 +30,14 @@
 /docs/manual/src/
 
 # Art-pipeline files the engine never loads (the game reads only the
-# modules/ JSON and the npc / station-approach spritesheet.json files).
+# modules/ JSON and the station-approach spritesheet.json files).
+# NPC folders: the game loads spritesheet.png and nothing else.
+/resources/sprites/npc/**/*.*
+!/resources/sprites/npc/**/spritesheet.png
+# Loose animation frames (they are packed in the spritesheet beside them).
+/resources/sprites/**/frame_[0-9]*.png
+# Menu masters and mattes (menu_overlay.png is what ships).
+/resources/sprites/interface/menu/*_1536x1024.png
 /resources/sprites/interface/menu/source/
 /resources/sprites/interface/menu/RELEASE_RECORD.txt
 /resources/sprites/interface/menu/menu_leafclear_v1_manifest.json

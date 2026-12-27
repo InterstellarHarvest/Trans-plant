@@ -542,10 +542,9 @@
 
   /* ── NPC spritesheet system (Bible §11) ───────────────────────────
      Folder: sprites/npc/<disposition>/<species>/<N>/ — station_crew
-     adds a <job> segment. Each numbered folder holds spritesheet.png
-     + spritesheet.json (TexturePacker). 9 talk frames + 1 idle; the
-     idle slot is whichever frame's source filename ISN'T frame_NNN
-     (declaration order varies per pack), defaulting to slot 9. */
+     adds a <job> segment. Each numbered folder holds spritesheet.png,
+     all packed alike: slots 0-8 talk, slot 9 idle (lint_modules.js
+     checks the size). No per-sheet JSON. */
   const NPC_SHEET_W = 3.92;   // 392px native / 100 (per Bible §11 pack spec)
   const NPC_SHEET_H = 2.94;   // 294px native / 100
   const NPC_FRAME_COORDS = [
@@ -554,6 +553,8 @@
     [1, 197], [99, 197], [197, 197],
     [295, 1],
   ];
+  const NPC_IDLE_IDX = 9;
+  const NPC_TALK_IDXS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
   // Ruling 47b (demo-npc :363-370): every loop holds the idle frame
   // 500ms, then cycles the talk frames over 1500ms — a 2000ms loop.
   const TALK_PAUSE_MS = 500;
@@ -604,25 +605,12 @@
     const found = [];
     for (let i = pinned || 1; i <= (pinned || NPC_PROBE_MAX); i++) {
       const url = await probeImage(folder + '/' + i + '/spritesheet.png');
-      if (url) found.push({ url, jsonUrl: folder + '/' + i + '/spritesheet.json' });
+      if (url) found.push(url);
     }
     if (!found.length) { _npcSheetCache.set(cacheKey, null); return null; }
     // One face per disposition/species for the run, stable across a
     // reload (it re-rolled on load: same pirate, different face).
-    const pick = stablePick('npc:' + folder, found);
-    let idleIdx = 9;
-    const json = await fetchJSON(pick.jsonUrl);
-    if (json && Array.isArray(json.frames)) {
-      for (let f = 0; f < json.frames.length; f++) {
-        const fn = (json.frames[f].filename) || '';
-        if (!/^frame_\d+\.png$/i.test(fn)) { idleIdx = f; break; }
-      }
-    }
-    const talkIdxs = [];
-    for (let f = 0; f < NPC_FRAME_COORDS.length; f++) {
-      if (f !== idleIdx) talkIdxs.push(f);
-    }
-    const desc = { url: pick.url, idleIdx, talkIdxs };
+    const desc = { url: stablePick('npc:' + folder, found), idleIdx: NPC_IDLE_IDX, talkIdxs: NPC_TALK_IDXS };
     _npcSheetCache.set(cacheKey, desc);
     return desc;
   }
@@ -644,7 +632,7 @@
 
   /* Own-crew talking heads (demo-encounter CREW_SHEETS convention):
      3×3 grid, 96px frames at 1px margins, frame 0 = idle (unlike NPC
-     sheets where idle is the extra 10th slot). Sheet dims vary per
+     sheets, where idle is the extra 10th slot). Sheet dims vary per
      crew — read from the packed PNG at probe time. A layer/event
      authoring `crew_id` puts that crew member in the subject frame. */
   const CREW_SHEET_IDS = ['osei', 'hargrove', 'kazuki', 'reeves', 'reyes', 'tanaka', 'vasquez'];
