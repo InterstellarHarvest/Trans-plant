@@ -4,7 +4,7 @@ Nate approved all 24 designs and animation loops. The review branch now uses the
 
 ## Resume here
 
-All 24 animations are enabled in the review branch. The four numbered folders remain available for legacy fallback. Main and the live game require a separate release.
+All 24 animations are enabled in the review branch. The four numbered folders have been removed. Only the 24 approved designs can appear. Main and the live game require a separate release.
 
 The logical directory contains 168 × 118 transparent PNG masters. The approach directory mirrors the runtime structure. Each 1.png is an exact 3× nearest-neighbour export. The 24 native sheets are staged beside their fallback PNGs. Both manifests enable all sheets. Keep the 24-color ceiling, binary alpha and large clean pixel clusters of Batch C revision 2. Use the resident-specific pirate and trader exteriors for scale. For animations preserve fixed regions exactly, avoid shimmer, and animate machinery or activity without rotating a flat drawing. Target 24–36 frames where practical. The ceiling is 60 frames at 12 FPS, or five seconds.
 

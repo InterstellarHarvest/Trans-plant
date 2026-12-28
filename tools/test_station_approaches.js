@@ -7,6 +7,7 @@ const html = read('index.html');
 const scene = read('engine/js/scene_art.js').replace('const SceneArt = {','const SceneArt = {applyBackdropSpec, stationHailSpec,');
 const base = 'sprites/backgrounds/station/approach/';
 const manifest = JSON.parse(read('resources/'+base+'manifest.json'));
+assert.deepEqual(fs.readdirSync('resources/'+base).filter(name=>/^\d+$/.test(name)), []);
 const eventPath = 'modules/events/events_station.json';
 const station = residents => ({id:'stop1',node_type:'station',residents});
 const settle = () => new Promise(r=>setImmediate(r));
@@ -18,7 +19,7 @@ function setup({portable=false,inventory=structuredClone(manifest),missing=()=>f
       classList:{add(){},remove(){},toggle(){}}};
   }
   const c=vm.createContext({STATE:{artSeed:17},PauseBus:{paused:false},location:{search:''},URLSearchParams,
-    document:{getElementById:id=>elements[id]},probeImage:async()=>null,
+    document:{getElementById:id=>elements[id]},probeImage:async url=>{requests.push(url);return null},
     setInterval(fn,delay){assert.equal(delay,1000/12);timers.add(fn);return fn},
     clearInterval(fn){timers.delete(fn)},
     fetch:async url=>{assert(!portable);requests.push(url);assert.equal(url,base+'manifest.json');
@@ -103,7 +104,9 @@ function setup({portable=false,inventory=structuredClone(manifest),missing=()=>f
   assert.equal((await setup({missing:u=>u.includes('STA-08')}).resolve(n)).folder,'station/approach/robot/STA-16');
   assert.equal(n.approachId,'STA-16');
   for(const options of [{inventory:null},{inventory:{version:1,pools:{}}},{missing:()=>true}]){
-    assert.equal(await setup(options).resolve(n),null);
+    const failed=setup(options);
+    assert.equal(await failed.resolve(n),null);
+    assert(!failed.requests.some(url=>url.startsWith(base) && /^\d+\//.test(url.slice(base.length))));
   }
   console.log('Station approaches passed for all 24 IDs, both data sources, transitions, saves and fallbacks.');
 })().catch(e=>{console.error(e);process.exitCode=1});

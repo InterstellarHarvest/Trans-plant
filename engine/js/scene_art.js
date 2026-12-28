@@ -116,12 +116,8 @@
   }
 
   /* ── Station approach (demo-encounter approach mode) ──────────────
-     Legacy fallback layout: <path>/1/, <path>/2/, … each holding EITHER a
-     spritesheet (spritesheet.png + spritesheet.json, TexturePacker —
-     frames in declaration order, array or keyed map) OR one static
-     png (<N>.png, else 1.png). Descriptors, demo shape:
-       { kind:'animated', folder, url, frames:[{x,y,w,h}], w, h, sheetW, sheetH }
-       { kind:'static',   folder, url, w, h }
+     The resident manifest lists each station folder. Each contains a
+     native animation and its own static 1.png fallback.
      The pick belongs to the station NODE, not the event: the hail, a
      later hail at the same stop and the cruise hub's view all show the
      same station, and a reload (same saved artSeed) shows it again. */
@@ -135,38 +131,6 @@
       img.onerror = () => res(null);
       img.src = url;
     });
-  }
-
-  async function approachDescFor(folderRel, n) {
-    const folder = BG_ROOT + folderRel + '/' + n;
-    const sheetUrl = await probeImage(folder + '/spritesheet.png');
-    if (sheetUrl) {
-      const json = await fetchJSON(folder + '/spritesheet.json');
-      const frames = json && json.frames ? Object.values(json.frames).map(f => f && f.frame).filter(Boolean) : [];
-      const size = json && json.meta && json.meta.size;
-      if (frames.length && size && size.w && size.h) {
-        return { kind: 'animated', folder: folderRel + '/' + n, url: sheetUrl, frames,
-                 w: frames[0].w, h: frames[0].h, sheetW: size.w, sheetH: size.h };
-      }
-    }
-    for (const name of [n + '.png', '1.png']) {
-      const url = await probeImage(folder + '/' + name);
-      if (!url) continue;
-      const sz = await imageSize(url);
-      if (sz) return { kind: 'static', folder: folderRel + '/' + n, url, w: sz.w, h: sz.h };
-    }
-    return null;
-  }
-
-  async function resolveApproach(raw) {
-    const cacheKey = 'approach:' + raw;
-    if (!_listCache.has(cacheKey)) {
-      const probes = [];
-      for (let i = 1; i <= BG_PROBE_MAX; i++) probes.push(approachDescFor(raw, i));
-      const found = (await Promise.all(probes)).filter(Boolean);
-      _listCache.set(cacheKey, found.length ? found : null);
-    }
-    return _listCache.get(cacheKey);
   }
 
   function stationKey(node) { return 'station:' + ((node && node.id) || '?'); }
@@ -227,7 +191,7 @@
         }
       }
     }
-    return stablePick(stationKey(node) + '|approach:' + raw, await resolveApproach(raw));
+    return null; // Leave the bridge usable if the resident pool is unavailable.
   }
 
   /* Paint a descriptor into an element (the encounter's viewport child
