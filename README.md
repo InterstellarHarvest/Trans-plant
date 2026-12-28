@@ -31,7 +31,7 @@ a new crew, new disasters and a new ending. It's Douglas Adams by way of
 *The Far Side* and *Oregon Trail*: deadpan, a little bleak, and much
 funnier than a trip this doomed has any right to be.
 
-![The cruise hub: your ship, your crew, your crop, and an AI with opinions](docs/readme/cruise.png)
+![The cruise hub: your ship carrying zinnias past a tomato greenhouse station, your crew, and an AI with opinions](docs/readme/cruise.png)
 
 ### What's in the box
 
