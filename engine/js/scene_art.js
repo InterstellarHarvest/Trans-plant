@@ -123,6 +123,7 @@
      same station, and a reload (same saved artSeed) shows it again. */
   const STATION_APPROACH_POOL = 'station/approach';
   const APPROACH_FPS = 12; // demo startApproachAnim
+  const APPROACH_STEP = 1000 / APPROACH_FPS; // ms a frame is held
 
   function imageSize(url) {
     return new Promise(res => {
@@ -196,16 +197,45 @@
 
   /* Paint a descriptor into an element (the encounter's viewport child
      or the cruise hub's station). Animated: the sheet as background,
-     frame offsets cycled at 12fps (skipped while paused or hidden).
+     frame offsets cycled at 12fps by the clock (held while paused or
+     hidden).
      Static: the png, bobbing (the demo's ship-bob; animated sheets
      never bob — their frames are the motion). scale sizes it: a
      168 × 118 sheet frame ×3 in the encounter and ×1 in the hub, the
      504 × 354 fallback ×1 and ×⅓ — both views show the same size
      whichever file loaded. */
-  const _approachTimers = new Map(); // element → interval id
+  /* One display-synchronised loop steps every animated station (the
+     hub's and the encounter's). A frame is due every APPROACH_STEP by
+     the clock — five refreshes on a 60 Hz display, so the pacing is even
+     and the rate is 12 fps in every browser. (A 1/12 s interval timer
+     ran about 11 times a second in Firefox and played every loop slow.)
+     Held while paused or hidden, then one full step before the next
+     frame. The loop ends when nothing is left to animate. */
+  const _approachTimers = new Map(); // element → { tick, due, phased }
+  let _approachRaf = 0;
+  function approachFrame(now) {
+    _approachRaf = 0;
+    for (const [el, a] of _approachTimers) {
+      if (!el.isConnected) { _approachTimers.delete(el); continue; }
+      if (now < a.due - 4) continue; // 4 ms: a refresh that lands a hair early still counts
+      if (PauseBus.paused || !el.getClientRects().length) { a.due = now + APPROACH_STEP; continue; }
+      a.tick();
+      // The first step sets the phase, so later ones land on a refresh
+      // exactly; after that the due times keep to the clock.
+      a.due = a.phased ? a.due + APPROACH_STEP : now + APPROACH_STEP;
+      a.phased = true;
+      // A refresh that came late is made up over the next frames, 20 ms
+      // at most each: no frame is cut short to catch up.
+      if (a.due < now + APPROACH_STEP - 20) a.due = now + APPROACH_STEP - 20;
+    }
+    if (_approachTimers.size) _approachRaf = requestAnimationFrame(approachFrame);
+  }
+  function startApproachAnim(el, tick) {
+    _approachTimers.set(el, { tick, due: performance.now() + APPROACH_STEP, phased: false });
+    if (!_approachRaf) _approachRaf = requestAnimationFrame(approachFrame);
+  }
   function stopApproachAnim(el) {
-    const t = _approachTimers.get(el);
-    if (t) { clearInterval(t); _approachTimers.delete(el); }
+    _approachTimers.delete(el);
   }
   function clearApproachEl(el) {
     stopApproachAnim(el);
@@ -240,11 +270,7 @@
     };
     tick();
     if (desc.frames.length < 2) return;
-    _approachTimers.set(el, setInterval(() => {
-      if (!el.isConnected) { stopApproachAnim(el); return; }
-      if (PauseBus.paused || !el.getClientRects().length) return;
-      tick();
-    }, 1000 / APPROACH_FPS));
+    startApproachAnim(el, tick);
   }
 
   /* Cruise hub (cruise.js): the station at a station stop, nothing

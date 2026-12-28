@@ -13,7 +13,8 @@ const eventPath = 'modules/events/events_station.json';
 const station = residents => ({id:'stop1',node_type:'station',residents});
 const settle = () => new Promise(r=>setImmediate(r));
 function setup({portable=false,inventory=structuredClone(manifest),missing=()=>false,bad=false}={}) {
-  const requests=[], timers=new Set(), elements={};
+  const requests=[], timers=new Set(), elements={}, clock={now:1000};
+  let frameId=0;
   for(const id of ['cruise-station','enc-approach-sprite','enc-backdrop','enc-backdrop-base','enc-backdrop-sprite']){
     elements[id]={dataset:{},isConnected:true,getClientRects:()=>[1],
       style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},
@@ -21,8 +22,10 @@ function setup({portable=false,inventory=structuredClone(manifest),missing=()=>f
   }
   const c=vm.createContext({STATE:{artSeed:17},PauseBus:{paused:false},location:{search:''},URLSearchParams,
     document:{getElementById:id=>elements[id]},probeImage:async url=>{requests.push(url);return null},
-    setInterval(fn,delay){assert.equal(delay,1000/12);timers.add(fn);return fn},
-    clearInterval(fn){timers.delete(fn)},
+    performance:{now:()=>clock.now},
+    // Stations step in one display-synchronised loop: `timers` holds its pending frame.
+    requestAnimationFrame(fn){assert.equal(fn.name,'approachFrame');timers.add(fn);return ++frameId},
+    setInterval(){assert.fail('station frames no longer run on an interval timer')},
     fetch:async url=>{assert(!portable);requests.push(url);assert.equal(url,base+'manifest.json');
       return {ok:true,text:async()=>inventory?JSON.stringify(inventory):'invalid'}},
     XMLHttpRequest:class{
@@ -49,11 +52,13 @@ function setup({portable=false,inventory=structuredClone(manifest),missing=()=>f
   }
   vm.runInContext(html.slice(html.indexOf('async function loadJSON('),html.indexOf('async function loadAllModules(')),c);
   vm.runInContext(scene,c);
-  return {c,api:c.SceneArt,requests,timers,elements,resolve:c.SceneArt.stationApproachFor};
+  // One display refresh `ms` later.
+  const fire=ms=>{clock.now+=ms;const due=[...timers];timers.clear();due.forEach(fn=>fn(clock.now))};
+  return {c,api:c.SceneArt,requests,timers,elements,fire,resolve:c.SceneArt.stationApproachFor};
 }
 (async()=>{
   for(const portable of [false,true]){
-    const {resolve,c,requests,api,timers,elements}=setup({portable});
+    const {resolve,c,requests,api,timers,elements,fire}=setup({portable});
     const node=station('human');
     const [a,b]=await Promise.all([resolve(node),resolve(node)]);
     assert.equal(a,b);
@@ -79,13 +84,24 @@ function setup({portable=false,inventory=structuredClone(manifest),missing=()=>f
     paint(node);api.applyBackdropSpec(spec,'hail',node);await settle();
     assert.equal(cruise.dataset.station,a.folder);assert.equal(hail.dataset.station,a.folder);
     assert.equal(cruise.style['--approach-scale'],1);assert.equal(hail.style['--approach-scale'],3);
-    assert.equal(timers.size,2);
-    c.PauseBus.paused=true;timers.forEach(fn=>fn());assert.equal(hail.dataset.frame,0);
-    c.PauseBus.paused=false;timers.forEach(fn=>fn());assert.equal(hail.dataset.frame,1);
+    assert.equal(timers.size,1); // one loop for both views
+    // 12 frames a second by the clock: five refreshes of a 60 Hz display a frame.
+    const hz=1000/60;
+    fire(40);assert.equal(hail.dataset.frame,0);
+    fire(44);assert.equal(hail.dataset.frame,1);
+    const at=n=>n%a.frames.length; // the loop wraps
+    for(let i=0;i<60;i++){fire(hz);assert.equal(hail.dataset.frame,at(1+Math.floor((i+1)/5)));assert.equal(timers.size,1)}
+    assert.equal(cruise.dataset.frame,at(13));
+    for(let i=0;i<144;i++)fire(1000/144);assert.equal(hail.dataset.frame,at(25)); // a 144 Hz display: still 12 a second
+    for(let i=0;i<11;i++)fire(91);assert.equal(hail.dataset.frame,at(36)); // refreshes slower than a frame: one frame each, none skipped
+    // Held while paused, then one full step before the next frame: no burst.
+    c.PauseBus.paused=true;fire(5000);assert.equal(hail.dataset.frame,at(36));
+    c.PauseBus.paused=false;fire(40);assert.equal(hail.dataset.frame,at(36));
+    fire(44);assert.equal(hail.dataset.frame,at(37));
     paint(station('water'));paint(null);api.applyBackdropSpec(spec,'return',node);api.applyBackdropSpec({},'exit',node);
-    await settle();assert.equal(timers.size,0);assert(!cruise.dataset.station&&!hail.dataset.station);
-    paint(node);await settle();assert.equal(cruise.dataset.station,a.folder);
-    api.clearRunCaches();assert.equal(timers.size,0);
+    await settle();fire(hz);assert.equal(timers.size,0);assert(!cruise.dataset.station&&!hail.dataset.station);
+    paint(node);await settle();assert.equal(cruise.dataset.station,a.folder);assert.equal(timers.size,1);
+    api.clearRunCaches();fire(hz);assert.equal(timers.size,0);
     // Exercise the actual snapshot writer and the map restoration section of loadRun.
     let data;
     Object.assign(c,{localStorage:{setItem:(_,v)=>data=v,getItem:()=>data},syncItemValues(){},syncItemPickups(){},
