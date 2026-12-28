@@ -219,7 +219,7 @@
     if (others.length) {
       const entry = ev.entryLayer || Object.keys(ev.layers)[0];
       const t = (a && a.elsewhere) || {};
-      w.layers[entry].choices = (w.layers[entry].choices || []).concat([{ text: 'GO ELSEWHERE', sub: t.sub || 'Pick another corner of the ring', next: '_elsewhere' }]);
+      w.layers[entry].choices = (w.layers[entry].choices || []).concat([{ text: 'GO ELSEWHERE', sub: t.sub || 'Pick another corner of the station', next: '_elsewhere' }]);
       w.layers._elsewhere = {
         title: t.title || 'ELSEWHERE ON THE STATION', body: t.body || 'Where to next?', ai: t.ai, pose: 'listening',
         leaveHidden: true,
