@@ -275,8 +275,9 @@ body.stop-active #ship-silhouette, body.event-active #ship-silhouette { animatio
    right, clear of the resource HUD (top-left) and the ship (centre) —
    the ship is on approach, not parked on top of it. Same render
    contract as the encounter's approach mode: --sprite-w/h unitless px,
-   --approach-scale an integer downscale, spritesheet frames cycled via
-   --frame-x/y, static pngs bob. */
+   --approach-scale 1 for a 168 × 118 sheet frame and ⅓ for the
+   504 × 354 fallback (168 × 118 on screen either way), spritesheet
+   frames cycled via --frame-x/y, static pngs bob. */
 #cruise-station {
   position: absolute;
   right: 28px; top: 40px;

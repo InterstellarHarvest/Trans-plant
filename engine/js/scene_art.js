@@ -198,8 +198,10 @@
      or the cruise hub's station). Animated: the sheet as background,
      frame offsets cycled at 12fps (skipped while paused or hidden).
      Static: the png, bobbing (the demo's ship-bob; animated sheets
-     never bob — their frames are the motion). opts.scale shrinks it
-     (cruise hub); the encounter paints at 1 — intrinsic size. */
+     never bob — their frames are the motion). scale sizes it: a
+     168 × 118 sheet frame ×3 in the encounter and ×1 in the hub, the
+     504 × 354 fallback ×1 and ×⅓ — both views show the same size
+     whichever file loaded. */
   const _approachTimers = new Map(); // element → interval id
   function stopApproachAnim(el) {
     const t = _approachTimers.get(el);
@@ -246,9 +248,9 @@
   }
 
   /* Cruise hub (cruise.js): the station at a station stop, nothing
-     elsewhere. Integer downscale (½, ⅓ …) so the largest station fits
-     opts.maxW × opts.maxH without blurring its pixels. Re-renders of
-     the same stop are no-ops. */
+     elsewhere, at 168 × 118: a sheet frame as drawn, the 504 × 354
+     fallback at ⅓ (the divisor is whole, so pixels stay whole).
+     Re-renders of the same stop are no-ops. */
   function paintStationView(el, node, opts) {
     if (!el) return;
     opts = opts || {};

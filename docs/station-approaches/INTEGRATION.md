@@ -32,6 +32,6 @@ A static 1.png is required in every folder. An animated entry needs both sheet f
 
 Copy the approved folders and manifest from this directory into resources/sprites/backgrounds/station/approach/. The sprites symlink resolves this path in the engine. Pages copies the real folder for deployment.
 
-From the project root, regenerate engine/js/station_portable.js with `node tools/build_station_portable.js` whenever the manifest, sheet layouts or event_station_014 change. The supplemental script runs after portable_data.js only for file launches. It supplies the manifest, frame rectangles and the station approach event. PNGs remain external.
+From the project root, run `node tools/build_portable.js` whenever the manifest, a sheet layout or anything under modules/ changes. It writes engine/js/portable_data.js, the one bundle a file launch reads. The bundle carries the manifest, the frame rectangles of every animated entry and the station events. PNGs remain external. `node tools/lint_modules.js` fails while the bundle is stale. It also fails when a station folder is missing from the manifest, or a listed folder lacks its files.
 
 Run `node docs/station-approaches/validate.js` with pngjs installed and `node tools/test_station_approaches.js` with Node 18 or newer. The latter uses simulated browser APIs and real PNG headers. Before release, check the full game in a browser over HTTP and from disk, including hail, cruise, a save reload, UI clearance and pause.

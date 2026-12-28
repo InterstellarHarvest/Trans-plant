@@ -8,6 +8,7 @@ const scene = read('engine/js/scene_art.js').replace('const SceneArt = {','const
 const base = 'sprites/backgrounds/station/approach/';
 const manifest = JSON.parse(read('resources/'+base+'manifest.json'));
 assert.deepEqual(fs.readdirSync('resources/'+base).filter(name=>/^\d+$/.test(name)), []);
+assert(!fs.existsSync('engine/js/station_portable.js') && !html.includes('station_portable'));
 const eventPath = 'modules/events/events_station.json';
 const station = residents => ({id:'stop1',node_type:'station',residents});
 const settle = () => new Promise(r=>setImmediate(r));
@@ -38,10 +39,13 @@ function setup({portable=false,inventory=structuredClone(manifest),missing=()=>f
     }});
   c.window=c;
   if(portable){
-    c.TP_PORTABLE={modules:{[eventPath]:[{id:'event_station_014'}]},sheets:{}};
-    vm.runInContext(read('engine/js/station_portable.js'),c);
-    assert.deepEqual(JSON.parse(JSON.stringify(c.TP_PORTABLE.modules[eventPath][0])),
-      JSON.parse(read(eventPath)).find(e=>e.id==='event_station_014'));
+    // The one file:// bundle (tools/build_portable.js) carries the manifest,
+    // the 24 sheet layouts and the current station events.
+    vm.runInContext(read('engine/js/portable_data.js'),c);
+    assert.deepEqual(JSON.parse(JSON.stringify(c.TP_PORTABLE.modules[base+'manifest.json'])),manifest);
+    assert.deepEqual(JSON.parse(JSON.stringify(c.TP_PORTABLE.modules[eventPath])),JSON.parse(read(eventPath)));
+    assert.deepEqual(Object.keys(c.TP_PORTABLE.sheets).sort(),
+      Object.entries(manifest.pools).flatMap(([p,l])=>l.map(e=>base+p+'/'+e.id+'/spritesheet.json')).sort());
   }
   vm.runInContext(html.slice(html.indexOf('async function loadJSON('),html.indexOf('async function loadAllModules(')),c);
   vm.runInContext(scene,c);

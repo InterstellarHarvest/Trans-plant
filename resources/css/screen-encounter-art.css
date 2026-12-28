@@ -419,10 +419,12 @@
 
 /* ── Approach mode (demo-encounter station_approach) ──────────────────
    A station hail paints the node's station from sprites/backgrounds/
-   station/approach/<N>/ into the viewport slot's child: intrinsic size
-   (--sprite-w/h, unitless px), centred by inset+margin so transform
-   stays free for the bob. .animated = spritesheet, frame offsets
-   (--frame-x/y) cycled by scene_art.js; .static = single png, bobs. */
+   station/approach/<residents>/<STA-NN>/ into the viewport slot's
+   child at 504 × 354 (--sprite-w/h × --approach-scale, unitless px: a
+   168 × 118 sheet frame ×3, or the static fallback ×1), centred by
+   inset+margin so transform stays free for the bob. .animated =
+   spritesheet, frame offsets (--frame-x/y) cycled by scene_art.js;
+   .static = single png, bobs. */
 #screen-encounter .enc-backdrop-sprite.approach-mode { background-image: none !important; }
 #screen-encounter .enc-approach-sprite {
   position: absolute;
