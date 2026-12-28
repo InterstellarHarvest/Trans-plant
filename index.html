@@ -30,7 +30,10 @@
    opened from disk the engine reads its JSON from a generated bundle
    (tools/build_portable.js). Parser-inserted so window.TP_PORTABLE
    exists before any engine script runs. Over http it is never loaded. */
-if (location.protocol === 'file:') document.write('<script src="engine/js/portable_data.js"><\/script>');
+if (location.protocol === 'file:') {
+  document.write('<script src="engine/js/portable_data.js"><\/script>');
+  document.write('<script src="engine/js/station_portable.js"><\/script>');
+}
 </script>
 <script src="resources/shared.js"></script>
 <script src="sprites/minigames/forage/sprites.js"></script>

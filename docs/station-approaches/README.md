@@ -1,12 +1,12 @@
 # Trans-plant station approach artwork
 
-Nate approved all 24 static designs on December 28, 2026. This directory is an isolated review copy. The four existing stations and the runtime remain unchanged. [Register](Register.csv) · [Resident manifest](approach/manifest.json) · [Integration plan](INTEGRATION.md)
+Nate approved all 24 designs and animation loops. The review branch now uses them in cruise and hail. [Register](Register.csv) · [Resident manifest](approach/manifest.json) · [Integration notes](INTEGRATION.md)
 
 ## Resume here
 
-STA-01 Night Exchange, STA-08 Perfect Order and STA-11 The Inland Seas have first-pass animations for review. Each uses 48 frames at 12 FPS. Batch 2 adds STA-02, 03, 04, 05, 07 and 09 for motion review. Batch 3 adds 06, 10, 12, 13, 14 and 15. Batch 4 adds STA-16 through STA-21. Batch 5 completes STA-22 through STA-24. All 24 motion candidates are ready for collective review. No reserves. Work in small batches, preserve the approved sprites and update the register at each checkpoint. Final animation approval, engine integration and publication are separate decisions.
+All 24 animations are enabled in the review branch. The four numbered folders remain available for legacy fallback. Main and the live game require a separate release.
 
-The logical directory contains 168 × 118 transparent PNG masters. The approach directory mirrors the planned release structure. Each 1.png is an exact 3× nearest-neighbour export. The 24 native sheets are staged beside their fallback PNGs. Their manifest flags remain false pending review. Keep the 24-color ceiling, binary alpha and large clean pixel clusters of Batch C revision 2. Use the resident-specific pirate and trader exteriors for scale. For animations preserve fixed regions exactly, avoid shimmer, and animate machinery or activity without rotating a flat drawing. Target 24–36 frames where practical. The ceiling is 60 frames at 12 FPS, or five seconds.
+The logical directory contains 168 × 118 transparent PNG masters. The approach directory mirrors the runtime structure. Each 1.png is an exact 3× nearest-neighbour export. The 24 native sheets are staged beside their fallback PNGs. Both manifests enable all sheets. Keep the 24-color ceiling, binary alpha and large clean pixel clusters of Batch C revision 2. Use the resident-specific pirate and trader exteriors for scale. For animations preserve fixed regions exactly, avoid shimmer, and animate machinery or activity without rotating a flat drawing. Target 24–36 frames where practical. The ceiling is 60 frames at 12 FPS, or five seconds.
 
 ## Reproduce the benchmark
 
@@ -37,15 +37,15 @@ Run `bash motion/run-batch2.sh` from this directory. The shared renderer accepts
 | 07 | Three worker routes through the hive | 3 |
 | 09 | Phased signals around the triangle and portal | 2 |
 
-The cruise comparison plays the six native loops at 168 × 118 each on a neutral background. Its 12-second duration is the shortest common repeat for all six. The cockpit previews use the real bridge and sample HUD with placeholder text. The manifest still disables animations. No selections, gameplay files or production assets change in this review.
+The cruise comparison plays the six native loops at 168 × 118 each on a neutral background. Its 12-second duration is the shortest common repeat for all six. The cockpit previews use the real bridge and sample HUD with placeholder text.
 
 ## Motion batch 3
 
-Run `bash motion/run-batch3.sh` from this directory. Orchard Nine runs for four seconds and the other five stations run for three seconds at 12 FPS. The 12-second comparison strip repeats each loop to bring all six back to their starting frame together. The cockpit previews leave bobbing to the engine.
+Run `bash motion/run-batch3.sh` from this directory. Orchard Nine runs for four seconds and the other five stations run for three seconds at 12 FPS. The 12-second comparison strip repeats each loop to bring all six back to their starting frame together. The engine bobs static fallbacks only.
 
 ## Motion batch 4
 
-Run `bash motion/run-batch4.sh` from this directory. Cold Storage, The Still Point and Sun Tax loop in two seconds. Second Shift, Rush Hour and The Many Moons loop in three. The six-second comparison shows two or three complete cycles at 12 FPS. The station silhouettes stay fixed for engine bobbing.
+Run `bash motion/run-batch4.sh` from this directory. Cold Storage, The Still Point and Sun Tax loop in two seconds. Second Shift, Rush Hour and The Many Moons loop in three. The six-second comparison shows two or three complete cycles at 12 FPS. The animated stations stay steady.
 
 ## Motion batch 5 and full review
 

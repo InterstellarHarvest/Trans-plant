@@ -22,9 +22,9 @@
    script — never read MOD/STATE at top level; only inside functions.
 
    Approach mode (demo-encounter's station_approach, owner ruling
-   2026-10-11): the station/approach pool — numbered subfolders, each a
+   2026-10-11): the station/approach pool — resident pools, each entry a
    spritesheet (animated) or a single png (static, bobs) — painted at
-   intrinsic size, centred in the bridge viewport, when a station event
+   504 × 354, centred in the bridge viewport, when a station event
    speaks over comms; the cruise hub shows the same station at a
    station stop. One pick per station NODE (stationApproachFor).
    ═══════════════════════════════════════════════════════════════════ */
@@ -116,7 +116,7 @@
   }
 
   /* ── Station approach (demo-encounter approach mode) ──────────────
-     Pool layout: <path>/1/, <path>/2/, … each holding EITHER a
+     Legacy fallback layout: <path>/1/, <path>/2/, … each holding EITHER a
      spritesheet (spritesheet.png + spritesheet.json, TexturePacker —
      frames in declaration order, array or keyed map) OR one static
      png (<N>.png, else 1.png). Descriptors, demo shape:
@@ -171,10 +171,63 @@
 
   function stationKey(node) { return 'station:' + ((node && node.id) || '?'); }
 
-  /* The station this node shows (Promise → descriptor | null). */
-  function stationApproachFor(node, raw) {
-    raw = raw || STATION_APPROACH_POOL;
-    return resolveApproach(raw).then(list => stablePick(stationKey(node) + '|approach:' + raw, list));
+  const residentPools = new Set(['human','mixed','insect','water','rock','reptile','robot','unknown']);
+  const stationAssets = new Map();
+  let stationManifest;
+  function residentsOf(node) {
+    return node && residentPools.has(node.residents) ? node.residents : 'mixed';
+  }
+
+  // Only the selected station is decoded. Share pending loads between hail and cruise.
+  async function readStation(folder, animated) {
+    const root = BG_ROOT + folder + '/';
+    if (animated) {
+      const data = await fetchJSON(root + 'spritesheet.json').catch(() => null);
+      const size = data && data.meta && data.meta.size;
+      const frames = Object.values(data && data.frames || {}).map(f => f && f.frame);
+      if (size && frames.length > 0 && frames.length <= 60 && frames.every(f =>
+          f && Number.isInteger(f.x) && Number.isInteger(f.y) && f.x >= 0 && f.y >= 0 &&
+          f.w === 168 && f.h === 118 && f.x + f.w <= size.w && f.y + f.h <= size.h)) {
+        const url = root + 'spritesheet.png';
+        const actual = await imageSize(url);
+        if (actual && actual.w === size.w && actual.h === size.h) {
+          return { kind:'animated', folder, url, frames, w:168, h:118,
+                   sheetW:size.w, sheetH:size.h, approachScale:3 };
+        }
+      }
+    }
+    const url = root + '1.png';
+    const size = await imageSize(url);
+    return size && size.w === 504 && size.h === 354
+      ? { kind:'static', folder, url, w:504, h:354, approachScale:1 } : null;
+  }
+
+  async function stationApproachFor(node, raw = STATION_APPROACH_POOL) {
+    if (node && raw === STATION_APPROACH_POOL) {
+      if (!stationManifest) stationManifest = loadJSON(BG_ROOT + raw + '/manifest.json').catch(() => null);
+      const manifest = await stationManifest;
+      const pool = residentsOf(node);
+      const entries = manifest && manifest.version === 1 && manifest.pools && manifest.pools[pool];
+      const list = Array.isArray(entries) ? entries.filter(e =>
+        e && typeof e.id === 'string' && /^STA-[0-9]{2}$/.test(e.id) && typeof e.animated === 'boolean') : [];
+      if (list.length) {
+        const pick = list.find(e => e.id === node.approachId) ||
+          stablePick(stationKey(node) + '|approach:' + pool, list);
+        const start = list.indexOf(pick);
+        node.approachId = pick.id;
+        for (let i = 0; i < list.length; i++) {
+          const entry = list[(start + i) % list.length];
+          const folder = raw + '/' + pool + '/' + entry.id;
+          if (!stationAssets.has(folder)) stationAssets.set(folder, readStation(folder, entry.animated));
+          const desc = await stationAssets.get(folder);
+          if (desc) {
+            if (residentsOf(node) === pool) node.approachId = entry.id;
+            return desc;
+          }
+        }
+      }
+    }
+    return stablePick(stationKey(node) + '|approach:' + raw, await resolveApproach(raw));
   }
 
   /* Paint a descriptor into an element (the encounter's viewport child
@@ -235,11 +288,12 @@
   function paintStationView(el, node, opts) {
     if (!el) return;
     opts = opts || {};
-    const key = node && node.node_type === 'station' ? stationKey(node) + '|' + runSeed() : '';
+    const key = node && node.node_type === 'station' ? stationKey(node) + '|' + residentsOf(node) + '|' + runSeed() : '';
     if (el.dataset.approachKey === key && (key === '' || el.dataset.station)) return;
     el.dataset.approachKey = key;
     const seq = (el._approachSeq = (el._approachSeq || 0) + 1);
-    if (!key) { clearApproachEl(el); return; }
+    clearApproachEl(el);
+    if (!key) return;
     stationApproachFor(node).then(desc => {
       if (el._approachSeq !== seq) return;
       let div = 1;
@@ -514,10 +568,11 @@
     } else if (approach) {
       sprite.style.backgroundImage = '';
       sprite.classList.remove('bobbing', 'fullbleed');
+      if (approachEl) clearApproachEl(approachEl);
       stationApproachFor(node, spec.bgSprite).then(desc => {
         if (mySeq !== _bgSeq) return;
         sprite.classList.toggle('hidden', !desc || !approachEl);
-        if (approachEl) paintApproachEl(approachEl, desc, 1);
+        if (approachEl) paintApproachEl(approachEl, desc, desc && desc.approachScale || 1);
       });
     } else {
       resolveSprite(spec.bgSprite).then(list => {
@@ -916,6 +971,15 @@
   /* New run: forget sticky picks + rolled sheet variants so the next
      run re-rolls its own cast. File-existence cache survives. */
   function clearRunCaches() {
+    _bgSeq++;
+    for (const el of _approachTimers.keys()) clearApproachEl(el);
+    for (const id of ['cruise-station', 'enc-approach-sprite']) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      el._approachSeq = (el._approachSeq || 0) + 1;
+      delete el.dataset.approachKey;
+      clearApproachEl(el);
+    }
     _paintedKey = null;
     _ctx = null;
     _npcSheetCache.clear();
