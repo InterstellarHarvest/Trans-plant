@@ -4,9 +4,9 @@ Nate approved all 24 static designs on December 28, 2026. This directory is an i
 
 ## Resume here
 
-STA-01 Night Exchange, STA-08 Perfect Order and STA-11 The Inland Seas have first-pass animations for review. Each uses 48 frames at 12 FPS. Keep the other 21 static until the benchmark review. No reserves. Work in small batches, preserve the approved sprites and update the register at each checkpoint. Final animation approval, engine integration and publication are separate decisions.
+STA-01 Night Exchange, STA-08 Perfect Order and STA-11 The Inland Seas have first-pass animations for review. Each uses 48 frames at 12 FPS. Batch 2 adds STA-02, 03, 04, 05, 07 and 09 for motion review. Nine sheets staged and 15 designs still static. Next candidates are 06, 10, 12, 13, 14 and 15. No reserves. Work in small batches, preserve the approved sprites and update the register at each checkpoint. Final animation approval, engine integration and publication are separate decisions.
 
-The logical directory contains 168 × 118 transparent PNG masters. The approach directory mirrors the planned release structure. Each 1.png is an exact 3× nearest-neighbour export. The three native sheets are staged beside their fallback PNGs. Their manifest flags remain false pending review. Keep the 24-color ceiling, binary alpha and large clean pixel clusters of Batch C revision 2. Use the resident-specific pirate and trader exteriors for scale. For animations preserve fixed regions exactly, avoid shimmer, and animate machinery or activity without rotating a flat drawing. Target 24–36 frames where practical. The ceiling is 60 frames at 12 FPS, or five seconds.
+The logical directory contains 168 × 118 transparent PNG masters. The approach directory mirrors the planned release structure. Each 1.png is an exact 3× nearest-neighbour export. The nine native sheets are staged beside their fallback PNGs. Their manifest flags remain false pending review. Keep the 24-color ceiling, binary alpha and large clean pixel clusters of Batch C revision 2. Use the resident-specific pirate and trader exteriors for scale. For animations preserve fixed regions exactly, avoid shimmer, and animate machinery or activity without rotating a flat drawing. Target 24–36 frames where practical. The ceiling is 60 frames at 12 FPS, or five seconds.
 
 ## Reproduce the benchmark
 
@@ -23,3 +23,18 @@ node motion/test.js
 The validator checks the register, resident folders, all 24 fallback exports, transparency, palette and frame bounds. The animation scripts rebuild into ignored motion/candidates, motion/frames and motion/review directories. Compare decoded pixels because PNG metadata can vary. The test checks every reconstructed sheet frame, both GIF scales and both APNG views against the render buffers. Inspect loops visually at the seam, in the small cruise view and in the cockpit before promoting sheets. Review GIFs stay out of production.
 
 Engine work belongs to Claude Code after owner authorization. Preserve the review branch until handoff. Do not merge or deploy this checkpoint as an artwork activation.
+
+## Motion batch 2
+
+Run `bash motion/run-batch2.sh` from this directory. The shared renderer accepts station numbers and derives the native frame count and column count from each atlas. Running without arguments retains the benchmark set. The batch uses the approved logical PNGs directly. Keep their indexed colors and layout intact.
+
+| ID | Motion | Seconds at 12 FPS |
+| --- | --- | --- |
+| 02 | Grow light sequence and water gauges | 3 |
+| 03 | Original cargo sling on its hoist and independent furnace cycles | 3 |
+| 04 | Light along the shell and through the water sacs | 4 |
+| 05 | Elevator and bridge traffic | 3 |
+| 07 | Three worker routes through the hive | 3 |
+| 09 | Phased signals around the triangle and portal | 2 |
+
+The cruise comparison plays the six native loops at 168 × 118 each on a neutral background. Its 12-second duration is the shortest common repeat for all six. The cockpit previews use the real bridge and sample HUD with placeholder text. The manifest still disables animations. No selections, gameplay files or production assets change in this review.
