@@ -22,9 +22,9 @@
    script — never read MOD/STATE at top level; only inside functions.
 
    Approach mode (demo-encounter's station_approach, owner ruling
-   2026-10-11): the station/approach pool — numbered subfolders, each a
+   2026-10-11): the station/approach pool — resident pools, each entry a
    spritesheet (animated) or a single png (static, bobs) — painted at
-   intrinsic size, centred in the bridge viewport, when a station event
+   504 × 354, centred in the bridge viewport, when a station event
    speaks over comms; the cruise hub shows the same station at a
    station stop. One pick per station NODE (stationApproachFor).
    ═══════════════════════════════════════════════════════════════════ */
@@ -116,17 +116,14 @@
   }
 
   /* ── Station approach (demo-encounter approach mode) ──────────────
-     Pool layout: <path>/1/, <path>/2/, … each holding EITHER a
-     spritesheet (spritesheet.png + spritesheet.json, TexturePacker —
-     frames in declaration order, array or keyed map) OR one static
-     png (<N>.png, else 1.png). Descriptors, demo shape:
-       { kind:'animated', folder, url, frames:[{x,y,w,h}], w, h, sheetW, sheetH }
-       { kind:'static',   folder, url, w, h }
+     The resident manifest lists each station folder. Each contains a
+     native animation and its own static 1.png fallback.
      The pick belongs to the station NODE, not the event: the hail, a
      later hail at the same stop and the cruise hub's view all show the
      same station, and a reload (same saved artSeed) shows it again. */
   const STATION_APPROACH_POOL = 'station/approach';
   const APPROACH_FPS = 12; // demo startApproachAnim
+  const APPROACH_STEP = 1000 / APPROACH_FPS; // ms a frame is held
 
   function imageSize(url) {
     return new Promise(res => {
@@ -137,56 +134,136 @@
     });
   }
 
-  async function approachDescFor(folderRel, n) {
-    const folder = BG_ROOT + folderRel + '/' + n;
-    const sheetUrl = await probeImage(folder + '/spritesheet.png');
-    if (sheetUrl) {
-      const json = await fetchJSON(folder + '/spritesheet.json');
-      const frames = json && json.frames ? Object.values(json.frames).map(f => f && f.frame).filter(Boolean) : [];
-      const size = json && json.meta && json.meta.size;
-      if (frames.length && size && size.w && size.h) {
-        return { kind: 'animated', folder: folderRel + '/' + n, url: sheetUrl, frames,
-                 w: frames[0].w, h: frames[0].h, sheetW: size.w, sheetH: size.h };
-      }
-    }
-    for (const name of [n + '.png', '1.png']) {
-      const url = await probeImage(folder + '/' + name);
-      if (!url) continue;
-      const sz = await imageSize(url);
-      if (sz) return { kind: 'static', folder: folderRel + '/' + n, url, w: sz.w, h: sz.h };
-    }
-    return null;
-  }
-
-  async function resolveApproach(raw) {
-    const cacheKey = 'approach:' + raw;
-    if (!_listCache.has(cacheKey)) {
-      const probes = [];
-      for (let i = 1; i <= BG_PROBE_MAX; i++) probes.push(approachDescFor(raw, i));
-      const found = (await Promise.all(probes)).filter(Boolean);
-      _listCache.set(cacheKey, found.length ? found : null);
-    }
-    return _listCache.get(cacheKey);
-  }
-
   function stationKey(node) { return 'station:' + ((node && node.id) || '?'); }
 
-  /* The station this node shows (Promise → descriptor | null). */
-  function stationApproachFor(node, raw) {
-    raw = raw || STATION_APPROACH_POOL;
-    return resolveApproach(raw).then(list => stablePick(stationKey(node) + '|approach:' + raw, list));
+  const residentPools = new Set(['human','mixed','insect','water','rock','reptile','robot','unknown']);
+  const stationAssets = new Map();
+  let stationManifest;      // the load, once started (resolves to the manifest or null)
+  let stationManifestData;  // the manifest itself, once it is in
+  function residentsOf(node) {
+    return node && residentPools.has(node.residents) ? node.residents : 'mixed';
+  }
+  /* The manifest is read once, with the modules at boot (index.html
+     loadAllModules), so a station's pick can be made on the spot. Never
+     rejects: without it the bridge simply shows no station. */
+  function loadStationManifest() {
+    if (!stationManifest) {
+      stationManifest = loadJSON(BG_ROOT + STATION_APPROACH_POOL + '/manifest.json').catch(() => null)
+        .then(m => (stationManifestData = m));
+    }
+    return stationManifest;
+  }
+  function stationPoolOf(manifest, pool) {
+    const entries = manifest && manifest.version === 1 && manifest.pools && manifest.pools[pool];
+    return Array.isArray(entries) ? entries.filter(e =>
+      e && typeof e.id === 'string' && /^STA-[0-9]{2}$/.test(e.id) && typeof e.animated === 'boolean') : [];
+  }
+  function stationPick(node, pool, list) {
+    return list.find(e => e.id === node.approachId) || stablePick(stationKey(node) + '|approach:' + pool, list);
+  }
+  /* Every station of a map gets its exterior when the map is made or a
+     save is restored (index.html applySetupToState / loadRun), so the ID
+     is on the node before anything saves: the save written as a station
+     event opens used to predate it. A saved ID that is still in the
+     pool is kept; the pick is the one stationApproachFor would make. */
+  function assignStationApproaches(nodes) {
+    if (!stationManifestData) return;
+    for (const node of nodes || []) {
+      if (!node || node.node_type !== 'station') continue;
+      const pool = residentsOf(node), list = stationPoolOf(stationManifestData, pool);
+      if (list.length) node.approachId = stationPick(node, pool, list).id;
+    }
+  }
+
+  // Only the selected station is decoded. Share pending loads between hail and cruise.
+  async function readStation(folder, animated) {
+    const root = BG_ROOT + folder + '/';
+    if (animated) {
+      const data = await fetchJSON(root + 'spritesheet.json').catch(() => null);
+      const size = data && data.meta && data.meta.size;
+      const frames = Object.values(data && data.frames || {}).map(f => f && f.frame);
+      if (size && frames.length > 0 && frames.length <= 60 && frames.every(f =>
+          f && Number.isInteger(f.x) && Number.isInteger(f.y) && f.x >= 0 && f.y >= 0 &&
+          f.w === 168 && f.h === 118 && f.x + f.w <= size.w && f.y + f.h <= size.h)) {
+        const url = root + 'spritesheet.png';
+        const actual = await imageSize(url);
+        if (actual && actual.w === size.w && actual.h === size.h) {
+          return { kind:'animated', folder, url, frames, w:168, h:118,
+                   sheetW:size.w, sheetH:size.h, approachScale:3 };
+        }
+      }
+    }
+    const url = root + '1.png';
+    const size = await imageSize(url);
+    return size && size.w === 504 && size.h === 354
+      ? { kind:'static', folder, url, w:504, h:354, approachScale:1 } : null;
+  }
+
+  async function stationApproachFor(node, raw = STATION_APPROACH_POOL) {
+    if (node && raw === STATION_APPROACH_POOL) {
+      const manifest = await loadStationManifest();
+      const pool = residentsOf(node);
+      const list = stationPoolOf(manifest, pool);
+      if (list.length) {
+        const pick = stationPick(node, pool, list);
+        const start = list.indexOf(pick);
+        node.approachId = pick.id;
+        for (let i = 0; i < list.length; i++) {
+          const entry = list[(start + i) % list.length];
+          const folder = raw + '/' + pool + '/' + entry.id;
+          if (!stationAssets.has(folder)) stationAssets.set(folder, readStation(folder, entry.animated));
+          const desc = await stationAssets.get(folder);
+          if (desc) {
+            if (residentsOf(node) === pool) node.approachId = entry.id;
+            return desc;
+          }
+        }
+      }
+    }
+    return null; // Leave the bridge usable if the resident pool is unavailable.
   }
 
   /* Paint a descriptor into an element (the encounter's viewport child
      or the cruise hub's station). Animated: the sheet as background,
-     frame offsets cycled at 12fps (skipped while paused or hidden).
+     frame offsets cycled at 12fps by the clock (held while paused or
+     hidden).
      Static: the png, bobbing (the demo's ship-bob; animated sheets
-     never bob — their frames are the motion). opts.scale shrinks it
-     (cruise hub); the encounter paints at 1 — intrinsic size. */
-  const _approachTimers = new Map(); // element → interval id
+     never bob — their frames are the motion). scale sizes it: a
+     168 × 118 sheet frame ×3 in the encounter and ×1 in the hub, the
+     504 × 354 fallback ×1 and ×⅓ — both views show the same size
+     whichever file loaded. */
+  /* One display-synchronised loop steps every animated station (the
+     hub's and the encounter's). A frame is due every APPROACH_STEP by
+     the clock — five refreshes on a 60 Hz display, so the pacing is even
+     and the rate is 12 fps in every browser. (A 1/12 s interval timer
+     ran about 11 times a second in Firefox and played every loop slow.)
+     Held while paused or hidden, then one full step before the next
+     frame. The loop ends when nothing is left to animate. */
+  const _approachTimers = new Map(); // element → { tick, due, phased }
+  let _approachRaf = 0;
+  function approachFrame(now) {
+    _approachRaf = 0;
+    for (const [el, a] of _approachTimers) {
+      if (!el.isConnected) { _approachTimers.delete(el); continue; }
+      if (now < a.due - 4) continue; // 4 ms: a refresh that lands a hair early still counts
+      if (PauseBus.paused || !el.getClientRects().length) { a.due = now + APPROACH_STEP; continue; }
+      a.tick();
+      // The first step sets the phase, so later ones land on a refresh
+      // exactly; after that the due times keep to the clock.
+      a.due = a.phased ? a.due + APPROACH_STEP : now + APPROACH_STEP;
+      a.phased = true;
+      // A refresh that came late is made up over the next frames, 20 ms
+      // at most each: no frame is cut short to catch up.
+      if (a.due < now + APPROACH_STEP - 20) a.due = now + APPROACH_STEP - 20;
+    }
+    if (_approachTimers.size) _approachRaf = requestAnimationFrame(approachFrame);
+  }
+  function startApproachAnim(el, tick) {
+    _approachTimers.set(el, { tick, due: performance.now() + APPROACH_STEP, phased: false });
+    if (!_approachRaf) _approachRaf = requestAnimationFrame(approachFrame);
+  }
   function stopApproachAnim(el) {
-    const t = _approachTimers.get(el);
-    if (t) { clearInterval(t); _approachTimers.delete(el); }
+    _approachTimers.delete(el);
   }
   function clearApproachEl(el) {
     stopApproachAnim(el);
@@ -221,25 +298,22 @@
     };
     tick();
     if (desc.frames.length < 2) return;
-    _approachTimers.set(el, setInterval(() => {
-      if (!el.isConnected) { stopApproachAnim(el); return; }
-      if (PauseBus.paused || !el.getClientRects().length) return;
-      tick();
-    }, 1000 / APPROACH_FPS));
+    startApproachAnim(el, tick);
   }
 
   /* Cruise hub (cruise.js): the station at a station stop, nothing
-     elsewhere. Integer downscale (½, ⅓ …) so the largest station fits
-     opts.maxW × opts.maxH without blurring its pixels. Re-renders of
-     the same stop are no-ops. */
+     elsewhere, at 168 × 118: a sheet frame as drawn, the 504 × 354
+     fallback at ⅓ (the divisor is whole, so pixels stay whole).
+     Re-renders of the same stop are no-ops. */
   function paintStationView(el, node, opts) {
     if (!el) return;
     opts = opts || {};
-    const key = node && node.node_type === 'station' ? stationKey(node) + '|' + runSeed() : '';
+    const key = node && node.node_type === 'station' ? stationKey(node) + '|' + residentsOf(node) + '|' + runSeed() : '';
     if (el.dataset.approachKey === key && (key === '' || el.dataset.station)) return;
     el.dataset.approachKey = key;
     const seq = (el._approachSeq = (el._approachSeq || 0) + 1);
-    if (!key) { clearApproachEl(el); return; }
+    clearApproachEl(el);
+    if (!key) return;
     stationApproachFor(node).then(desc => {
       if (el._approachSeq !== seq) return;
       let div = 1;
@@ -514,10 +588,11 @@
     } else if (approach) {
       sprite.style.backgroundImage = '';
       sprite.classList.remove('bobbing', 'fullbleed');
+      if (approachEl) clearApproachEl(approachEl);
       stationApproachFor(node, spec.bgSprite).then(desc => {
         if (mySeq !== _bgSeq) return;
         sprite.classList.toggle('hidden', !desc || !approachEl);
-        if (approachEl) paintApproachEl(approachEl, desc, 1);
+        if (approachEl) paintApproachEl(approachEl, desc, desc && desc.approachScale || 1);
       });
     } else {
       resolveSprite(spec.bgSprite).then(list => {
@@ -916,6 +991,15 @@
   /* New run: forget sticky picks + rolled sheet variants so the next
      run re-rolls its own cast. File-existence cache survives. */
   function clearRunCaches() {
+    _bgSeq++;
+    for (const el of _approachTimers.keys()) clearApproachEl(el);
+    for (const id of ['cruise-station', 'enc-approach-sprite']) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      el._approachSeq = (el._approachSeq || 0) + 1;
+      delete el.dataset.approachKey;
+      clearApproachEl(el);
+    }
     _paintedKey = null;
     _ctx = null;
     _npcSheetCache.clear();
@@ -927,7 +1011,7 @@
   }
 
   const SceneArt = { hashStr, beginEvent, render, renderOutcome, subjectFX, clearRunCaches, stopTalking, talk, sceneSpecFor, layerSpecFor, biomeFor,
-    stationApproachFor, paintStationView, stablePick };
+    stationApproachFor, paintStationView, stablePick, loadStationManifest, assignStationApproaches };
 
   Object.assign(window, {
     // engine API
