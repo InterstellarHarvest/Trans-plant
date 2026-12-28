@@ -4,9 +4,9 @@ Nate approved all 24 static designs on December 28, 2026. This directory is an i
 
 ## Resume here
 
-STA-01 Night Exchange, STA-08 Perfect Order and STA-11 The Inland Seas have first-pass animations for review. Each uses 48 frames at 12 FPS. Batch 2 adds STA-02, 03, 04, 05, 07 and 09 for motion review. Nine sheets staged and 15 designs still static. Next candidates are 06, 10, 12, 13, 14 and 15. No reserves. Work in small batches, preserve the approved sprites and update the register at each checkpoint. Final animation approval, engine integration and publication are separate decisions.
+STA-01 Night Exchange, STA-08 Perfect Order and STA-11 The Inland Seas have first-pass animations for review. Each uses 48 frames at 12 FPS. Batch 2 adds STA-02, 03, 04, 05, 07 and 09 for motion review. Batch 3 adds 06, 10, 12, 13, 14 and 15. Fifteen sheets staged. STA-16 through STA-24 remain static. No reserves. Work in small batches, preserve the approved sprites and update the register at each checkpoint. Final animation approval, engine integration and publication are separate decisions.
 
-The logical directory contains 168 × 118 transparent PNG masters. The approach directory mirrors the planned release structure. Each 1.png is an exact 3× nearest-neighbour export. The nine native sheets are staged beside their fallback PNGs. Their manifest flags remain false pending review. Keep the 24-color ceiling, binary alpha and large clean pixel clusters of Batch C revision 2. Use the resident-specific pirate and trader exteriors for scale. For animations preserve fixed regions exactly, avoid shimmer, and animate machinery or activity without rotating a flat drawing. Target 24–36 frames where practical. The ceiling is 60 frames at 12 FPS, or five seconds.
+The logical directory contains 168 × 118 transparent PNG masters. The approach directory mirrors the planned release structure. Each 1.png is an exact 3× nearest-neighbour export. The fifteen native sheets are staged beside their fallback PNGs. Their manifest flags remain false pending review. Keep the 24-color ceiling, binary alpha and large clean pixel clusters of Batch C revision 2. Use the resident-specific pirate and trader exteriors for scale. For animations preserve fixed regions exactly, avoid shimmer, and animate machinery or activity without rotating a flat drawing. Target 24–36 frames where practical. The ceiling is 60 frames at 12 FPS, or five seconds.
 
 ## Reproduce the benchmark
 
@@ -38,3 +38,7 @@ Run `bash motion/run-batch2.sh` from this directory. The shared renderer accepts
 | 09 | Phased signals around the triangle and portal | 2 |
 
 The cruise comparison plays the six native loops at 168 × 118 each on a neutral background. Its 12-second duration is the shortest common repeat for all six. The cockpit previews use the real bridge and sample HUD with placeholder text. The manifest still disables animations. No selections, gameplay files or production assets change in this review.
+
+## Motion batch 3
+
+Run `bash motion/run-batch3.sh` from this directory. Orchard Nine runs for four seconds and the other five stations run for three seconds at 12 FPS. The 12-second comparison strip repeats each loop to bring all six back to their starting frame together. The cockpit previews leave bobbing to the engine.
