@@ -1011,7 +1011,7 @@
   }
 
   const SceneArt = { hashStr, beginEvent, render, renderOutcome, subjectFX, clearRunCaches, stopTalking, talk, sceneSpecFor, layerSpecFor, biomeFor,
-    stationApproachFor, paintStationView, stablePick, loadStationManifest, assignStationApproaches };
+    residentsOf, stationApproachFor, paintStationView, stablePick, loadStationManifest, assignStationApproaches };
 
   Object.assign(window, {
     // engine API

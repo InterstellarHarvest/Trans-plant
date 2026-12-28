@@ -2056,7 +2056,11 @@ function loadRun(key) {
   STATE.flags = new Set(snap.flags || []);
   STATE.seenEventIds = new Set(snap.seenEventIds || []);
   STATE.byId = {};
-  for (const n of STATE.nodes) STATE.byId[n.id] = n;
+  for (const n of STATE.nodes) {
+    // Pre-resident saves use the same mixed fallback for art, crew and stories.
+    if (n.node_type === 'station') n.residents = SceneArt.residentsOf(n);
+    STATE.byId[n.id] = n;
+  }
   SceneArt.assignStationApproaches(STATE.nodes); // a save from before stations carried their exterior: the pick its art seed gives
   // Transients — a resumed run always lands at the cruise hub.
   STATE.currentEvent = null; STATE.currentNode = null;
@@ -3818,9 +3822,10 @@ function eventSpecies(ev) {
 }
 function speciesPresent(ev, node) {
   const sp = eventSpecies(ev);
-  if (!sp || !STATE.voyageSpecies) return true;
+  if (!sp) return true;
+  if (!STATE.voyageSpecies && node.node_type !== 'station') return true;
   if (sp !== 'human' && speciesZone(node, MOD.map_rules.trails[STATE.trail]) === 'human') return false;
-  const lives = node.node_type === 'station' && node.residents;
+  const lives = node.node_type === 'station' && SceneArt.residentsOf(node);
   if (ev.species_home && lives !== sp) return false; // written for the whole station being theirs
   return !lives || lives === 'mixed' || lives === sp;
 }
@@ -7103,7 +7108,7 @@ function rollNpcSpecies(disposition) {
   const node = STATE.byId && STATE.byId[here];
   // A station that belongs to one species staffs and stocks itself
   // (ruling 119); the bar's pinned bartender and passing pirates still differ.
-  const lives = node && node.residents;
+  const lives = node && node.node_type === 'station' && SceneArt.residentsOf(node);
   if (lives && lives !== 'mixed' && (disposition === 'station_crew' || disposition === 'trader')) return lives;
   const used = new Set();
   for (const [k, c] of Object.entries(STATE.npcCache || {})) if (c && c.species && npcCacheNode(k) === here) used.add(c.species);
