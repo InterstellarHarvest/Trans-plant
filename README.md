@@ -2,12 +2,22 @@
 
 Pull request [#2](https://github.com/InterstellarHarvest/Trans-plant/pull/2), branch `art/station-approaches-20261228`. Tested 2026-12-28.
 
+**Status: merged and live.** PR #2 was squash-merged into main as `0d8033eb25b7773c8b41ff5b7b47b8f27912cabf` on 2026-12-28. GitHub Pages deployed it (run 52368007640) and the live game was verified.
+
 | | Commit |
 | --- | --- |
 | Delivered for QA | `426cf41390e6f02f0834ec9c977b8692751a5ce0` |
-| Final, after corrections | `6a80ec83b5587e4fe4042f785e6524e1f6d9c52b` |
+| Final tested branch commit | `6a80ec83b5587e4fe4042f785e6524e1f6d9c52b` |
+| Branch head at merge, development files removed | `80abdd2acf903f7c2496913eb2a0a00adc2c1cad` |
+| main after the squash merge | `0d8033eb25b7773c8b41ff5b7b47b8f27912cabf` |
 
-**Recommendation: ready to merge once the owner has ruled on one repository question** ([below](#decision-needed-before-merge)). All 24 stations pass every check in Chromium and Firefox, over HTTP and from disk. Three defects were found and corrected on the branch. Nothing was merged or deployed.
+All 24 stations pass every check in Chromium and Firefox, over HTTP and from disk. Three defects were found and corrected on the branch before the merge.
+
+### After the merge
+
+- **Live site equals main.** All 79 files the merge added or changed, fetched from `interstellarharvest.github.io/Trans-plant`, match main byte for byte. The seven files of the four original stations return 404, as do the retired `station_portable.js` and the development files.
+- **Live gameplay.** The same harness run against the live site: Chromium 54 of 54 checks, Firefox 53 of 53. All 24 stations pixel-exact at both sizes, 12.00 FPS in Chromium and 12.0 in Firefox, identity through hail, dock, save and reload, pause, one frame loop, flat memory.
+- **Repository.** The 121 development files were removed from the branch before the merge, so main and its history hold only what the game runs from. They are kept on the owner's disk.
 
 This branch holds screenshots only. It is never merged.
 
@@ -26,7 +36,7 @@ This branch holds screenshots only. It is never merged.
 | No competing timers or memory growth | Pass | One shared frame loop drives both views. Over 240 station changes: one loop throughout, no growth in timers or page elements, Chromium heap flat at 8.7 to 8.9 MB after garbage collection. |
 | No requests for the four deleted stations | Pass | No request for a numbered station folder in any configuration. From disk the station data comes from the bundle and only the chosen station's images are read. |
 | No missing assets or console errors | Pass | No failed station request and no uncaught error. The only failed requests are the pool probes other backdrops already make on main. |
-| No gameplay regressions | Pass, one long battery still running | The project's regression suite on the final commit. Chromium, full suite: 120 of 121 batteries pass (about 18,900 checks), both lints clean, the playthrough fuzz with no violations and the interface sweep with no flags, each over HTTP and from disk. Firefox, smoke subset: 24 of 24 batteries, lints, fuzz and sweep clean. See [notes](#regression-suite-notes). |
+| No gameplay regressions | Pass | The project's regression suite on the final tested commit. Chromium, full suite: 121 of 121 batteries pass (about 43,500 checks), both lints clean, the playthrough fuzz with no violations and the interface sweep with no flags, each over HTTP and from disk. Firefox, smoke subset: 24 of 24 batteries, lints, fuzz and sweep clean. See [notes](#regression-suite-notes). |
 
 ### Browser matrix, final commit
 
@@ -43,7 +53,7 @@ The branch's own scripts also pass on the final commit: `node docs/station-appro
 
 ### Regression suite notes
 
-- `test_pool500`, the 121st Chromium battery, takes about 65 minutes and was still running when this report was written. It checks event previews against outcomes, which this branch does not touch. Its result will be added here.
+- `test_pool500`, the longest battery at 67 minutes, finished after the first version of this report: 24,547 checks passed, none failed.
 - In Firefox, `test_rescues` crashed once while the machine was running several suites at once. It passed three times out of three on its own, and in both earlier Firefox runs of the day.
 - Three batteries could not start at first because the QA worktree lacked local-only files they read (the manual's source and the menu master art). They pass with those files in place.
 
@@ -67,13 +77,13 @@ Two of the owner's local tools, which are not in the repository, also needed the
 - **Interface overlap in the cockpit.** The station is 504 pixels wide in a 640 pixel window, so the dockmaster's speech box covers the left edge of the station while the dockmaster is speaking: 0.3 to 5.7 percent of the station's pixels, most on Pelagia, Perfect Order and Lodestone Cut. On layers with three choices the choice list reaches the upper right corner. See the HAIL captures below. Moving either is a layout decision.
 - **Half-pixel position.** A 354 pixel sprite centred in the 405 pixel window sits on a half pixel. Both browsers snap it down one row. It stays crisp.
 - **Other station text still says "the ring".** The approach event was reworded for varied silhouettes. At least 27 other station, species and voyage events still call the station "the ring", and `event_station_025` is titled The Ring Is Coming Apart. A copy decision.
-- **README and manual screenshots show the deleted stations**: `docs/readme/cruise.png`, and `w-approach.png` and `w-hub.png` in the manual at least. They need retaking after the merge.
+- **README and manual screenshots show the deleted stations**: `docs/readme/cruise.png`, and `w-approach.png` and `w-hub.png` in the manual at least. They need retaking.
 
-## Decision needed before merge
+## Decided before merge
 
-The branch tracks 121 development files (1.5 MB) that the repository's run-files-only rule of 2026-12-20 keeps out: `docs/station-approaches/` (the review copy of the artwork, the logical masters, the motion scripts, the register and notes) and `tools/test_station_approaches.js`. Merging as it stands would put them on main and in its history.
+The branch tracked 121 development files (1.5 MB) that the repository's run-files-only rule of 2026-12-20 keeps out: `docs/station-approaches/` (the review copy of the artwork, the logical masters, the motion scripts, the register and notes) and `tools/test_station_approaches.js`. The owner approved their removal. They were taken out in `80abdd2`, validation was rerun, and the pull request was squash-merged so main's history never holds them.
 
-Recommended: remove them from the branch in a last commit before merging, keep them on the owner's disk, and squash-merge so main's history never holds them. The game does not read any of them.
+The interface overlap, the remaining "ring" text and the outdated README and manual screenshots are left for a separate cleanup pass, by owner decision.
 
 ## Screenshots
 
