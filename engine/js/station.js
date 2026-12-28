@@ -164,6 +164,13 @@
     const a = approachEv();
     const L = resolvePools(Object.assign({}, layer), id);
     const captain = a.station_captain;
+    // An exterior is a visual motif, never a new name, event gate or RNG draw.
+    const node = here();
+    // A second port with this design draws from the original resident prose.
+    const seenDesign = node && node.approachId && STATE.nodes.some(n =>
+      n.id !== node.id && n.position > 0 && n.approachId === node.approachId && STATE.visited.has(n.id));
+    const local = node && !seenDesign && a.by_approach && a.by_approach[node.approachId];
+    const species = residentSpecies();
     if (id === 'intro') {
       // First look: the dockmaster's welcome when they hailed first; back
       // on the intro later (NEVERMIND, BACK) comms are simply open.
@@ -175,8 +182,11 @@
       // A one-species station: its own approach, greeting and fee line.
       const spBody = speciesText('intro_body'), spLine = speciesText(v.fee ? 'line_fee' : 'hail_line');
       if (spBody && variant !== 'open') L.body = spBody + ((a.species_comms && a.species_comms[variant]) ? '\n\n' + a.species_comms[variant] : '');
+      if (local && firstLook && variant !== 'open') {
+        L.body = local.sight + ' ' + a.species_comms[variant];
+      }
       if (spLine && variant === 'hailed') L.line = spLine;
-      const spAi = residentSpecies() && a.by_species && a.by_species[residentSpecies()] && a.by_species[residentSpecies()].ai;
+      const spAi = species && a.by_species && a.by_species[species] && a.by_species[species].ai;
       if (spAi && firstLook) L.ai = Object.assign({}, L.ai, spAi);
       L.pose = vr.pose || layer.pose;
       L.npc = v.captainHere ? captain : null;
@@ -187,11 +197,21 @@
       if (v.fee && L.line_fee) L.line = L.line_fee;
       const spLine = id === 'hail' && speciesText(v.fee ? 'line_fee' : 'hail_line');
       if (spLine) L.line = spLine;
+      const reply = speciesText(id + '_reply');
+      if (reply) L.line = reply;
+      const detail = speciesText(id + '_body');
+      if (detail) L.body = detail;
+      if (species === 'insect' && id === 'hail') {
+        L.ai = Object.assign({}, L.ai, a.by_species.insect.hail_ai);
+      }
       L.choices = (layer.choices || []).map(c => c.station === 'dock' ? dockChoice(c) : c);
     } else if (id === 'docked') {
       L.npc = null;
       const spBody = speciesText('docked_body');
-      if (spBody) L.body = spBody;
+      if (!(STATE._layerVisits && STATE._layerVisits.docked)) {
+        if (spBody) L.body = spBody;
+        if (local) L.ai = Object.assign({}, L.ai, local.ai);
+      }
       L.choices = rooms().map(r => {
         const d = roomDef(r.key);
         const lock = doneLock(v, r.ev);
