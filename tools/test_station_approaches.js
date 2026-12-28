@@ -115,6 +115,17 @@ function setup({portable=false,inventory=structuredClone(manifest),missing=()=>f
     const reversed=structuredClone(manifest);reversed.pools.human.reverse();
     assert.equal((await setup({inventory:reversed}).resolve(restored)).folder,a.folder);
   }
+  // A map's stations get their exterior when the map is made or restored,
+  // once the manifest is in: the ID is on the node before anything saves.
+  for(const portable of [false,true]){
+    const {api,resolve}=setup({portable}), made=station('rock'), planet={id:'p1',node_type:'planet'};
+    api.assignStationApproaches([made]);assert.equal(made.approachId,undefined);
+    await api.loadStationManifest();api.assignStationApproaches([made,planet,null]);
+    assert(manifest.pools.rock.some(e=>e.id===made.approachId));assert(!('approachId' in planet));
+    const id=made.approachId;api.assignStationApproaches([made]);assert.equal(made.approachId,id);
+    assert.equal((await resolve(made)).folder,'station/approach/rock/'+id);
+    made.residents='water';api.assignStationApproaches([made]);assert(manifest.pools.water.some(e=>e.id===made.approachId));
+  }
   const n=station('robot');n.approachId='STA-08';
   for(const options of [{bad:true},{missing:url=>url.endsWith('spritesheet.png')}]){
     const d=await setup(options).resolve(n);assert.equal(d.kind,'static');assert.equal(d.w,504);

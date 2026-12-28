@@ -1826,7 +1826,11 @@ async function loadAllModules() {
   const keys = Object.keys(MODULE_PATHS);
   status.textContent = `Fetching ${keys.length} modules...`;
   try {
-    const results = await Promise.all(keys.map(k => loadJSON(MODULE_PATHS[k])));
+    // The station exteriors' manifest (scene_art.js) loads alongside the
+    // modules, so it is in hand before any map is made or restored. Its
+    // absence never blocks the game. Nothing is awaited between filling
+    // MOD and indexing the events below.
+    const [results] = await Promise.all([Promise.all(keys.map(k => loadJSON(MODULE_PATHS[k]))), SceneArt.loadStationManifest()]);
     keys.forEach((k, i) => { MOD[k] = results[i]; });
 
     // items.json contains { _section: ... } annotation objects with no id.
@@ -2053,6 +2057,7 @@ function loadRun(key) {
   STATE.seenEventIds = new Set(snap.seenEventIds || []);
   STATE.byId = {};
   for (const n of STATE.nodes) STATE.byId[n.id] = n;
+  SceneArt.assignStationApproaches(STATE.nodes); // a save from before stations carried their exterior: the pick its art seed gives
   // Transients — a resumed run always lands at the cruise hub.
   STATE.currentEvent = null; STATE.currentNode = null;
   STATE.layerStack = null; STATE.currentOutcomeId = null;
@@ -2286,6 +2291,7 @@ function applySetupToState(sel) {
 
   STATE.voyageSpecies = NPC_ALIENS[Math.floor(Math.random() * NPC_ALIENS.length)];
   generateMap(sel.trail); // sets STATE.nodes/byId/currentId/mapName/destination
+  SceneArt.assignStationApproaches(STATE.nodes); // each station's exterior, from this run's art seed: on the node before the first save
 
   renderHUD();
   renderCruise();

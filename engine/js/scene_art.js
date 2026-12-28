@@ -138,9 +138,41 @@
 
   const residentPools = new Set(['human','mixed','insect','water','rock','reptile','robot','unknown']);
   const stationAssets = new Map();
-  let stationManifest;
+  let stationManifest;      // the load, once started (resolves to the manifest or null)
+  let stationManifestData;  // the manifest itself, once it is in
   function residentsOf(node) {
     return node && residentPools.has(node.residents) ? node.residents : 'mixed';
+  }
+  /* The manifest is read once, with the modules at boot (index.html
+     loadAllModules), so a station's pick can be made on the spot. Never
+     rejects: without it the bridge simply shows no station. */
+  function loadStationManifest() {
+    if (!stationManifest) {
+      stationManifest = loadJSON(BG_ROOT + STATION_APPROACH_POOL + '/manifest.json').catch(() => null)
+        .then(m => (stationManifestData = m));
+    }
+    return stationManifest;
+  }
+  function stationPoolOf(manifest, pool) {
+    const entries = manifest && manifest.version === 1 && manifest.pools && manifest.pools[pool];
+    return Array.isArray(entries) ? entries.filter(e =>
+      e && typeof e.id === 'string' && /^STA-[0-9]{2}$/.test(e.id) && typeof e.animated === 'boolean') : [];
+  }
+  function stationPick(node, pool, list) {
+    return list.find(e => e.id === node.approachId) || stablePick(stationKey(node) + '|approach:' + pool, list);
+  }
+  /* Every station of a map gets its exterior when the map is made or a
+     save is restored (index.html applySetupToState / loadRun), so the ID
+     is on the node before anything saves: the save written as a station
+     event opens used to predate it. A saved ID that is still in the
+     pool is kept; the pick is the one stationApproachFor would make. */
+  function assignStationApproaches(nodes) {
+    if (!stationManifestData) return;
+    for (const node of nodes || []) {
+      if (!node || node.node_type !== 'station') continue;
+      const pool = residentsOf(node), list = stationPoolOf(stationManifestData, pool);
+      if (list.length) node.approachId = stationPick(node, pool, list).id;
+    }
   }
 
   // Only the selected station is decoded. Share pending loads between hail and cruise.
@@ -169,15 +201,11 @@
 
   async function stationApproachFor(node, raw = STATION_APPROACH_POOL) {
     if (node && raw === STATION_APPROACH_POOL) {
-      if (!stationManifest) stationManifest = loadJSON(BG_ROOT + raw + '/manifest.json').catch(() => null);
-      const manifest = await stationManifest;
+      const manifest = await loadStationManifest();
       const pool = residentsOf(node);
-      const entries = manifest && manifest.version === 1 && manifest.pools && manifest.pools[pool];
-      const list = Array.isArray(entries) ? entries.filter(e =>
-        e && typeof e.id === 'string' && /^STA-[0-9]{2}$/.test(e.id) && typeof e.animated === 'boolean') : [];
+      const list = stationPoolOf(manifest, pool);
       if (list.length) {
-        const pick = list.find(e => e.id === node.approachId) ||
-          stablePick(stationKey(node) + '|approach:' + pool, list);
+        const pick = stationPick(node, pool, list);
         const start = list.indexOf(pick);
         node.approachId = pick.id;
         for (let i = 0; i < list.length; i++) {
@@ -983,7 +1011,7 @@
   }
 
   const SceneArt = { hashStr, beginEvent, render, renderOutcome, subjectFX, clearRunCaches, stopTalking, talk, sceneSpecFor, layerSpecFor, biomeFor,
-    stationApproachFor, paintStationView, stablePick };
+    stationApproachFor, paintStationView, stablePick, loadStationManifest, assignStationApproaches };
 
   Object.assign(window, {
     // engine API
