@@ -233,8 +233,8 @@
      168 × 118 sheet frame ×3 in the encounter and ×1 in the hub, the
      504 × 354 fallback ×1 and ×⅓ — both views show the same size
      whichever file loaded. */
-  /* One display-synchronised loop steps every animated station (the
-     hub's and the encounter's). A frame is due every APPROACH_STEP by
+  /* One display-synchronised loop steps animated stations and ships.
+     A frame is due every APPROACH_STEP by
      the clock — five refreshes on a 60 Hz display, so the pacing is even
      and the rate is 12 fps in every browser. (A 1/12 s interval timer
      ran about 11 times a second in Firefox and played every loop slow.)
@@ -273,6 +273,7 @@
     ['--sprite-w', '--sprite-h', '--sheet-w', '--sheet-h', '--frame-x', '--frame-y', '--approach-scale']
       .forEach(p => el.style.removeProperty(p));
     delete el.dataset.station;
+    delete el.dataset.ship;
     delete el.dataset.kind;
     delete el.dataset.frame;
   }
@@ -283,7 +284,8 @@
     el.style.setProperty('--sprite-w', desc.w);
     el.style.setProperty('--sprite-h', desc.h);
     el.style.setProperty('--approach-scale', scale || 1);
-    el.dataset.station = desc.folder;
+    if (desc.ship) el.dataset.ship = desc.ship;
+    else el.dataset.station = desc.folder;
     el.dataset.kind = desc.kind;
     el.classList.add(desc.kind, 'shown');
     if (desc.kind === 'static') { el.classList.add('bobbing'); return; }
@@ -422,7 +424,7 @@
         // viewport cutout, bridge chrome on top.
         let sprite = 'ship_exterior/unknown';
         if (disp === 'pirate' || disp === 'trader') sprite = 'ship_exterior/' + disp + '/' + npc.species;
-        else if (disp === 'drifter') sprite = 'ship_exterior/drifter';
+        else if (disp === 'drifter') sprite = 'ship_exterior/drifter/' + (npc.species || 'human');
         return { bg: 'our_ship/bridge', bgBase: spaceFor(node), bgSprite: sprite };
       }
       case 'ship_interior': {
@@ -529,6 +531,36 @@
     return pickKey + '|' + (spec.bg || '') + '|' + (spec.bgBase || '') + '|' + (spec.bgSprite || '');
   }
 
+  // Until every drifter species has art, use the two original hulls in
+  // their original order. Preserve the shared seed for these picks.
+  const drifterRoot = 'ship_exterior/drifter';
+  async function viewportPick(raw, key) {
+    let list = await resolveSprite(raw);
+    if (!list && (raw === drifterRoot || raw.startsWith(drifterRoot + '/'))) {
+      const pools = await Promise.all(['human', 'robot'].map(sp => resolveSprite(drifterRoot + '/' + sp)));
+      list = pools.map(pool => pool && pool[0]).filter(Boolean);
+      raw = drifterRoot;
+    }
+    return stablePick(key + '|vs:' + raw, list);
+  }
+
+  // One optional sidecar per numbered exterior. A JPG is a full scene,
+  // a PNG is a transparent overlay. Only load the selected ship.
+  async function animateExterior(sprite, el, path, seq) {
+    if (!el || !path.startsWith(BG_ROOT + 'ship_exterior/') || !/\/\d+\.(png|jpg)$/.test(path)) return;
+    const full = path.endsWith('.jpg');
+    const w = full ? 214 : 112, h = full ? 135 : 95;
+    const url = path.slice(0, -4) + '.sheet.png';
+    const size = await imageSize(url);
+    if (seq !== _bgSeq || !size || size.w !== 10 * w || size.h !== 6 * h) return;
+    const frames = Array.from({ length: 60 }, (_, i) =>
+      ({ x: (i % 10) * w, y: Math.floor(i / 10) * h }));
+    sprite.classList.remove('bobbing');
+    sprite.classList.add('approach-mode');
+    paintApproachEl(el, { kind:'animated', ship:path, url, frames, w, h,
+                         sheetW:size.w, sheetH:size.h }, 3);
+  }
+
   /* spriteKey (optional): the instance the viewport ship is picked under
      — a recalled NPC (npc.recall, npcCtx.artKey) brings back the very
      ship image first met; everything else picks under pickKey. */
@@ -596,9 +628,8 @@
         if (approachEl) paintApproachEl(approachEl, desc, desc && desc.approachScale || 1);
       });
     } else {
-      resolveSprite(spec.bgSprite).then(list => {
+      viewportPick(spec.bgSprite, spriteKey || pickKey).then(path => {
         if (mySeq !== _bgSeq) return;
-        const path = stablePick((spriteKey || pickKey) + '|vs:' + spec.bgSprite, list);
         if (path) {
           sprite.style.backgroundImage = "url('" + path + "')";
           sprite.classList.remove('hidden');
@@ -607,6 +638,7 @@
           const fullbleed = /\.jpg(\?|$)/i.test(path);
           sprite.classList.toggle('fullbleed', fullbleed);
           sprite.classList.toggle('bobbing', !fullbleed);
+          animateExterior(sprite, approachEl, path, mySeq);
         } else {
           sprite.classList.add('hidden');
           sprite.style.backgroundImage = '';
