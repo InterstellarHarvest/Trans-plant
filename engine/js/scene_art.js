@@ -34,6 +34,7 @@
   const BG_ROOT = 'sprites/backgrounds/';
   const BG_PROBE_MAX = 8;   // space/deep has 7 — probe past the deepest pool
   const NPC_PROBE_BATCH = 4;
+  const NPC_PROBE_TAIL = 2; // look further only while a block's last folders hold sheets
 
   /* ── probing + caches ─────────────────────────────────────────────
      _listCache:  path → array of URLs that exist (null when none) —
@@ -680,8 +681,13 @@
   }
 
   // Browsers cannot list directories on Pages or file://. Probe 1–8
-  // together, then keep going while the final block has any sheets.
-  // Idle artwork alone never counts. Stop runaway wildcard image servers.
+  // together, then blocks of four for as long as one of a block's last
+  // two folders holds a sheet: a roster of five or six resolves in one
+  // step (any sheet in the last four used to send every lookup on to
+  // 9–12: four misses and a second round trip per folder), and one
+  // missing number at a block's end is still stepped over. Gaps inside a
+  // block never matter. Idle artwork alone never counts. Stop runaway
+  // wildcard image servers.
   async function discoverNpcSheets(folder, pinned) {
     const found = [];
     let first = pinned || 1, size = pinned ? 1 : 2 * NPC_PROBE_BATCH;
@@ -689,7 +695,7 @@
       const paths = await Promise.all(Array.from({ length: size }, (_, i) =>
         probeImage(folder + '/' + (first + i) + '/spritesheet.png')));
       paths.forEach((url, i) => { if (url) found.push({ url, number: first + i }); });
-      if (pinned || !paths.slice(-NPC_PROBE_BATCH).some(Boolean)) break;
+      if (pinned || !paths.slice(-NPC_PROBE_TAIL).some(Boolean)) break;
       first += size;
       size = NPC_PROBE_BATCH;
     } while (first <= 256);
