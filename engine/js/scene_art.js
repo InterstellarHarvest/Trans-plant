@@ -33,7 +33,7 @@
 
   const BG_ROOT = 'sprites/backgrounds/';
   const BG_PROBE_MAX = 8;   // space/deep has 7 — probe past the deepest pool
-  const NPC_PROBE_MAX = 6;
+  const NPC_PROBE_BATCH = 4;
 
   /* ── probing + caches ─────────────────────────────────────────────
      _listCache:  path → array of URLs that exist (null when none) —
@@ -679,26 +679,74 @@
     return pending;
   }
 
-  async function pickNpcSheet(npcCtx, preload) {
-    const folder = npcFolderPath(npcCtx);
-    if (!folder) return null;
-    // npc.variant (scenes pass 2026-10-11): one pinned numbered folder —
-    // the void entity is always drifter/unknown/1, never the other face.
-    const pinned = Number.isInteger(npcCtx.variant) ? npcCtx.variant : null;
-    const cacheKey = pinned ? folder + '#' + pinned : folder;
-    if (_npcSheetCache.has(cacheKey)) return _npcSheetCache.get(cacheKey);
-    // Share the in-flight lookup with lookahead and quick return visits.
-    // Promise.all preserves folder order even when images arrive out of order.
-    const probes = [];
-    for (let i = pinned || 1; i <= (pinned || NPC_PROBE_MAX); i++) {
-      probes.push(probeImage(folder + '/' + i + '/spritesheet.png'));
+  // Browsers cannot list directories on Pages or file://. Probe 1–8
+  // together, then keep going while the final block has any sheets.
+  // Idle artwork alone never counts. Stop runaway wildcard image servers.
+  async function discoverNpcSheets(folder, pinned) {
+    const found = [];
+    let first = pinned || 1, size = pinned ? 1 : 2 * NPC_PROBE_BATCH;
+    do {
+      const paths = await Promise.all(Array.from({ length: size }, (_, i) =>
+        probeImage(folder + '/' + (first + i) + '/spritesheet.png')));
+      paths.forEach((url, i) => { if (url) found.push({ url, number: first + i }); });
+      if (pinned || !paths.slice(-NPC_PROBE_BATCH).some(Boolean)) break;
+      first += size;
+      size = NPC_PROBE_BATCH;
+    } while (first <= 256);
+    return found.length ? found : null;
+  }
+
+  function fixedVariant(ctx) {
+    for (const n of [ctx.variant, ctx.portraitVariant]) {
+      if (Number.isSafeInteger(n) && n > 0) return n;
     }
-    const pending = Promise.all(probes).then(paths => {
-      const url = stablePick('npc:' + folder, paths.filter(Boolean));
-      return url ? { url, idleIdx: NPC_IDLE_IDX, talkIdxs: NPC_TALK_IDXS } : null;
-    });
-    // Store before awaiting so a late result cannot repopulate a cleared run.
-    return cacheSheet(_npcSheetCache, cacheKey, pending, preload);
+    return null;
+  }
+
+  // Cache candidates by folder. Preloading cannot assign a portrait.
+  function npcSheets(ctx, preload) {
+    const folder = npcFolderPath(ctx);
+    if (!folder) return Promise.resolve(null);
+    const pinned = fixedVariant(ctx);
+    const key = pinned ? folder + '#' + pinned : folder;
+    if (_npcSheetCache.has(key)) return _npcSheetCache.get(key);
+    // A saved or scripted number can lie beyond a gap in the current pool.
+    // Use its exact path when the shared lookup didn't cover it.
+    const pending = pinned && _npcSheetCache.has(folder)
+      ? _npcSheetCache.get(folder).then(pool => {
+          const match = pool && pool.find(p => p.number === pinned);
+          return match ? [match] : discoverNpcSheets(folder, pinned);
+        })
+      : discoverNpcSheets(folder, pinned);
+    return cacheSheet(_npcSheetCache, key, pending, preload);
+  }
+
+  function chooseNpcSheet(ctx, pool) {
+    const folder = npcFolderPath(ctx);
+    let pick;
+    if (fixedVariant(ctx)) pick = pool[0];
+    else if (!ctx.portraitId || ctx.portraitId === 'legacy') {
+      const old = pool.filter(p => p.number <= 6);
+      pick = stablePick('npc:' + folder, old.length ? old : pool);
+    } else {
+      // Aliases (room staff, callbacks and flag memories) count once.
+      const seen = new Set(), counts = new Map();
+      let last;
+      for (const c of Object.values(STATE.npcCache || {})) {
+        if (!c || c.crewId || !c.portraitId || seen.has(c.portraitId) || npcFolderPath(c) !== folder) continue;
+        const number = fixedVariant(c);
+        if (!number) continue;
+        seen.add(c.portraitId);
+        counts.set(number, (counts.get(number) || 0) + 1);
+        last = number;
+      }
+      const min = Math.min(...pool.map(p => counts.get(p.number) || 0));
+      const least = pool.filter(p => (counts.get(p.number) || 0) === min);
+      const choices = least.length > 1 ? least.filter(p => p.number !== last) : least;
+      pick = stablePick('npc:' + folder + '|' + ctx.portraitId, choices);
+    }
+    if (ctx.portraitId && !fixedVariant(ctx)) saveNpcPortrait(ctx, pick.number);
+    return { url: pick.url, idleIdx: NPC_IDLE_IDX, talkIdxs: NPC_TALK_IDXS };
   }
 
   function setNpcFrame(sheet, frameIdx) {
@@ -746,7 +794,7 @@
   }
 
   function portraitSheet(ctx, preload = false) {
-    return ctx.crewId ? pickCrewSheet(ctx.crewId, preload) : pickNpcSheet(ctx, preload);
+    return ctx.crewId ? pickCrewSheet(ctx.crewId, preload) : npcSheets(ctx, preload);
   }
 
   function setHeadTalking(on) {
@@ -824,8 +872,9 @@
     if (commMode === 'screen') subj.classList.add('comm-screen');
     if (commMode === 'corrupted') subj.classList.add('comm-corrupted');
 
-    portraitSheet(npcCtx).then(sheet => {
+    portraitSheet(npcCtx).then(result => {
       if (_portraitRequest !== request) return;
+      const sheet = result && !npcCtx.crewId ? chooseNpcSheet(npcCtx, result) : result;
       if (sheet) {
         _activeSheet = sheet;
         setNpcFrame(sheet, sheet.idleIdx);
@@ -844,7 +893,7 @@
         head.textContent = emoji;
         return;
       }
-      const path = folder + '/' + (Number.isInteger(npcCtx.variant) ? npcCtx.variant : 1) + '/' + stem + '.png';
+      const path = folder + '/' + (fixedVariant(npcCtx) || 1) + '/' + stem + '.png';
       const img = new Image();
       img.onload = () => {
         if (_portraitRequest !== request) return;
@@ -885,7 +934,7 @@
 
   function subjKeyFor(evKey, ctx) {
     return evKey + '|' + (ctx
-      ? (ctx.crewId || '') + '/' + ctx.disposition + '/' + (ctx.job || '') + '/' + ctx.species + '/' + (ctx.variant || '') + '/' + (ctx.displayName || '')
+      ? (ctx.portraitId || '') + '/' + (ctx.crewId || '') + '/' + ctx.disposition + '/' + (ctx.job || '') + '/' + ctx.species + '/' + (ctx.variant || '') + '/' + (ctx.displayName || '')
       : 'none');
   }
 
