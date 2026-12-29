@@ -5390,6 +5390,32 @@ function consumeKey(choice) {
   return (ev ? ev.id : '?') + '@' + (node ? node.id : '?') + ':' + choice.consume;
 }
 
+// Look one choice ahead using only known identities. Never resolve an
+// encounter early: that would consume rolls and change who has been met.
+function preloadNextPortraits(ev, node, choices) {
+  for (const c of choices || []) {
+    if (c.station_locked) continue;
+    const next = ev.layers && ev.layers[c.next];
+    const room = c.station === 'room' && EVENTS[c.target];
+    const spec = c.station === 'hail' ? ev.station_captain : room ? room.npc : next && next.npc;
+    if (spec) {
+      const ctx = { ...spec };
+      npcNewcomerFace(ctx, spec);
+      if (!ctx.species && node && node.node_type === 'station' &&
+          (ctx.disposition === 'station_crew' || ctx.disposition === 'trader')) {
+        const residents = SceneArt.residentsOf(node);
+        if (residents !== 'mixed') ctx.species = residents;
+      }
+      if (ctx.crewId || ctx.species) SceneArt.preloadPortrait(ctx);
+    } else if (next && next.crew_id) {
+      const role = ROLE_OF_CREWID[next.crew_id];
+      if (role && STATE.crew.includes(role) && !crewIdentityOf(role)) SceneArt.preloadPortrait({ crewId: next.crew_id });
+    } else if (next && STATE.npcCtx) {
+      SceneArt.preloadPortrait(STATE.npcCtx);
+    }
+  }
+}
+
 /* Layer-level speaker override (demo's presentNpc): a layer may carry
    its own `npc` {disposition, job?, species?, displayName?} — that
    character takes the subject frame + dialog name while the event's
@@ -5892,6 +5918,7 @@ function renderEncounterState(opts) {
   // The talk loop waits for the line's own beat (deferTalk).
   SceneArt.render(ev, node, layer, STATE.npcCtx, lineText,
                   { subjectCtx: layerNpcCtx, pose: layer && layer.pose, deferTalk: true });
+  preloadNextPortraits(ev, node, choices);
   // Layer-change flash on the narrative + subject (demo canon).
   flashEncPanels();
 
