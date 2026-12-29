@@ -2011,20 +2011,35 @@ function writeSnapshot(key, extra) {
 }
 // A sheet may arrive after the entry save. Patch only the face on that
 // checkpoint, never snapshot live combat, purchases or unfinished choices.
-function saveNpcPortrait(npc, number) {
-  const matches = c => c && c.portraitId === npc.portraitId &&
+// One person can sit in the cache under several keys (room staff,
+// callbacks, flag memories): all of them take the number.
+function sameNpcPortrait(c, npc) {
+  return !!c && c.portraitId === npc.portraitId &&
     c.disposition === npc.disposition && c.species === npc.species &&
-    (c.job || null) === (npc.job || null) && !c.variant && !c.portraitVariant;
-  for (const c of Object.values(STATE.npcCache)) if (matches(c)) c.portraitVariant = number;
+    (c.job || null) === (npc.job || null) && !c.variant;
+}
+function saveNpcPortrait(npc, number) {
+  for (const c of Object.values(STATE.npcCache || {}).concat(npc)) if (sameNpcPortrait(c, npc) && !c.portraitVariant) c.portraitVariant = number;
   if (new URLSearchParams(location.search).has('debug')) return;
   try {
     const snap = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (!snap || snap.artSeed !== STATE.artSeed || snap.currentId !== STATE.currentId) return;
-    const entries = Object.values(snap.npcCache || {}).filter(matches);
+    // (a number that differs is one forgetNpcPortrait let go of)
+    const entries = Object.values(snap.npcCache || {}).filter(c => sameNpcPortrait(c, npc) && c.portraitVariant !== number);
     if (!entries.length) return;
     for (const c of entries) c.portraitVariant = number;
     localStorage.setItem(SAVE_KEY, JSON.stringify(snap));
   } catch (_) { /* As with writeSnapshot, play continues without storage. */ }
+}
+// The sheet a save recorded no longer exists (artwork removed or
+// renumbered between releases): let go of the number, so the NPC draws
+// again from what is there (scene_art.js). An authored npc.variant is
+// never let go. true = there was a recorded number.
+function forgetNpcPortrait(npc) {
+  if (!npc || npc.variant || !npc.portraitVariant) return false;
+  for (const c of Object.values(STATE.npcCache || {})) if (sameNpcPortrait(c, npc)) delete c.portraitVariant;
+  delete npc.portraitVariant;
+  return true;
 }
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} }
 /* A save Continue can actually resume: parses, right version, a map,
