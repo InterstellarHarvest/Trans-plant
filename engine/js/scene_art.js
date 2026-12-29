@@ -642,7 +642,7 @@
     janitor: '🧹', botanist: '🌱', bartender: '🤖', station_crew: '🧑‍🚀',
   };
 
-  const _npcSheetCache = new Map(); // folder → {url, idleIdx, talkIdxs} | null
+  const _npcSheetCache = new Map(); // folder + variant → pending or resolved Promise
   let _activeSheet = null;
   let _talkRAF = null;
   let _talkUntil = 0;
@@ -669,7 +669,17 @@
     });
   }
 
-  async function pickNpcSheet(npcCtx) {
+  // A speculative miss should not force a fallback for the whole run.
+  // Never evict a newer request for the same folder after a run reset.
+  function cacheSheet(cache, key, pending, preload) {
+    cache.set(key, pending);
+    if (preload) pending.then(sheet => {
+      if (!sheet && cache.get(key) === pending) cache.delete(key);
+    });
+    return pending;
+  }
+
+  async function pickNpcSheet(npcCtx, preload) {
     const folder = npcFolderPath(npcCtx);
     if (!folder) return null;
     // npc.variant (scenes pass 2026-10-11): one pinned numbered folder —
@@ -677,17 +687,18 @@
     const pinned = Number.isInteger(npcCtx.variant) ? npcCtx.variant : null;
     const cacheKey = pinned ? folder + '#' + pinned : folder;
     if (_npcSheetCache.has(cacheKey)) return _npcSheetCache.get(cacheKey);
-    const found = [];
+    // Share the in-flight lookup with lookahead and quick return visits.
+    // Promise.all preserves folder order even when images arrive out of order.
+    const probes = [];
     for (let i = pinned || 1; i <= (pinned || NPC_PROBE_MAX); i++) {
-      const url = await probeImage(folder + '/' + i + '/spritesheet.png');
-      if (url) found.push(url);
+      probes.push(probeImage(folder + '/' + i + '/spritesheet.png'));
     }
-    if (!found.length) { _npcSheetCache.set(cacheKey, null); return null; }
-    // One face per disposition/species for the run, stable across a
-    // reload (it re-rolled on load: same pirate, different face).
-    const desc = { url: stablePick('npc:' + folder, found), idleIdx: NPC_IDLE_IDX, talkIdxs: NPC_TALK_IDXS };
-    _npcSheetCache.set(cacheKey, desc);
-    return desc;
+    const pending = Promise.all(probes).then(paths => {
+      const url = stablePick('npc:' + folder, paths.filter(Boolean));
+      return url ? { url, idleIdx: NPC_IDLE_IDX, talkIdxs: NPC_TALK_IDXS } : null;
+    });
+    // Store before awaiting so a late result cannot repopulate a cleared run.
+    return cacheSheet(_npcSheetCache, cacheKey, pending, preload);
   }
 
   function setNpcFrame(sheet, frameIdx) {
@@ -717,22 +728,25 @@
     [1, 197], [99, 197], [197, 197],
   ];
   const _crewSheetCache = new Map();
-  async function pickCrewSheet(crewId) {
+  async function pickCrewSheet(crewId, preload) {
     // The roster crew, and a newcomer whose sheet is in (shared.js
     // CREW_ATLAS, index.html newcomerSpriteId; ruling 126).
     const atlas = CREW_ATLAS[crewId];
     if (!CREW_SHEET_IDS.includes(crewId) && !(atlas && atlas.sheet)) return null;
     if (_crewSheetCache.has(crewId)) return _crewSheetCache.get(crewId);
     const url = (atlas && atlas.sheet) || 'sprites/crew_sprites/spritesheet_' + crewId + '.png';
-    const desc = await new Promise(res => {
+    const desc = new Promise(res => {
       const img = new Image();
       img.onload = () => res({ url, idleIdx: 0, talkIdxs: [1, 2, 3, 4, 5, 6, 7, 8], crew: true,
                                sheetW: img.naturalWidth / 100, sheetH: img.naturalHeight / 100 });
       img.onerror = () => res(null);
       img.src = url;
     });
-    _crewSheetCache.set(crewId, desc);
-    return desc;
+    return cacheSheet(_crewSheetCache, crewId, desc, preload);
+  }
+
+  function portraitSheet(ctx, preload = false) {
+    return ctx.crewId ? pickCrewSheet(ctx.crewId, preload) : pickNpcSheet(ctx, preload);
   }
 
   function setHeadTalking(on) {
@@ -781,7 +795,9 @@
   /* Subject frame: sheet → single portrait → emoji, same fallback
      chain as the demo. Comm-mode class lands on the subject element
      so scanline/glitch overlays track the event's comm_mode. */
-  function applySubject(npcCtx, commMode, evKey) {
+  function applySubject(npcCtx, commMode) {
+    // Unique even on A → B → A or re-entry into the same event.
+    const request = ++_portraitRequest;
     const screen = document.getElementById('screen-encounter');
     const subj = document.getElementById('enc-subject');
     const head = document.getElementById('enc-subject-head');
@@ -792,23 +808,24 @@
     _activeSheet = null;
     // A fought pirate's flinch must not carry over to the next guest
     // (combat parity 2026-10-11: the demo's head flinch replaced fx-hit).
-    head.classList.remove('combat-hit', 'combat-shake');
+    head.classList.remove('combat-hit', 'combat-shake', 'has-spritesheet');
+    head.style.removeProperty('--sheet-url');
+    head.style.removeProperty('--subj-sprite');
+    head.textContent = '';
+    if (namePlate) namePlate.textContent = npcCtx && npcCtx.displayName || '';
 
     if (!npcCtx) {
       screen.classList.add('no-subject');
       return;
     }
     screen.classList.remove('no-subject');
-    if (namePlate) namePlate.textContent = npcCtx.displayName || '';
 
     subj.classList.remove('comm-screen', 'comm-corrupted');
     if (commMode === 'screen') subj.classList.add('comm-screen');
     if (commMode === 'corrupted') subj.classList.add('comm-corrupted');
 
-    const startedKey = evKey;
-    const pickPromise = npcCtx.crewId ? pickCrewSheet(npcCtx.crewId) : pickNpcSheet(npcCtx);
-    pickPromise.then(sheet => {
-      if (_currentSubjKey !== startedKey) return;
+    portraitSheet(npcCtx).then(sheet => {
+      if (_portraitRequest !== request) return;
       if (sheet) {
         _activeSheet = sheet;
         setNpcFrame(sheet, sheet.idleIdx);
@@ -830,12 +847,12 @@
       const path = folder + '/' + (Number.isInteger(npcCtx.variant) ? npcCtx.variant : 1) + '/' + stem + '.png';
       const img = new Image();
       img.onload = () => {
-        if (_currentSubjKey !== startedKey) return;
+        if (_portraitRequest !== request) return;
         head.style.setProperty('--subj-sprite', "url('" + new URL(path, document.baseURI).href + "')");
         head.textContent = '';
       };
       img.onerror = () => {
-        if (_currentSubjKey !== startedKey) return;
+        if (_portraitRequest !== request) return;
         head.style.removeProperty('--subj-sprite');
         head.textContent = emoji;
       };
@@ -849,6 +866,7 @@
   /* ── public entry points ──────────────────────────────────────── */
   let _currentEvKey = null;
   let _currentSubjKey = null;
+  let _portraitRequest = 0;
   let _pendingLine = null;
   let _pendingTyped = false; // the pending line is being typed (stops when it lands)
 
@@ -860,13 +878,14 @@
     _currentEvKey = null;
     _paintedKey = null;
     _currentSubjKey = null;
+    ++_portraitRequest;
     stopTalking();
     _activeSheet = null;
   }
 
   function subjKeyFor(evKey, ctx) {
     return evKey + '|' + (ctx
-      ? ctx.disposition + '/' + (ctx.job || '') + '/' + ctx.species + '/' + (ctx.variant || '') + '/' + (ctx.displayName || '')
+      ? (ctx.crewId || '') + '/' + ctx.disposition + '/' + (ctx.job || '') + '/' + ctx.species + '/' + (ctx.variant || '') + '/' + (ctx.displayName || '')
       : 'none');
   }
 
@@ -915,7 +934,7 @@
     if (_currentSubjKey !== subjKey) {
       _currentSubjKey = subjKey;
       _pendingLine = null;
-      applySubject(subjCtx, commMode, subjKey);
+      applySubject(subjCtx, commMode);
     } else {
       // Same speaker — only the comm-mode class may shift per layer.
       const subj = document.getElementById('enc-subject');
@@ -1005,12 +1024,14 @@
     _npcSheetCache.clear();
     _currentEvKey = null;
     _currentSubjKey = null;
+    ++_portraitRequest;
     _pendingLine = null;
     stopTalking();
     _activeSheet = null;
   }
 
   const SceneArt = { hashStr, beginEvent, render, renderOutcome, subjectFX, clearRunCaches, stopTalking, talk, sceneSpecFor, layerSpecFor, biomeFor,
+    preloadPortrait: ctx => portraitSheet(ctx, true),
     residentsOf, stationApproachFor, paintStationView, stablePick, loadStationManifest, assignStationApproaches };
 
   Object.assign(window, {
