@@ -268,6 +268,7 @@
   }
   function clearApproachEl(el) {
     stopApproachAnim(el);
+    if (el._releaseExterior) { el._releaseExterior(); delete el._releaseExterior; }
     el.classList.remove('animated', 'static', 'bobbing', 'shown');
     el.style.backgroundImage = '';
     ['--sprite-w', '--sprite-h', '--sheet-w', '--sheet-h', '--frame-x', '--frame-y', '--approach-scale']
@@ -300,7 +301,7 @@
       idx = (idx + 1) % desc.frames.length;
     };
     tick();
-    if (desc.frames.length < 2) return;
+    if (desc.frames.length < 2 || (desc.ship && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) return;
     startApproachAnim(el, tick);
   }
 
@@ -531,34 +532,60 @@
     return pickKey + '|' + (spec.bg || '') + '|' + (spec.bgBase || '') + '|' + (spec.bgSprite || '');
   }
 
-  // Until every drifter species has art, use the two original hulls in
-  // their original order. Preserve the shared seed for these picks.
+  // 10 by 6 row-major frames. Discover all five numbers, including
+  // holes, so an incomplete species never loses its later variants.
+  const exteriorPools = new Map();
   const drifterRoot = 'ship_exterior/drifter';
-  async function viewportPick(raw, key) {
-    let list = await resolveSprite(raw);
-    if (!list && (raw === drifterRoot || raw.startsWith(drifterRoot + '/'))) {
-      const pools = await Promise.all(['human', 'robot'].map(sp => resolveSprite(drifterRoot + '/' + sp)));
-      list = pools.map(pool => pool && pool[0]).filter(Boolean);
+  function exteriorPool(raw) {
+    if (exteriorPools.has(raw)) return exteriorPools.get(raw);
+    const full = raw === 'ship_exterior/unknown';
+    const pending = Promise.all(Array.from({ length: 5 }, async (_, i) => {
+      const url = BG_ROOT + raw + '/' + (i + 1) + '/spritesheet.png';
+      const size = await imageSize(url);
+      if (!size || size.w % 10 || size.h % 6) return null;
+      const w = size.w / 10, h = size.h / 6;
+      if (full ? (w !== 214 || h !== 135)
+               : (w < 112 || w > 128 || h < 95 || h > 118)) return null;
+      const frames = Array.from({ length: 60 }, (_, n) =>
+        ({ x: n % 10 * w, y: Math.floor(n / 10) * h }));
+      return { kind:'animated', ship:url, url, full, frames, w, h, sheetW:size.w, sheetH:size.h };
+    })).then(entries => entries.filter(Boolean));
+    exteriorPools.set(raw, pending);
+    return pending;
+  }
+  async function exteriorPick(raw, key) {
+    let list = raw === drifterRoot ? [] : await exteriorPool(raw);
+    if (!list.length && (raw === drifterRoot || raw.startsWith(drifterRoot + '/'))) {
+      const pools = await Promise.all(['human','robot'].map(sp => exteriorPool(drifterRoot + '/' + sp)));
+      list = pools.map(pool => pool[0]).filter(Boolean);
       raw = drifterRoot;
     }
     return stablePick(key + '|vs:' + raw, list);
   }
 
-  // One optional sidecar per numbered exterior. A JPG is a full scene,
-  // a PNG is a transparent overlay. Only load the selected ship.
-  async function animateExterior(sprite, el, path, seq) {
-    if (!el || !path.startsWith(BG_ROOT + 'ship_exterior/') || !/\/\d+\.(png|jpg)$/.test(path)) return;
-    const full = path.endsWith('.jpg');
-    const w = full ? 214 : 112, h = full ? 135 : 95;
-    const url = path.slice(0, -4) + '.sheet.png';
-    const size = await imageSize(url);
-    if (seq !== _bgSeq || !size || size.w !== 10 * w || size.h !== 6 * h) return;
-    const frames = Array.from({ length: 60 }, (_, i) =>
-      ({ x: (i % 10) * w, y: Math.floor(i / 10) * h }));
-    sprite.classList.remove('bobbing');
-    sprite.classList.add('approach-mode');
-    paintApproachEl(el, { kind:'animated', ship:path, url, frames, w, h,
-                         sheetW:size.w, sheetH:size.h }, 3);
+  // Centre the combat target itself between the dialogue (ends at 280)
+  // and the choices (start at 626). Keep an integer scale when long
+  // narration rises into the bridge. Full scenes and stations stay put.
+  function fitExterior(sprite, el, desc) {
+    const narr = document.getElementById('enc-narrative');
+    const bar = document.getElementById('enc-ai-bar');
+    const fit = () => {
+      if (el.dataset.ship !== desc.url) return;
+      const top = Math.max(106, bar && bar.offsetHeight ? bar.offsetTop + bar.offsetHeight + 8 : 0);
+      const bottom = Math.min(444, narr && narr.offsetHeight ? narr.offsetTop - 10 : 444);
+      const scale = Math.max(1, Math.min(3, Math.floor((bottom - top) / Math.min(desc.h, 102))));
+      el.style.setProperty('--approach-scale', scale);
+      sprite.style.left = '133px';
+      sprite.style.top = Math.round((top + bottom - 405) / 2) + 'px';
+    };
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    if (observer) for (const node of [narr, bar]) if (node) observer.observe(node);
+    fit();
+    el._releaseExterior = () => {
+      if (observer) observer.disconnect();
+      sprite.style.removeProperty('left');
+      sprite.style.removeProperty('top');
+    };
   }
 
   /* spriteKey (optional): the instance the viewport ship is picked under
@@ -627,8 +654,21 @@
         sprite.classList.toggle('hidden', !desc || !approachEl);
         if (approachEl) paintApproachEl(approachEl, desc, desc && desc.approachScale || 1);
       });
+    } else if (spec.bgSprite.startsWith('ship_exterior/')) {
+      sprite.style.backgroundImage = '';
+      sprite.classList.remove('bobbing', 'fullbleed');
+      sprite.classList.add('hidden');
+      exteriorPick(spec.bgSprite, spriteKey || pickKey).then(desc => {
+        if (mySeq !== _bgSeq || !desc || !approachEl) return;
+        sprite.classList.remove('hidden');
+        sprite.classList.add('approach-mode');
+        sprite.classList.toggle('fullbleed', desc.full);
+        paintApproachEl(approachEl, desc, 3);
+        if (!desc.full) fitExterior(sprite, approachEl, desc);
+      });
     } else {
-      viewportPick(spec.bgSprite, spriteKey || pickKey).then(path => {
+      resolveSprite(spec.bgSprite).then(list => {
+        const path = stablePick((spriteKey || pickKey) + '|vs:' + spec.bgSprite, list);
         if (mySeq !== _bgSeq) return;
         if (path) {
           sprite.style.backgroundImage = "url('" + path + "')";
@@ -638,7 +678,6 @@
           const fullbleed = /\.jpg(\?|$)/i.test(path);
           sprite.classList.toggle('fullbleed', fullbleed);
           sprite.classList.toggle('bobbing', !fullbleed);
-          animateExterior(sprite, approachEl, path, mySeq);
         } else {
           sprite.classList.add('hidden');
           sprite.style.backgroundImage = '';
@@ -1233,6 +1272,7 @@
      run re-rolls its own cast. File-existence cache survives. */
   function clearRunCaches() {
     _bgSeq++;
+    exteriorPools.clear();
     for (const el of _approachTimers.keys()) clearApproachEl(el);
     for (const id of ['cruise-station', 'enc-approach-sprite']) {
       const el = document.getElementById(id);
