@@ -33,7 +33,8 @@
 
   const BG_ROOT = 'sprites/backgrounds/';
   const BG_PROBE_MAX = 8;   // space/deep has 7 — probe past the deepest pool
-  const NPC_PROBE_MAX = 6;
+  const NPC_PROBE_BATCH = 4;
+  const NPC_PROBE_TAIL = 2; // look further only while a block's last folders hold sheets
 
   /* ── probing + caches ─────────────────────────────────────────────
      _listCache:  path → array of URLs that exist (null when none) —
@@ -679,26 +680,98 @@
     return pending;
   }
 
-  async function pickNpcSheet(npcCtx, preload) {
-    const folder = npcFolderPath(npcCtx);
-    if (!folder) return null;
-    // npc.variant (scenes pass 2026-10-11): one pinned numbered folder —
-    // the void entity is always drifter/unknown/1, never the other face.
-    const pinned = Number.isInteger(npcCtx.variant) ? npcCtx.variant : null;
-    const cacheKey = pinned ? folder + '#' + pinned : folder;
-    if (_npcSheetCache.has(cacheKey)) return _npcSheetCache.get(cacheKey);
-    // Share the in-flight lookup with lookahead and quick return visits.
-    // Promise.all preserves folder order even when images arrive out of order.
-    const probes = [];
-    for (let i = pinned || 1; i <= (pinned || NPC_PROBE_MAX); i++) {
-      probes.push(probeImage(folder + '/' + i + '/spritesheet.png'));
+  // Browsers cannot list directories on Pages or file://. Probe 1–8
+  // together, then blocks of four for as long as one of a block's last
+  // two folders holds a sheet: a roster of five or six resolves in one
+  // step (any sheet in the last four used to send every lookup on to
+  // 9–12: four misses and a second round trip per folder), and one
+  // missing number at a block's end is still stepped over. Gaps inside a
+  // block never matter. Idle artwork alone never counts. Stop runaway
+  // wildcard image servers.
+  async function discoverNpcSheets(folder, pinned) {
+    const found = [];
+    let first = pinned || 1, size = pinned ? 1 : 2 * NPC_PROBE_BATCH;
+    do {
+      const paths = await Promise.all(Array.from({ length: size }, (_, i) =>
+        probeImage(folder + '/' + (first + i) + '/spritesheet.png')));
+      paths.forEach((url, i) => { if (url) found.push({ url, number: first + i }); });
+      if (pinned || !paths.slice(-NPC_PROBE_TAIL).some(Boolean)) break;
+      first += size;
+      size = NPC_PROBE_BATCH;
+    } while (first <= 256);
+    return found.length ? found : null;
+  }
+
+  function fixedVariant(ctx) {
+    for (const n of [ctx.variant, ctx.portraitVariant]) {
+      if (Number.isSafeInteger(n) && n > 0) return n;
     }
-    const pending = Promise.all(probes).then(paths => {
-      const url = stablePick('npc:' + folder, paths.filter(Boolean));
-      return url ? { url, idleIdx: NPC_IDLE_IDX, talkIdxs: NPC_TALK_IDXS } : null;
-    });
-    // Store before awaiting so a late result cannot repopulate a cleared run.
-    return cacheSheet(_npcSheetCache, cacheKey, pending, preload);
+    return null;
+  }
+
+  // Cache candidates by folder. Preloading cannot assign a portrait.
+  function npcSheets(ctx, preload) {
+    const folder = npcFolderPath(ctx);
+    if (!folder) return Promise.resolve(null);
+    const pinned = fixedVariant(ctx);
+    const key = pinned ? folder + '#' + pinned : folder;
+    if (_npcSheetCache.has(key)) return _npcSheetCache.get(key);
+    // A saved or scripted number can lie beyond a gap in the current pool.
+    // Use its exact path when the shared lookup didn't cover it.
+    const pending = pinned && _npcSheetCache.has(folder)
+      ? _npcSheetCache.get(folder).then(pool => {
+          const match = pool && pool.find(p => p.number === pinned);
+          return match ? [match] : discoverNpcSheets(folder, pinned);
+        })
+      : discoverNpcSheets(folder, pinned);
+    return cacheSheet(_npcSheetCache, key, pending, preload);
+  }
+
+  // The one seeded face per folder that every NPC shared before portraits
+  // became personal: saves from then keep it for the people already met.
+  function legacyNpcSheet(folder, pool) {
+    const old = pool.filter(p => p.number <= 6);
+    return stablePick('npc:' + folder, old.length ? old : pool);
+  }
+
+  // A least-used sheet, and not the previous person's when there is a choice.
+  function drawNpcSheet(folder, id, pool, counts, last) {
+    const min = Math.min(...pool.map(p => counts.get(p.number) || 0));
+    const least = pool.filter(p => (counts.get(p.number) || 0) === min);
+    return stablePick('npc:' + folder + '|' + id, least.length > 1 ? least.filter(p => p.number !== last) : least);
+  }
+
+  // Everyone met before this speaker draws first, in the order they were
+  // met, each from the faces of the people before them: who gets which
+  // face depends on the voyage and on who was met, never on which image
+  // arrived first (a speaker passed by before its sheets were in used to
+  // lose its turn). Aliases (room staff, callbacks and flag memories)
+  // count once. `redraw`: the saved sheet is gone, so this person draws
+  // again, around everyone else's face.
+  function chooseNpcSheet(ctx, pool, redraw) {
+    const folder = npcFolderPath(ctx);
+    const sheet = p => ({ url: p.url, idleIdx: NPC_IDLE_IDX, talkIdxs: NPC_TALK_IDXS });
+    if (fixedVariant(ctx)) return sheet(pool[0]);
+    const legacy = !ctx.portraitId || ctx.portraitId === 'legacy';
+    const seen = new Set(), counts = new Map();
+    let last, pick;
+    if (!legacy || redraw) for (const c of Object.values(STATE.npcCache || {})) {
+      if (!c || c.crewId || !c.portraitId || seen.has(c.portraitId) || npcFolderPath(c) !== folder) continue;
+      seen.add(c.portraitId);
+      const mine = c.portraitId === ctx.portraitId;
+      let number = fixedVariant(c);
+      if (redraw && (mine || !number)) continue;
+      if (!number) {
+        number = (c.portraitId === 'legacy' ? legacyNpcSheet(folder, pool) : drawNpcSheet(folder, c.portraitId, pool, counts, last)).number;
+        saveNpcPortrait(c, number);
+      }
+      if (mine) { pick = pool.find(p => p.number === number); break; }
+      counts.set(number, (counts.get(number) || 0) + 1);
+      last = number;
+    }
+    if (!pick) pick = legacy ? legacyNpcSheet(folder, pool) : drawNpcSheet(folder, ctx.portraitId, pool, counts, last);
+    if (ctx.portraitId) saveNpcPortrait(ctx, pick.number);
+    return sheet(pick);
   }
 
   function setNpcFrame(sheet, frameIdx) {
@@ -746,7 +819,7 @@
   }
 
   function portraitSheet(ctx, preload = false) {
-    return ctx.crewId ? pickCrewSheet(ctx.crewId, preload) : pickNpcSheet(ctx, preload);
+    return ctx.crewId ? pickCrewSheet(ctx.crewId, preload) : npcSheets(ctx, preload);
   }
 
   function setHeadTalking(on) {
@@ -824,8 +897,7 @@
     if (commMode === 'screen') subj.classList.add('comm-screen');
     if (commMode === 'corrupted') subj.classList.add('comm-corrupted');
 
-    portraitSheet(npcCtx).then(sheet => {
-      if (_portraitRequest !== request) return;
+    const present = sheet => {
       if (sheet) {
         _activeSheet = sheet;
         setNpcFrame(sheet, sheet.idleIdx);
@@ -844,7 +916,7 @@
         head.textContent = emoji;
         return;
       }
-      const path = folder + '/' + (Number.isInteger(npcCtx.variant) ? npcCtx.variant : 1) + '/' + stem + '.png';
+      const path = folder + '/' + (fixedVariant(npcCtx) || 1) + '/' + stem + '.png';
       const img = new Image();
       img.onload = () => {
         if (_portraitRequest !== request) return;
@@ -857,6 +929,22 @@
         head.textContent = emoji;
       };
       img.src = path;
+    };
+    portraitSheet(npcCtx).then(result => {
+      if (_portraitRequest !== request) return;
+      const saved = !npcCtx.crewId && !Number.isSafeInteger(npcCtx.variant) && npcCtx.portraitVariant;
+      if (result || !saved) { present(result && !npcCtx.crewId ? chooseNpcSheet(npcCtx, result) : result); return; }
+      // The sheet a save recorded does not load. A failed request is not a
+      // removal: look at what the folder holds before letting the number
+      // go. Still there → keep it. Gone (artwork removed or renumbered
+      // since the save) → this person draws again from what exists.
+      npcSheets(Object.assign({}, npcCtx, { portraitVariant: null })).then(pool => {
+        if (_portraitRequest !== request) return;
+        const kept = pool && pool.find(p => p.number === saved);
+        if (!pool || kept) { present(kept ? chooseNpcSheet(npcCtx, [kept]) : null); return; }
+        forgetNpcPortrait(npcCtx);
+        present(chooseNpcSheet(npcCtx, pool, true));
+      });
     });
 
     // Entrance flash, same as the demo.
@@ -885,7 +973,7 @@
 
   function subjKeyFor(evKey, ctx) {
     return evKey + '|' + (ctx
-      ? (ctx.crewId || '') + '/' + ctx.disposition + '/' + (ctx.job || '') + '/' + ctx.species + '/' + (ctx.variant || '') + '/' + (ctx.displayName || '')
+      ? (ctx.portraitId || '') + '/' + (ctx.crewId || '') + '/' + ctx.disposition + '/' + (ctx.job || '') + '/' + ctx.species + '/' + (ctx.variant || '') + '/' + (ctx.displayName || '')
       : 'none');
   }
 

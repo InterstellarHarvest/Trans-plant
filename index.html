@@ -2009,6 +2009,38 @@ function writeSnapshot(key, extra) {
     return true;
   } catch (_) { return false; /* quota/privacy modes — the run just isn't saved */ }
 }
+// A sheet may arrive after the entry save. Patch only the face on that
+// checkpoint, never snapshot live combat, purchases or unfinished choices.
+// One person can sit in the cache under several keys (room staff,
+// callbacks, flag memories): all of them take the number.
+function sameNpcPortrait(c, npc) {
+  return !!c && c.portraitId === npc.portraitId &&
+    c.disposition === npc.disposition && c.species === npc.species &&
+    (c.job || null) === (npc.job || null) && !c.variant;
+}
+function saveNpcPortrait(npc, number) {
+  for (const c of Object.values(STATE.npcCache || {}).concat(npc)) if (sameNpcPortrait(c, npc) && !c.portraitVariant) c.portraitVariant = number;
+  if (new URLSearchParams(location.search).has('debug')) return;
+  try {
+    const snap = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!snap || snap.artSeed !== STATE.artSeed || snap.currentId !== STATE.currentId) return;
+    // (a number that differs is one forgetNpcPortrait let go of)
+    const entries = Object.values(snap.npcCache || {}).filter(c => sameNpcPortrait(c, npc) && c.portraitVariant !== number);
+    if (!entries.length) return;
+    for (const c of entries) c.portraitVariant = number;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(snap));
+  } catch (_) { /* As with writeSnapshot, play continues without storage. */ }
+}
+// The sheet a save recorded no longer exists (artwork removed or
+// renumbered between releases): let go of the number, so the NPC draws
+// again from what is there (scene_art.js). An authored npc.variant is
+// never let go. true = there was a recorded number.
+function forgetNpcPortrait(npc) {
+  if (!npc || npc.variant || !npc.portraitVariant) return false;
+  for (const c of Object.values(STATE.npcCache || {})) if (sameNpcPortrait(c, npc)) delete c.portraitVariant;
+  delete npc.portraitVariant;
+  return true;
+}
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} }
 /* A save Continue can actually resume: parses, right version, a map,
    and a position on it. Anything else is cleared (Continue used to
@@ -2052,6 +2084,11 @@ function loadRun(key) {
   // in memory (Continue after a finished run kept its callbacks/carry).
   const FRESH = { pendingMishap: () => null, mishapLastLeg: () => null, mishapCount: () => 0, tradersMet: () => ({}), flagFirstSeen: () => ({}), calledBack: () => [], lastCallbackLeg: () => null, dayCarry: () => 0, soilSurveys: () => 0, researchReady: () => true, researchKey: () => null, crisisPatient: () => null, scanIntelEvent: () => null, itemValues: () => ({}), itemPickups: () => ({}), crafted: () => ({}), plaidLegs: () => 0, engineStrain: () => false, tipsShown: () => [], pendingArrival: () => null, waitInProgress: () => null, eventDraws: () => ({}), itemSeq: () => 0, materialPickups: () => ({}), artSeed: rollArtSeed, traderAt: () => ({}), forcedEvent: () => null, alertedNode: () => null, passengers: () => [], stationVisit: () => null, eventLastStop: () => ({}), captainHP: () => 100, moraleWhy: () => ({}), shipModel: () => SHIP_DEFAULT, spareJarUsed: () => false }; // traderAt/forcedEvent: cruise.js; captainHP: pre-ruling-29 saves start the captain at full HP
   for (const [k, mk] of Object.entries(FRESH)) if (!(k in snap)) STATE[k] = mk();
+  // Older saves had one face per folder. Keep that shared identity for
+  // existing acquaintances, while allowing new people to draw independently.
+  for (const npc of Object.values(STATE.npcCache || {})) {
+    if (npc && !npc.portraitId) npc.portraitId = 'legacy';
+  }
   STATE.visited = new Set(snap.visited || []);
   STATE.flags = new Set(snap.flags || []);
   STATE.seenEventIds = new Set(snap.seenEventIds || []);
@@ -5441,6 +5478,7 @@ function resolveLayerNpc(spec, evId, layerId) {
     quirk: '',
   };
   if (Number.isInteger(spec.variant)) ctx.variant = spec.variant; // pinned sprite folder (resolveNpc)
+  ctx.portraitId = key;
   npcNewcomerFace(ctx, spec);
   STATE.npcCache[key] = ctx;
   return ctx;
@@ -7156,7 +7194,7 @@ function resolveNpc(ev) {
   if (STATE.npcCache[npcKey]) return STATE.npcCache[npcKey];
   // npc.recall (scenes pass 2026-10-11, demo returning_pirate "FAMILIAR
   // CAPTAIN"): the NPC who was on screen when that flag was set comes
-  // back — same species (so the same face), same quirk, same ship image
+  // back — same portrait, species, quirk and ship image
   // (artKey = the instance their ship was first painted under).
   const met = ev.npc.recall ? STATE.npcCache[FLAG_NPC_PREFIX + ev.npc.recall]
     // npc.recall_event: whoever was on screen in that event, however it ended
@@ -7184,6 +7222,13 @@ function resolveNpc(ev) {
   // — the void entity is drifter/unknown/1, never the other unknown face.
   if (Number.isInteger(ev.npc.variant)) ctx.variant = ev.npc.variant;
   if (met && met.species === species && met.artKey) ctx.artKey = met.artKey;
+  // Recalls can change the nameplate and event id without changing the person.
+  ctx.portraitId = npcKey;
+  if (met && met.species === species && met.disposition === disposition && !ctx.variant) {
+    ctx.portraitId = met.portraitId || 'legacy';
+    if (met.variant) ctx.variant = met.variant;
+    if (met.portraitVariant) ctx.portraitVariant = met.portraitVariant;
+  }
   npcNewcomerFace(ctx, ev.npc);
   STATE.npcCache[npcKey] = ctx;
   return ctx;
@@ -7213,6 +7258,7 @@ function rememberFlagNpc(flag) {
   STATE.npcCache = STATE.npcCache || {};
   STATE.npcCache[FLAG_NPC_PREFIX + flag] = {
     species: npc.species, disposition: npc.disposition, quirk: npc.quirk,
+    portraitId: npc.portraitId, portraitVariant: npc.portraitVariant, variant: npc.variant,
     artKey: npc.artKey || (STATE.currentEvent.id + '@' + (node ? node.id : STATE.currentId)),
   };
 }
