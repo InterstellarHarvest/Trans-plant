@@ -532,14 +532,14 @@
     return pickKey + '|' + (spec.bg || '') + '|' + (spec.bgBase || '') + '|' + (spec.bgSprite || '');
   }
 
-  // 10 by 6 row-major frames. Discover all five numbers, including
-  // holes, so an incomplete species never loses its later variants.
+  // 10 by 6 row-major frames. Probe the shared mystery pool (10) or a
+  // species pool (5) in full, so gaps never hide later variants.
   const exteriorPools = new Map();
   const drifterRoot = 'ship_exterior/drifter';
   function exteriorPool(raw) {
     if (exteriorPools.has(raw)) return exteriorPools.get(raw);
     const full = raw === 'ship_exterior/unknown';
-    const pending = Promise.all(Array.from({ length: 5 }, async (_, i) => {
+    const pending = Promise.all(Array.from({ length: full ? 10 : 5 }, async (_, i) => {
       const url = BG_ROOT + raw + '/' + (i + 1) + '/spritesheet.png';
       const size = await imageSize(url);
       if (!size || size.w % 10 || size.h % 6) return null;
