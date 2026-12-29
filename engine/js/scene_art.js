@@ -684,7 +684,7 @@
   // checkout has no index. HTTP there probes headers, disk uses Image.
   const online = /^https?:$/.test(location.protocol);
   const sheetPath = (folder, n) => folder + '/' + n + '/spritesheet.png';
-  let indexRequest, retryAfter = 0;
+  let indexRequest, indexRetryAt = 0, retryAfter = 0;
   async function metadata(url, method) {
     if (Date.now() < retryAfter) throw Error('Portrait requests paused');
     const controller = new AbortController();
@@ -705,16 +705,23 @@
     } finally { clearTimeout(timer); }
   }
 
+  // The index is a shortcut, never a requirement. With none (a raw
+  // checkout) or one that cannot be fetched or read (a 5xx, a dropped or
+  // stalled request, bad JSON), folders are found by header requests: it
+  // used to mean no portraits at all. A failed index is asked for again
+  // after half a minute, not by every lookup.
   function portraitIndex() {
     if (!indexRequest) {
-      indexRequest = metadata('sprites/npc/portraits.json', 'GET').catch(error => {
+      if (Date.now() < indexRetryAt) return Promise.resolve(null);
+      indexRequest = metadata('sprites/npc/portraits.json', 'GET').catch(() => {
         indexRequest = null;
-        throw error;
+        indexRetryAt = Date.now() + 30000;
+        return null;
       });
     }
     return indexRequest;
   }
-  if (online) portraitIndex().catch(() => {}); // overlap with module loading
+  if (online) portraitIndex(); // overlap with module loading
 
   async function discoverNpcSheets(folder, pinned) {
     if (online) {
@@ -743,11 +750,21 @@
     return found.length ? found : null;
   }
 
+  // A download that stalls is a failed download: left pending, it kept
+  // that face's frame empty for the rest of the run.
+  const SHEET_TIMEOUT_MS = 10000;
+  function loadSheet(url) {
+    return new Promise(resolve => {
+      const timer = setTimeout(() => resolve(null), SHEET_TIMEOUT_MS);
+      probeImage(url).then(loaded => { clearTimeout(timer); resolve(loaded); });
+    });
+  }
+
   const warmed = new Map();
   function warmSheet(url) {
     if (warmed.has(url)) return warmed.get(url);
     if (Date.now() < retryAfter) return Promise.resolve(null);
-    cacheSheet(warmed, url, probeImage(url));
+    cacheSheet(warmed, url, loadSheet(url));
     return warmed.get(url);
   }
 
@@ -995,11 +1012,19 @@
         // Predict without committing. Only a decoded image can complete a
         // handoff. A failed request must not rotate the saved identity.
         const pick = chooseNpcSheet(npcCtx, pool, false, true);
-        const loaded = await warmSheet(pick.url);
+        let loaded = await warmSheet(pick.url), exists;
         if (_portraitRequest !== request) return;
         if (!loaded) {
-          const exists = await metadata(pick.url, 'HEAD').catch(() => true);
+          exists = await metadata(pick.url, 'HEAD').catch(() => true);
           if (_portraitRequest !== request) return;
+          // The server says the file is there: one failed download gets
+          // one more try before the speaker is left on the fallback.
+          if (exists === pick.url) {
+            loaded = await warmSheet(pick.url);
+            if (_portraitRequest !== request) return;
+          }
+        }
+        if (!loaded) {
           if (exists || !saved) { present(null); return; }
           pool = null; // only an explicit 404/410 can retire a saved number
         }
