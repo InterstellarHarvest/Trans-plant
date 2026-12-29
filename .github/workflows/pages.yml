@@ -1,4 +1,4 @@
-# Deploys the game to GitHub Pages. The one transform: the root
+# Deploys the game to GitHub Pages. The root
 # `sprites` entry is a SYMLINK to resources/sprites (kept in git so
 # local clones work), but Pages does not resolve symlinks — so the
 # artifact gets the real folder in its place.
@@ -26,6 +26,23 @@ jobs:
         run: |
           rm sprites
           cp -R resources/sprites sprites
+      - name: Index playable NPC sheets in the Pages artifact
+        run: |
+          python3 - <<'PYTHON'
+          import json
+          from pathlib import Path
+          root = Path("sprites/npc")
+          pools = {}
+          for sheet in root.rglob("spritesheet.png"):
+              variant = sheet.parent.name
+              if variant.isdecimal() and str(int(variant)) == variant and int(variant) > 0:
+                  pools.setdefault(sheet.parent.parent.as_posix(), []).append(int(variant))
+          if not pools:
+              raise SystemExit("No NPC sheets found")
+          for numbers in pools.values():
+              numbers.sort()
+          (root / "portraits.json").write_text(json.dumps(pools, sort_keys=True, separators=(",", ":")))
+          PYTHON
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .

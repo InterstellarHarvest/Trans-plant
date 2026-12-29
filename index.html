@@ -5436,7 +5436,11 @@ function preloadNextPortraits(ev, node, choices) {
     const room = c.station === 'room' && EVENTS[c.target];
     const spec = c.station === 'hail' ? ev.station_captain : room ? room.npc : next && next.npc;
     if (spec) {
-      const ctx = { ...spec };
+      const portraitId = room ? room.id + '@' + STATE.currentId : layerNpcKey(spec, ev.id);
+      const known = STATE.npcCache?.[portraitId] ||
+        (!spec.species && !spec.displayName && stationCrewHere(spec.disposition, spec.job));
+      if (known) { SceneArt.preloadPortrait(known); continue; }
+      const ctx = { ...spec, portraitId };
       npcNewcomerFace(ctx, spec);
       if (!ctx.species && node && node.node_type === 'station' &&
           (ctx.disposition === 'station_crew' || ctx.disposition === 'trader')) {
@@ -5458,12 +5462,15 @@ function preloadNextPortraits(ev, node, choices) {
    character takes the subject frame + dialog name while the event's
    default npc (and its {npc.*} tokens) stay intact. Rolled species
    cache per event+layer so revisits show the same face. */
+function layerNpcKey(spec, evId) {
+  return evId + '@' + STATE.currentId + '#' + (spec.displayName || (spec.disposition + '/' + (spec.job || '')));
+}
 function resolveLayerNpc(spec, evId, layerId) {
   if (!spec) return null;
   STATE.npcCache = STATE.npcCache || {};
   // Keyed by WHO speaks, not which layer: the same watcher across three
   // layers keeps one face (it re-rolled species per layer).
-  const key = evId + '@' + STATE.currentId + '#' + (spec.displayName || (spec.disposition + '/' + (spec.job || '')));
+  const key = layerNpcKey(spec, evId);
   if (STATE.npcCache[key]) return STATE.npcCache[key];
   const twin = !spec.species && !spec.displayName && stationCrewHere(spec.disposition, spec.job);
   if (twin) { STATE.npcCache[key] = twin; return twin; }

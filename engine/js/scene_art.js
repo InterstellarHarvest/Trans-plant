@@ -670,36 +670,102 @@
     });
   }
 
-  // A speculative miss should not force a fallback for the whole run.
+  // Network failures must not force a fallback for the whole run.
   // Never evict a newer request for the same folder after a run reset.
-  function cacheSheet(cache, key, pending, preload) {
+  function cacheSheet(cache, key, pending) {
     cache.set(key, pending);
-    if (preload) pending.then(sheet => {
+    pending.then(sheet => {
       if (!sheet && cache.get(key) === pending) cache.delete(key);
     });
     return pending;
   }
 
-  // Browsers cannot list directories on Pages or file://. Probe 1–8
-  // together, then blocks of four for as long as one of a block's last
-  // two folders holds a sheet: a roster of five or six resolves in one
-  // step (any sheet in the last four used to send every lookup on to
-  // 9–12: four misses and a second round trip per folder), and one
-  // missing number at a block's end is still stepped over. Gaps inside a
-  // block never matter. Idle artwork alone never counts. Stop runaway
-  // wildcard image servers.
+  // Pages builds a tiny index from playable sheets at deploy time. A raw
+  // checkout has no index. HTTP there probes headers, disk uses Image.
+  const online = /^https?:$/.test(location.protocol);
+  const sheetPath = (folder, n) => folder + '/' + n + '/spritesheet.png';
+  let indexRequest, indexRetryAt = 0, retryAfter = 0;
+  async function metadata(url, method) {
+    if (Date.now() < retryAfter) throw Error('Portrait requests paused');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const r = await fetch(url, { method, signal: controller.signal, cache: 'no-cache' });
+      if (r.status === 404 || r.status === 410) return null;
+      if (r.status === 429) {
+        const value = r.headers.get('Retry-After');
+        const delay = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
+        retryAfter = Math.max(retryAfter, Date.now() + (delay > 0 ? delay : 5000));
+      }
+      if (!r.ok) throw Error('Portrait request failed: ' + r.status);
+      if (method === 'HEAD') return url;
+      // Some local servers rewrite unknown paths to index.html.
+      if (r.headers.get('Content-Type')?.includes('text/html')) return null;
+      return await r.json();
+    } finally { clearTimeout(timer); }
+  }
+
+  // The index is a shortcut, never a requirement. With none (a raw
+  // checkout) or one that cannot be fetched or read (a 5xx, a dropped or
+  // stalled request, bad JSON), folders are found by header requests: it
+  // used to mean no portraits at all. A failed index is asked for again
+  // after half a minute, not by every lookup.
+  function portraitIndex() {
+    if (!indexRequest) {
+      if (Date.now() < indexRetryAt) return Promise.resolve(null);
+      indexRequest = metadata('sprites/npc/portraits.json', 'GET').catch(() => {
+        indexRequest = null;
+        indexRetryAt = Date.now() + 30000;
+        return null;
+      });
+    }
+    return indexRequest;
+  }
+  if (online) portraitIndex(); // overlap with module loading
+
   async function discoverNpcSheets(folder, pinned) {
+    if (online) {
+      if (pinned) return [{ number: pinned, url: sheetPath(folder, pinned) }];
+      const index = await portraitIndex();
+      const numbers = index && index[folder];
+      if (Array.isArray(numbers) && numbers.length &&
+          numbers.every((n, i) => Number.isSafeInteger(n) && n > (i ? numbers[i-1] : 0))) {
+        return numbers.map(number => ({ number, url: sheetPath(folder, number) }));
+      }
+    }
+    // Preserve the original sparse-folder walk on disk and local servers.
+    // A failed header lookup invalidates the whole pool, never just one face.
     const found = [];
     let first = pinned || 1, size = pinned ? 1 : 2 * NPC_PROBE_BATCH;
     do {
-      const paths = await Promise.all(Array.from({ length: size }, (_, i) =>
-        probeImage(folder + '/' + (first + i) + '/spritesheet.png')));
+      const paths = await Promise.all(Array.from({ length: size }, (_, i) => {
+        const path = sheetPath(folder, first + i);
+        return online ? metadata(path, 'HEAD') : probeImage(path);
+      }));
       paths.forEach((url, i) => { if (url) found.push({ url, number: first + i }); });
       if (pinned || !paths.slice(-NPC_PROBE_TAIL).some(Boolean)) break;
       first += size;
       size = NPC_PROBE_BATCH;
     } while (first <= 256);
     return found.length ? found : null;
+  }
+
+  // A download that stalls is a failed download: left pending, it kept
+  // that face's frame empty for the rest of the run.
+  const SHEET_TIMEOUT_MS = 10000;
+  function loadSheet(url) {
+    return new Promise(resolve => {
+      const timer = setTimeout(() => resolve(null), SHEET_TIMEOUT_MS);
+      probeImage(url).then(loaded => { clearTimeout(timer); resolve(loaded); });
+    });
+  }
+
+  const warmed = new Map();
+  function warmSheet(url) {
+    if (warmed.has(url)) return warmed.get(url);
+    if (Date.now() < retryAfter) return Promise.resolve(null);
+    cacheSheet(warmed, url, loadSheet(url));
+    return warmed.get(url);
   }
 
   function fixedVariant(ctx) {
@@ -710,7 +776,7 @@
   }
 
   // Cache candidates by folder. Preloading cannot assign a portrait.
-  function npcSheets(ctx, preload) {
+  function npcSheets(ctx) {
     const folder = npcFolderPath(ctx);
     if (!folder) return Promise.resolve(null);
     const pinned = fixedVariant(ctx);
@@ -724,7 +790,7 @@
           return match ? [match] : discoverNpcSheets(folder, pinned);
         })
       : discoverNpcSheets(folder, pinned);
-    return cacheSheet(_npcSheetCache, key, pending, preload);
+    return cacheSheet(_npcSheetCache, key, pending.catch(() => null));
   }
 
   // The one seeded face per folder that every NPC shared before portraits
@@ -748,10 +814,10 @@
   // lose its turn). Aliases (room staff, callbacks and flag memories)
   // count once. `redraw`: the saved sheet is gone, so this person draws
   // again, around everyone else's face.
-  function chooseNpcSheet(ctx, pool, redraw) {
+  function chooseNpcSheet(ctx, pool, redraw, preview = false) {
     const folder = npcFolderPath(ctx);
     const sheet = p => ({ url: p.url, idleIdx: NPC_IDLE_IDX, talkIdxs: NPC_TALK_IDXS });
-    if (fixedVariant(ctx)) return sheet(pool[0]);
+    if (!redraw && fixedVariant(ctx)) return sheet(pool[0]);
     const legacy = !ctx.portraitId || ctx.portraitId === 'legacy';
     const seen = new Set(), counts = new Map();
     let last, pick;
@@ -763,14 +829,14 @@
       if (redraw && (mine || !number)) continue;
       if (!number) {
         number = (c.portraitId === 'legacy' ? legacyNpcSheet(folder, pool) : drawNpcSheet(folder, c.portraitId, pool, counts, last)).number;
-        saveNpcPortrait(c, number);
+        if (!preview) saveNpcPortrait(c, number);
       }
       if (mine) { pick = pool.find(p => p.number === number); break; }
       counts.set(number, (counts.get(number) || 0) + 1);
       last = number;
     }
     if (!pick) pick = legacy ? legacyNpcSheet(folder, pool) : drawNpcSheet(folder, ctx.portraitId, pool, counts, last);
-    if (ctx.portraitId) saveNpcPortrait(ctx, pick.number);
+    if (!preview && ctx.portraitId) saveNpcPortrait(ctx, pick.number);
     return sheet(pick);
   }
 
@@ -801,7 +867,7 @@
     [1, 197], [99, 197], [197, 197],
   ];
   const _crewSheetCache = new Map();
-  async function pickCrewSheet(crewId, preload) {
+  async function pickCrewSheet(crewId) {
     // The roster crew, and a newcomer whose sheet is in (shared.js
     // CREW_ATLAS, index.html newcomerSpriteId; ruling 126).
     const atlas = CREW_ATLAS[crewId];
@@ -815,11 +881,19 @@
       img.onerror = () => res(null);
       img.src = url;
     });
-    return cacheSheet(_crewSheetCache, crewId, desc, preload);
+    return cacheSheet(_crewSheetCache, crewId, desc);
   }
 
-  function portraitSheet(ctx, preload = false) {
-    return ctx.crewId ? pickCrewSheet(ctx.crewId, preload) : npcSheets(ctx, preload);
+  function portraitSheet(ctx) {
+    return ctx.crewId ? pickCrewSheet(ctx.crewId) : npcSheets(ctx);
+  }
+
+  async function preloadPortrait(ctx) {
+    const pool = await portraitSheet(ctx);
+    if (online && pool && !ctx.crewId) {
+      const preview = chooseNpcSheet(ctx, pool, false, true);
+      await warmSheet(preview.url);
+    }
   }
 
   function setHeadTalking(on) {
@@ -911,7 +985,7 @@
         ? npcCtx.job + '_' + npcCtx.species
         : npcCtx.disposition + '_' + npcCtx.species;
       const emoji = EMOJI_BY_KEY[npcCtx.job || npcCtx.disposition] || '👤';
-      if (!folder) {
+      if (!folder || Date.now() < retryAfter) {
         head.style.removeProperty('--subj-sprite');
         head.textContent = emoji;
         return;
@@ -930,21 +1004,49 @@
       };
       img.src = path;
     };
-    portraitSheet(npcCtx).then(result => {
+    portraitSheet(npcCtx).then(async pool => {
       if (_portraitRequest !== request) return;
-      const saved = !npcCtx.crewId && !Number.isSafeInteger(npcCtx.variant) && npcCtx.portraitVariant;
-      if (result || !saved) { present(result && !npcCtx.crewId ? chooseNpcSheet(npcCtx, result) : result); return; }
-      // The sheet a save recorded does not load. A failed request is not a
-      // removal: look at what the folder holds before letting the number
-      // go. Still there → keep it. Gone (artwork removed or renumbered
-      // since the save) → this person draws again from what exists.
-      npcSheets(Object.assign({}, npcCtx, { portraitVariant: null })).then(pool => {
+      if (npcCtx.crewId) { present(pool); return; }
+      const saved = !npcCtx.variant && npcCtx.portraitVariant;
+      if (online && pool) {
+        // Predict without committing. Only a decoded image can complete a
+        // handoff. A failed request must not rotate the saved identity.
+        const pick = chooseNpcSheet(npcCtx, pool, false, true);
+        let loaded = await warmSheet(pick.url), exists;
         if (_portraitRequest !== request) return;
-        const kept = pool && pool.find(p => p.number === saved);
-        if (!pool || kept) { present(kept ? chooseNpcSheet(npcCtx, [kept]) : null); return; }
-        forgetNpcPortrait(npcCtx);
-        present(chooseNpcSheet(npcCtx, pool, true));
-      });
+        if (!loaded) {
+          exists = await metadata(pick.url, 'HEAD').catch(() => true);
+          if (_portraitRequest !== request) return;
+          // The server says the file is there: one failed download gets
+          // one more try before the speaker is left on the fallback.
+          if (exists === pick.url) {
+            loaded = await warmSheet(pick.url);
+            if (_portraitRequest !== request) return;
+          }
+        }
+        if (!loaded) {
+          if (exists || !saved) { present(null); return; }
+          pool = null; // only an explicit 404/410 can retire a saved number
+        }
+      }
+      if (pool || !saved) { present(pool && chooseNpcSheet(npcCtx, pool)); return; }
+      // A missing saved sheet can be replaced only after the folder agrees
+      // and we have loaded a working replacement. Scripted pins never move.
+      const alternatives = await npcSheets({ ...npcCtx, portraitVariant: null });
+      if (_portraitRequest !== request) return;
+      const kept = alternatives && alternatives.find(p => p.number === saved);
+      if (!alternatives || kept) {
+        present(!online && kept ? chooseNpcSheet(npcCtx, [kept]) : null);
+        return;
+      }
+      const replacement = chooseNpcSheet(npcCtx, alternatives, true, true);
+      if (online && !await warmSheet(replacement.url)) {
+        if (_portraitRequest === request) present(null);
+        return;
+      }
+      if (_portraitRequest !== request) return;
+      forgetNpcPortrait(npcCtx);
+      present(chooseNpcSheet(npcCtx, alternatives, true));
     });
 
     // Entrance flash, same as the demo.
@@ -1110,6 +1212,7 @@
     _paintedKey = null;
     _ctx = null;
     _npcSheetCache.clear();
+    warmed.clear();
     _currentEvKey = null;
     _currentSubjKey = null;
     ++_portraitRequest;
@@ -1119,7 +1222,7 @@
   }
 
   const SceneArt = { hashStr, beginEvent, render, renderOutcome, subjectFX, clearRunCaches, stopTalking, talk, sceneSpecFor, layerSpecFor, biomeFor,
-    preloadPortrait: ctx => portraitSheet(ctx, true),
+    preloadPortrait,
     residentsOf, stationApproachFor, paintStationView, stablePick, loadStationManifest, assignStationApproaches };
 
   Object.assign(window, {
