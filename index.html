@@ -6170,7 +6170,9 @@ function hindsightWords(t) {
 function showHindsight() {
   if (STATE.activeAI !== 'ajoy' || !STATE.lastPick) return null;
   const { picked, shown } = STATE.lastPick;
-  const alt = shown.filter(ch => ch !== picked && choiceOutcome(ch));
+  // A choice whose only result is a hidden find (ruling 153) is left out: with nothing she may name,
+  // she would say it changed nothing.
+  const alt = shown.filter(ch => { const o = ch !== picked && choiceOutcome(ch); return o && !(o.hidden_find && !outcomeFacts(o, choiceTax(ch)).length); });
   if (!alt.length) return null;
   const ch = alt[Math.floor(Math.random() * alt.length)];
   const facts = outcomeFacts(choiceOutcome(ch), choiceTax(ch));
