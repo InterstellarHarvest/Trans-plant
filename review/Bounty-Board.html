@@ -28,7 +28,7 @@ button:disabled{opacity:.6;cursor:default}
 .pin:last-child{left:auto;right:12px;top:8px}
 .serial{position:absolute;top:4px;right:13px;font:15px vt}.wanted{font:28px pixel;letter-spacing:5px;padding-left:5px;color:var(--ink)}
 .rule{height:6px;border-block:2px solid;margin:6px 0 7px}
-.photo{height:196px;position:relative;overflow:hidden;background:repeating-linear-gradient(0deg,#ffffff18 0 2px,transparent 2px 28px),var(--back);box-shadow:inset 0 0 0 3px #322726}
+.photo{height:196px;position:relative;overflow:hidden;background:repeating-linear-gradient(0deg,var(--line) 0 2px,var(--back) 2px 28px);box-shadow:inset 0 0 0 3px #322726}
 .photo img{width:192px;height:192px;position:absolute;bottom:3px;left:18px;z-index:1}
 .photo small{position:absolute;bottom:5px;left:5px;background:#211d24;color:#ffeac2;font:16px vt;padding:0 5px;z-index:0}
 .name{font:30px/31px vt;letter-spacing:1px;margin-top:4px}
@@ -72,7 +72,7 @@ function pay(i,capture){return Math.floor(targets[i].gold*(capture?[1,1.25,1]:[.
 function button(text,act,cls=''){return '<button class="'+cls+'" data-act="'+act+'">'+text+'</button>'}
 function paper(i,onBoard){
  let t=targets[i],result=state.done[i]||(state.active===i?'ACTIVE':''),tag=onBoard?'button':'div'
- return `<${tag} class="notice" ${onBoard?'data-act="'+i+'"':''} style="--paper:${t.paper};--ink:${t.ink};--back:${t.back}">
+ return `<${tag} class="notice" ${onBoard?'data-act="'+i+'"':''} style="--paper:${t.paper};--ink:${t.ink};--back:${t.back};--line:${['#4b626a','#564a59','#374d53'][i]}">
  <div class=paper><div class=serial style="${i===1?'right:34px':''}">BW-${t.file}</div><div class=wanted>WANTED</div><div class=rule></div>
  <div class=photo><img alt="" src="${t.pic}"></div>
  <div class=name>${t.name}</div><div class=ship>${t.sp} · ${t.ship.toUpperCase()}</div>
