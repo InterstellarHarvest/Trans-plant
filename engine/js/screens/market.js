@@ -295,6 +295,78 @@
     const a = h % GRAY_GOODS.length, b = (a + 1 + (h >>> 8) % (GRAY_GOODS.length - 1)) % GRAY_GOODS.length;
     return [GRAY_GOODS[a], GRAY_GOODS[b]];
   }
+  /* Black-market guns (ruling 153). What a black market has beyond its
+     usual shelves: for each kind of vendor, the chance per visit that it
+     holds a black-market Twin Laser Array, a black-market Xenoplasma
+     Cannon and a genuine, complete Xenoplasma Cannon (the three are rolled
+     apart; a vendor with the genuine cannon does not show the copy beside
+     it). The one table — owner-approved odds, changed here and nowhere
+     else. A genuine cannon is genuine wherever it is bought: reliability
+     belongs to the item, never to the shelf.
+       a species' own station back room → that species' row;
+       a mixed station's back room → mixed;
+       a travelling trader's hidden stock (market_weapons "trader") → the
+         trader's own species, a human trader the human row;
+       the toll chain's haul and the inspector's evidence locker
+         (market_weapons "pirate_toll" / "evidence_locker") → their own rows;
+       any other black market (the Long Dark Bar, wherever it is) has no
+         established alien vendor: the human row at a human station, the
+         mixed row anywhere else — never a genuine cannon.
+     The rolls are not dice thrown at the door: they are read off the
+     visit (the stop, the event: weaponVisitKey; the run's own seed:
+     index.html seededRoll), so
+     leaving and coming back, a redraw or a reload shows the same shelf;
+     and a gun bought at a vendor is gone from that vendor for good
+     (STATE.weaponDeals), whatever became of it since. */
+  const WEAPON_STOCK_IDS = ['twin_laser_array_black_market', 'xenoplasma_cannon_black_market', 'xenoplasma_cannon'];
+  const WEAPON_STOCK = {
+    //                 BM twin  BM cannon  genuine cannon
+    human:           [0.40,    0,         0],
+    mixed:           [0.40,    0.10,      0],
+    insect:          [0.35,    0.15,      0.03],
+    reptile:         [0.40,    0.20,      0.03],
+    rock:            [0.40,    0.15,      0.03],
+    water:           [0.30,    0.15,      0.03],
+    robot:           [0.40,    0.25,      0.05],
+    unknown:         [0.25,    0.35,      0.10],
+    pirate_toll:     [0.25,    0.10,      0],
+    evidence_locker: [0.20,    0.05,      0],
+  };
+  const ALIEN_ROWS = ['insect', 'reptile', 'rock', 'water', 'robot', 'unknown'];
+  // Which row of the table this black market is.
+  function weaponVendorKind(opts) {
+    const here = STATE.byId && STATE.byId[STATE.currentId];
+    if (opts.weapons === 'pirate_toll' || opts.weapons === 'evidence_locker') return opts.weapons;
+    if (opts.weapons === 'trader') { const sp = STATE.npcCtx && STATE.npcCtx.species; return ALIEN_ROWS.includes(sp) ? sp : 'human'; }
+    const res = here && here.residents;
+    if (opts.backRoom) return ALIEN_ROWS.includes(res) ? res : res === 'human' ? 'human' : 'mixed';
+    return res === 'human' || !res ? 'human' : 'mixed';
+  }
+  // This visit: the back room of this stop, or this event's door at this stop.
+  function weaponVisitKey(opts) {
+    return opts.backRoom ? 'room|' + STATE.currentId : 'door|' + STATE.currentId + '|' + ((STATE.currentEvent && STATE.currentEvent.id) || '');
+  }
+  // What this visit's vendor holds: { kind, key, ids } (ids in the table's order).
+  function weaponStock(opts) {
+    opts = opts || {};
+    const kind = weaponVendorKind(opts), key = weaponVisitKey(opts), odds = WEAPON_STOCK[kind] || WEAPON_STOCK.human;
+    const has = WEAPON_STOCK_IDS.map((id, i) => seededRoll('stock|' + key + '|' + id) < odds[i]); // index.html: this run's own dice, the same every time they are read
+    if (has[2]) has[1] = false; // the genuine cannon is here: no copy beside it
+    return { kind, key, ids: WEAPON_STOCK_IDS.filter((id, i) => has[i]) };
+  }
+  // …and what of it is still for sale to this ship: not a gun already bought
+  // here, not one already aboard (an upgrade you carry does nothing twice).
+  function weaponShelf(opts) {
+    const st = weaponStock(opts), sold = (STATE.weaponDeals && STATE.weaponDeals[st.key]) || [];
+    return Object.assign(st, { ids: st.ids.filter(id => defBy(id) && !sold.includes(id) && !STATE.items.includes(id)) });
+  }
+  function noteWeaponBought(key, id) {
+    if (!key || !WEAPON_STOCK_IDS.includes(id)) return;
+    if (!STATE.weaponDeals || typeof STATE.weaponDeals !== 'object') STATE.weaponDeals = {};
+    const list = STATE.weaponDeals[key] || (STATE.weaponDeals[key] = []);
+    if (!list.includes(id)) list.push(id);
+  }
+
   function blackMarketVendor(opts) {
     opts = opts || {};
     const here = STATE.byId && STATE.byId[STATE.currentId];
@@ -323,6 +395,13 @@
         desc: d.description || ''
       });
     }
+    // Guns, when this visit's vendor has any (ruling 153): one of each, at
+    // the item's own price.
+    const guns = weaponShelf(opts);
+    for (const sid of guns.ids) {
+      const d = defBy(sid);
+      wares.push({ id: sid, name: (d.name || sid).toUpperCase(), icon: iconOf(sid), cost: { gold: d.base_price }, desc: d.description || '' });
+    }
     for (const sid of grayShelf(opts)) {
       const d = defBy(sid);
       if (!d) continue;
@@ -336,8 +415,10 @@
     return {
       name: 'BACK INVENTORY',
       sinister: true,
-      // A door's own lines (choice market_greeting / market_farewell, ruling 124).
-      greeting: opts.greeting || speciesGreeting || "No names. No manifest. And if anyone asks, I sell planters.",
+      weaponKey: guns.key, // this visit, for the record of a gun bought here
+      // A door's own lines (choice market_greeting / market_farewell, ruling 124);
+      // its line for a genuine cannon only when one is really on the shelf.
+      greeting: (guns.ids.includes('xenoplasma_cannon') && opts.cannonGreeting) || opts.greeting || speciesGreeting || "No names. No manifest. And if anyone asks, I sell planters.",
       farewell: opts.farewell || "You were never here.",
       wares,
       // Fence mode: buys tagged curiosities only (items.json's
@@ -547,7 +628,7 @@
       // leave gold untouched (shared.js MarketModal optional hook).
       canAddCargo: ware => cargoFits(ware.id, ware.cost && ware.cost.item),
       cargoFullMsg: 'No room in the hold. Jettison something (the crate icon) first.',
-      addCargo: entry => { grantItem(entry.id); renderHUD(); },
+      addCargo: entry => { if (grantItem(entry.id) !== false) noteWeaponBought(vendor.weaponKey, entry.id); renderHUD(); },
       // The cargo bay can't leave while the hold needs its extra slots.
       canRemoveCargo: sid => !!materialDefOf(sid) || canRemoveItem(sid),
       cargoLockedMsg: 'The cargo bay is holding things. Clear some space first.',
@@ -601,5 +682,6 @@
   Object.assign(window, {
     // engine API
     stationBuyPrice, stationBuyPriceNext, craftedPrice, craftedHeld, fenceBuyPrice, stationSellOne, openMarket, grayShelf,
+    weaponStock, weaponShelf, WEAPON_STOCK,
   });
 })();

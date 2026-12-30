@@ -36,6 +36,12 @@
               "crew": "xenobiologist"
             },
             "hint": true
+          },
+          {
+            "text": "ASK HOW THEY PROTECT THEIR SHIP",
+            "sub": "They seem to have made it this far.",
+            "requires_flag": "met_pirates",
+            "outcome": "m1_4"
           }
         ],
         "line": "[And how are you now?]",
@@ -75,6 +81,15 @@
         "resources": {
           "morale": 2
         }
+      },
+      "m1_4": {
+        "title": "PLEASE BE MORE CAREFUL",
+        "tone": "success",
+        "body": "The reply takes some time to translate.\n\nThey are particularly concerned that you have been travelling through inhabited space with {our.guns}.\n\nA compartment opens on the underside of their vessel.\n\nThe translation of their final message is unusually clear.",
+        "line": "[Please be more careful.]",
+        "hidden_find": {"id":"m1_4","kind":"cannon","chance":1,"instead":{"replace_body":"The reply takes some time to translate.\n\nThey are pleased to find one of their own tools so far from home, and particularly concerned about how it is being looked after.\n\nA compartment opens on the underside of their vessel. What comes across is a service kit, with diagrams.\n\nThe translation of their final message is unusually clear."}},
+        "narrative": "Asked the strangers how they protect their ship. They sent the answer across, and asked us to be more careful.",
+        "time_cost": "low"
       }
     },
     "requires_flag": "answered_the_pulses",
@@ -410,6 +425,7 @@
       "m5_2": {
         "title": "SIX OUT OF SEVEN",
         "body": "Every seventh drop has a mineral core. You open the valves to a count of six and close them on seven. The stranger keeps perfect time.",
+        "hidden_find": {"id":"m5_2","kind":"blueprint","chance":0.75,"found":{"body":"The seventh drop contains a microscopic arrangement of exotic matter. The next seventh drop contains another.\n\nYour computer superimposes the readings.\n\nSomeone has been sending you assembly instructions."},"instead":{"body":"The seventh drop contains a microscopic arrangement of exotic matter. Your computer superimposes the readings and gets the assembly instructions the fabricator already has. You keep one of the drops."}},
         "narrative": "Every seventh drop has a mineral core. You open the valves to a count of six and close them on seven. The stranger keeps perfect time.",
         "time_cost": "trivial",
         "resources": {
@@ -573,6 +589,7 @@
       "m7_2": {
         "title": "A VERY NARROW STREET",
         "body": "Your pilot threads the two swarms. On the way out you send the course back. The stranger follows you through.",
+        "hidden_find": {"id":"m7_2","kind":"blueprint","chance":0.75,"found":{"body":"Before departing, it sends you the specifications for the device it normally uses to clear debris from its path.\n\nThe specifications include a lengthy section on what constitutes debris."},"instead":{"body":"Before departing, it sends you the specifications for the device it normally uses to clear debris from its path. You have them already. It sends a little of what the device runs on as well, in case you were short."}},
         "narrative": "Your pilot threads the two swarms. On the way out you send the course back. The stranger follows you through.",
         "time_cost": "trivial",
         "resources": {
@@ -1009,6 +1026,7 @@
       "m12_1": {
         "title": "SOLD",
         "body": "You buy the contents for four gold. The claims officer delivers the contents of the wrong ship. You keep the tins marked PEACHES and return the rest.",
+        "hidden_find": {"id":"m12_1","kind":"cannon","chance":0.05,"found":{"replace_body":"You buy the contents for four gold. The claims officer delivers the contents of the wrong ship.\n\nYou keep the tins marked PEACHES.\n\nYou also keep the military-grade alien plasma cannon, which is marked PEACHES.\n\nThe claims officer signs for both."},"instead":{"replace_body":"You buy the contents for four gold. The claims officer delivers the contents of the wrong ship.\n\nYou keep the tins marked PEACHES.\n\nYou also keep a case of spare parts for a military-grade alien plasma cannon, which is marked PEACHES, and which fits the one you have.\n\nThe claims officer signs for both."}},
         "narrative": "You buy the contents for four gold. The claims officer delivers the contents of the wrong ship. You keep the tins marked PEACHES and return the rest.",
         "time_cost": "none",
         "resources": {
@@ -1193,6 +1211,7 @@
       "m14_2": {
         "title": "INSIDE VOICE",
         "body": "Your engineer feeds the vibration back through the plating. The dents pop out in reverse order. An old docking scrape goes with them.",
+        "hidden_find": {"id":"m14_2","kind":"blueprint","chance":1,"found":{"body":"Then they try directing the energy toward an empty patch of space.\n\nThe patch of space is considerably emptier afterwards."},"instead":{"body":"Then they try directing the energy toward an empty patch of space, as the fabricator's drawings said they could. The patch of space is considerably emptier afterwards. Something small and dense is left where it was."}},
         "narrative": "Your engineer feeds the vibration back through the plating. The dents pop out in reverse order. An old docking scrape goes with them.",
         "time_cost": "trivial",
         "resources": {
@@ -1367,6 +1386,7 @@
       "m16_2": {
         "title": "BETWEEN BITES",
         "body": "Your gas analyzer picks up a puff of hot vapor just before each intake. You time a short burn to the next puff and slip through.",
+        "hidden_find": {"id":"m16_2","kind":"blueprint","chance":0.75,"found":{"body":"The gas analyzer records a concentrated discharge of exotic plasma immediately before each intake.\n\nYour computer spends the next hour reconstructing the mechanism.\n\nApparently you have invented a very small mouth."},"instead":{"body":"The gas analyzer records a concentrated discharge of exotic plasma immediately before each intake. Your computer recognizes the mechanism: it is the one in the fabricator's drawings. A little of the discharge has condensed in the analyzer's trap."}},
         "narrative": "Your gas analyzer picks up a puff of hot vapor just before each intake. You time a short burn to the next puff and slip through.",
         "time_cost": "none",
         "resources": {

@@ -302,6 +302,82 @@
     "gameplay_effect": "Unlocks additional fabricator recipes. Reduces fabricator wear by 10%."
   },
   {
+    "_section": "SHIP WEAPONS — installed upgrades (ruling 153)",
+    "_note": "The pulse laser (10–15) is built into the ship and is not an item. The strongest gun aboard is the one FIRE uses (inventory.js WEAPONS, strongest first); the rest stay fitted as backup. A black-market variant hits exactly as hard and may burn out after a shot (inventory.js GRAY_BACKFIRE)."
+  },
+  {
+    "id": "item_twin_laser_array_001",
+    "active": true,
+    "name": "Twin Laser Array",
+    "description": "Two emitters on the cockpit sill, fired as one. FIRE does 12–17 where the pulse laser did 10–15. Installed passive — no cargo cost.",
+    "item_source": "purchasable",
+    "item_behavior": [
+      "upgrade"
+    ],
+    "cargo_slots": 0,
+    "base_price": 125,
+    "one_use": false,
+    "gameplay_effect": "FIRE deals 12–17 base damage (pulse laser: 10–15). Never fails. Active while it is the strongest gun aboard; otherwise a fitted backup.",
+    "tags": [
+      "weapon"
+    ]
+  },
+  {
+    "id": "item_twin_laser_array_black_market_001",
+    "active": true,
+    "name": "Black-Market Twin Laser Array",
+    "description": "Two emitters from two different ships, wired together by somebody in a hurry. FIRE does 12–17, the same as the real thing. Black-market goods: it may burn out after a shot.",
+    "item_source": "black_market",
+    "item_behavior": [
+      "upgrade"
+    ],
+    "cargo_slots": 0,
+    "base_price": 65,
+    "one_use": false,
+    "gameplay_effect": "FIRE deals 12–17 base damage. Black-market goods: after a shot it sometimes burns out for good (the shot itself always goes off first) and the next gun aboard takes over.",
+    "design_note": "Ruling 153: black-market shelves only (market.js WEAPON_STOCK). The burnout is rolled once after each completed shot (combat.js afterDischarge → inventory.js grayBackfires).",
+    "tags": [
+      "weapon"
+    ]
+  },
+  {
+    "id": "item_xenoplasma_cannon_001",
+    "active": true,
+    "name": "Xenoplasma Cannon",
+    "description": "Nobody aboard is sure it was built as a weapon. It takes a moment to charge, and then FIRE does 13–18. Installed passive — no cargo cost.",
+    "item_source": "loot_only",
+    "item_behavior": [
+      "upgrade"
+    ],
+    "cargo_slots": 0,
+    "base_price": 225,
+    "one_use": false,
+    "passive_flavor": "The cannon is warm when nobody has fired it. The fabricator keeps suggesting agricultural applications.",
+    "gameplay_effect": "FIRE deals 13–18 base damage. Never fails, however it came aboard: fabricated, recovered in an encounter, or bought complete from an alien back room.",
+    "design_note": "Ruling 153: never on a station shelf (item_source loot_only). Sources: recipes.json recipe_xenoplasma_cannon, the events' hidden finds (index.html applyHiddenFind), rare stock in an alien back room (market.js WEAPON_STOCK).",
+    "tags": [
+      "weapon"
+    ]
+  },
+  {
+    "id": "item_xenoplasma_cannon_black_market_001",
+    "active": true,
+    "name": "Black-Market Xenoplasma Cannon",
+    "description": "A copy of an alien design, built by someone who had only had it described to them. FIRE does 13–18 while it holds together. Black-market goods: it may destabilize after a shot.",
+    "item_source": "black_market",
+    "item_behavior": [
+      "upgrade"
+    ],
+    "cargo_slots": 0,
+    "base_price": 95,
+    "one_use": false,
+    "gameplay_effect": "FIRE deals 13–18 base damage. Black-market goods: after a shot it sometimes destabilizes for good (the shot itself always goes off first) and the next gun aboard takes over.",
+    "design_note": "Ruling 153: black-market shelves only (market.js WEAPON_STOCK). The burnout is rolled once after each completed shot (combat.js afterDischarge → inventory.js grayBackfires).",
+    "tags": [
+      "weapon"
+    ]
+  },
+  {
     "id": "item_classified_cargo_001",
     "active": true,
     "name": "Classified Cargo",

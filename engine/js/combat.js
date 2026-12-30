@@ -121,7 +121,8 @@
   const COMBAT_CONFIG = {
     base_hp: 50,
     player_hp_max: 100,
-    player_damage: { min: 10, max: 15 },
+    // Our own damage is the fitted gun's range (inventory.js WEAPONS,
+    // ruling 153): the pulse laser's 10–15 on a ship with nothing better.
     enemy_damage:  { min: 12, max: 18 },
     surrender_threshold: 0.30,
     ftl_charge_turns: 3,
@@ -451,7 +452,7 @@
       pane.innerHTML = `FTL CHARGE: ${pct}%<br><span class="ftl-turn">TURN ${COMBAT.ftlCharge} / ${turns}</span>` +
         `<div class="ftl-bar"><div class="ftl-bar-fill" style="width:${pct}%"></div></div>`;
       wrap.appendChild(pane);
-      wrap.appendChild(makeActionBtn({ verb: 'FIRE LASER', sub: 'Locked — FTL spinup in progress', locked: true }));
+      wrap.appendChild(makeActionBtn({ verb: equippedWeapon().verb, sub: 'Locked — FTL spinup in progress', locked: true }));
       wrap.appendChild(makeActionBtn({ verb: 'EVASIVE MANEUVERS', sub: 'Locked', locked: true }));
       wrap.appendChild(makeActionBtn({ verb: 'ABORT JUMP', sub: 'Cancel FTL · resume combat', cls: 'combat-danger', onClick: abortFtl }));
       return;
@@ -477,9 +478,16 @@
     const fireBonusTags = [];
     if (COMBAT.identifiedByXeno) fireBonusTags.push('xeno bonus');
     if (bonus('fire_dmg_bonus_flat') > 0) fireBonusTags.push('veteran +' + Math.round(bonus('fire_dmg_bonus_flat') * 100) + '%');
+    // The gun FIRE uses is the strongest aboard (ruling 153): its name and
+    // its range, here and wherever the button is shown locked. A black-market
+    // one says what it can do in its hover — never the odds.
+    const gun = equippedWeapon();
+    const backup = gun.gray ? equippedWeapon(withoutOne(gun.id)) : null;
+    const grayTip = gun.gray ? 'Black-market goods: this ' + gun.name + ' may ' + WEAPON_FAILS[gun.kind].may + ' after a shot. The shot is fired first, and the ' + weaponTitle(backup) + ' takes over.' : null;
     wrap.appendChild(makeActionBtn({
-      verb: 'FIRE LASER',
-      sub: '10–15 dmg' + (fireBonusTags.length ? ' · ' + fireBonusTags.join(' · ') : ''),
+      verb: gun.verb,
+      sub: weaponRange(gun) + ' dmg' + (fireBonusTags.length ? ' · ' + fireBonusTags.join(' · ') : ''),
+      tip: grayTip, spec: grayTip ? actionSpec({ risky: true, notes: [grayTip] }) : null,
       cls: 'combat-fire', onClick: enterTargeting
     }));
     wrap.appendChild(makeActionBtn({
@@ -987,6 +995,11 @@
       fxCtx.restore();
       if (b.life >= b.ttl) FX.beams.splice(i, 1);
     }
+    // Our guns: the fitted one's emitters on the sill and its shot in
+    // flight (ruling 153; the pulse laser's beam is the one above). Only
+    // while the fight's own panels are up.
+    const gun = COMBAT.active ? equippedWeapon() : null;
+    CombatFX.guns(fxCtx, gun && gun.kind, !!(gun && gun.gray));
     // Their volley keeps to the clock its hit is timed by: on a display
     // too slow for the 48 ms cap it still ends when the damage lands.
     drawEnemyShots(fxCtx, Math.min(250, since));
@@ -1113,9 +1126,61 @@
     renderCombatActions();
   }
 
+  /* ══ Our guns (ruling 153) ═══════════════════════════════════════
+     One shot is one attack whatever fires it: the gun is read once as the
+     trigger is pulled (inventory.js equippedWeapon — the strongest aboard),
+     the beams and the charge are only how that one attack looks, and it is
+     settled by one miss roll, one damage roll, one critical roll and one
+     number on their hull.
+     A black-market gun can burn out, and only ever AFTER a shot: the shot
+     is fired and settled in full first — hit, critical, miss, the kill,
+     the hit that makes them yield — and then afterDischarge rolls once
+     (inventory.js grayBackfires, the black-market table). A burnout takes
+     that one gun out of the hold for good and costs nothing else: not the
+     shot, not a turn, not hull, not another piece of equipment. The next
+     strongest gun aboard is the one FIRE uses from then on, the pulse
+     laser when there is nothing else. The loss is written into the run
+     as it is rolled (and the fight's save with it), so it holds whatever
+     becomes of the animation that shows it: a kill, their surrender, the
+     end card, a reload. A shot never fired rolls nothing — hovering,
+     aiming and CANCEL included. */
+  const PULSE_LANDS = 280; // ms: the pulse laser's beam, as ever (the other guns' times are their effects': combat_fx.js fire)
+  // The hold with one copy of id gone (what would be fitted next).
+  function withoutOne(id) { const hold = STATE.items.slice(), i = hold.indexOf(id); if (i >= 0) hold.splice(i, 1); return hold; }
+  // Once per shot, after it is settled: the black-market roll, and the
+  // effects told how the shot came out. Returns the burnout, or null.
+  function afterDischarge(shot) {
+    if (shot.settled) return null;
+    shot.settled = true;
+    const out = burnOut(shot.gun);
+    CombatFX.fired({ crit: !!shot.crit, burnout: out ? { title: out.title, sub: out.sub } : null });
+    return out;
+  }
+  // The roll (none for a gun that cannot fail, the pulse laser included)
+  // and, if it goes, the loss: that one copy, out of every ledger it is in.
+  function burnOut(gun) {
+    if (!gun.id || !STATE.items.includes(gun.id) || !grayBackfires(gun.id)) return null;
+    takeItemCopy(gun.id);
+    const left = STATE.items.filter(x => x === gun.id).length;
+    if (STATE.crafted && STATE.crafted[gun.id] > left) { if (left) STATE.crafted[gun.id] = left; else delete STATE.crafted[gun.id]; }
+    const next = equippedWeapon();
+    // "Second black-market Twin Laser Array online." when its double takes over.
+    const sub = (next.id === gun.id ? 'Second ' : 'Backup ') + weaponTitle(next) + ' online.';
+    const out = { gun, next, title: gun.name.toUpperCase() + ' ' + WEAPON_FAILS[gun.kind].word, sub };
+    COMBAT.burnouts = (COMBAT.burnouts || []).concat(out);
+    window.pushCruiseLog('◆ The ' + weaponTitle(gun) + ' ' + WEAPON_FAILS[gun.kind].did + ' after the shot and is gone for good. ' + sub);
+    renderHUD();
+    saveFightPoint(); // the hold as it now stands
+    // FIRE reads as the gun now fitted once the burnout has begun to show.
+    later(() => { if (COMBAT.active && COMBAT.state === 'ENEMY_TURN') renderCombatActions(); }, 300);
+    return out;
+  }
+
   function resolveFire(tx, ty) {
     if (!COMBAT.active || COMBAT.state !== 'TARGETING' || COMBAT._firing) return;
     COMBAT._firing = true;
+    // The gun this shot is fired with, whatever becomes of the hold after.
+    const shot = { gun: equippedWeapon(), settled: false };
     // The shot commits the turn — no second Enter/click can fire again
     // while it resolves (enemyTurn hands the turn back).
     COMBAT.state = 'ENEMY_TURN';
@@ -1128,20 +1193,28 @@
     const ec = enemyShipCenter();
     const ex = clamp(Number.isFinite(tx) ? tx : ec.x, WIN.left + 4, WIN.right - 4);
     const ey = clamp(Number.isFinite(ty) ? ty : ec.y, WIN.top + 4, WIN.bottom - 4);
-    spawnBeam({ side: 'player', sx: (WIN.left + WIN.right) / 2, sy: WIN.bottom, ex, ey });
+    // Whether it goes wide is rolled as the trigger is pulled (the shot's
+    // first roll, as it always was): a beam that will miss shows no contact
+    // where it ends. Everything else about the shot is settled as it lands.
+    const wide = Math.random() < playerMissChance();
+    // The fitted gun's own effect, or the pulse laser's beam from the foot
+    // of the window.
+    let lands = CombatFX.fire({ kind: shot.gun.kind, gray: !!shot.gun.gray, x: ex, y: ey, miss: wide });
+    if (lands == null) { lands = PULSE_LANDS; spawnBeam({ side: 'player', sx: (WIN.left + WIN.right) / 2, sy: WIN.bottom, ex, ey }); }
 
     later(() => {
-      if (Math.random() < playerMissChance()) {
+      if (wide) {
         spawnMissPopup('MISS!');
         setNarrCombat('COMBAT LOG', 'Shot went wide — shaky hands at the trigger.', 'Composure fraying. Crew morale showing.');
         // The AI reports the miss (demo D:5450) — not a player_fires brag.
         setAiCombat('Shot missed. The crew\'s hands are unsteady.');
         bumpMorale(-1);
         COMBAT._firing = false;
+        afterDischarge(shot); // a miss was still a shot
         later(enemyTurn, 700);
         return;
       }
-      let dmg = irand(COMBAT_CONFIG.player_damage.min, COMBAT_CONFIG.player_damage.max);
+      let dmg = irand(shot.gun.min, shot.gun.max);
       let dmgMul = 1 + bonus('fire_dmg_bonus_flat');
       if (COMBAT.identifiedByXeno) {
         const fb = COMBAT.crew.xenobiologist ? COMBAT_CONFIG.crew_bonuses.xenobiologist.fire_dmg_bonus * COMBAT.crew.xenobiologist
@@ -1151,6 +1224,7 @@
       dmg = Math.round(dmg * dmgMul);
       const isCrit = Math.random() < critChance();
       if (isCrit) dmg = Math.round(dmg * COMBAT_CONFIG.crit_damage_mul);
+      shot.crit = isCrit;
       // The blow lands where it was aimed: on the hull pixel under the aim
       // point, or the nearest one to it (combat_fx.js: impact, scorch mark).
       const blow = CombatFX.hullHit({ x: ex, y: ey, amount: dmg, crit: isCrit });
@@ -1163,6 +1237,9 @@
       else spawnDamageFloater(dmg, fc.x, fc.y - 28, isCrit ? 'crit' : 'normal');
       setNarrCombat('COMBAT LOG', combatLine('player_fires'),
         `${isCrit ? 'CRITICAL HIT — e' : 'E'}nemy hull -${dmg}. Theirs: ${Math.max(0, COMBAT.enemy.hull)}/${COMBAT.enemy.hullMax}.`); // their hull, never read as ours
+      // The shot is settled: now, and only now, a black-market gun may go.
+      // Before the kill is recorded, so the save that records it has the hold right.
+      afterDischarge(shot);
       if (!COMBAT.enemy.alive) { onEnemyDestroyed(); return; }
       if (!COMBAT.enemy.surrendered && !COMBAT.enemy.surrenderOffered &&
           (COMBAT.enemy.hull / COMBAT.enemy.hullMax) <= COMBAT_CONFIG.surrender_threshold &&
@@ -1172,7 +1249,7 @@
       }
       COMBAT._firing = false;
       later(enemyTurn, 700);
-    }, 280);
+    }, lands);
   }
 
   function doEvade() {
@@ -1973,7 +2050,7 @@
     for (const c of d.concerns || []) byRole[c.role] = (byRole[c.role] || 0) + c.v;
     const concerns = Object.entries(byRole).map(([r, v]) => sgn(Math.round(v), r.charAt(0).toUpperCase() + r.slice(1), true));
     return [sgn(d.hull, 'Hull', true), sgn(d.morale, 'Morale', true), ...concerns, sgn(d.fuel, 'fuel'), sgn(d.food, 'food'),
-      sgn(d.gold, 'gold'), d.cargoLost || null,
+      sgn(d.gold, 'gold'), d.cargoLost || null, d.gunLost || null,
       d.leftBehind || null, d.days ? d.days + (d.days === 1 ? ' day' : ' days') : null].filter(Boolean).join(' · ');
   }
 
@@ -2198,6 +2275,8 @@
       food: -Math.round((result.outcome === 'tribute' ? Math.min(result.foodCost || 0, before.food) : 0) + (COMBAT.foodSpent || 0)),
       gold: lootItems ? 0 : goldDelta,
       cargoLost, leftBehind: leftLine,
+      // A black-market gun that burned out in this fight (ruling 153): why FIRE reads differently now.
+      gunLost: (COMBAT.burnouts || []).map(b => b.gun.name + ' ' + WEAPON_FAILS[b.gun.kind].did).join(' · '),
       concerns,
       days: Math.round(STATE.daysElapsed - before.day), // the days the ending really took
     };
@@ -2321,6 +2400,7 @@
     }
     const ramFailed = !!opts.ramFailed;
     const ramHull = opts.ramHull || 0;
+    STATE.flags.add('met_pirates'); // ruling 153: this voyage has been in a fight (index.html)
 
     COMBAT.ai = STATE.activeAI;
     COMBAT.species = (STATE.npcCtx && STATE.npcCtx.species) || 'human';
@@ -2369,6 +2449,7 @@
     screen.classList.add('combat-mode');
     screen.classList.remove('combat-ended', 'hostile-gone');
     COMBAT.foodSpent = 0;
+    COMBAT.burnouts = [];
     COMBAT._victoryPicked = false;
     startCombatFx();
     const dialogEl = document.getElementById('enc-dialog');
