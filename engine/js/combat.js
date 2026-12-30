@@ -919,7 +919,8 @@
     if (PauseBus.paused) { _fxLastTs = ts; requestAnimationFrame(combatFxLoop); return; }
     const fxCtx = fxCanvas.getContext('2d');
     const cursorCtx = cursorCanvas.getContext('2d');
-    const dt = Math.min(48, ts - (_fxLastTs || ts));
+    const since = ts - (_fxLastTs || ts);
+    const dt = Math.min(48, since);
     _fxLastTs = ts;
     fxCtx.clearRect(0, 0, 960, 640);
 
@@ -949,7 +950,9 @@
       fxCtx.restore();
       if (b.life >= b.ttl) FX.beams.splice(i, 1);
     }
-    drawEnemyShots(fxCtx, dt);
+    // Their volley keeps to the clock its hit is timed by: on a display
+    // too slow for the 48 ms cap it still ends when the damage lands.
+    drawEnemyShots(fxCtx, Math.min(250, since));
     for (let i = FX.particles.length - 1; i >= 0; i--) {
       const p = FX.particles[i];
       p.life += dt;
