@@ -1,0 +1,1761 @@
+[
+  {
+    "id": "event_mystery_001",
+    "active": true,
+    "title": "The Third Pulse",
+    "difficulty": "easy",
+    "tone": [
+      "cosmic",
+      "heartwarming"
+    ],
+    "node_type": [
+      "void",
+      "nebula",
+      "anomaly"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "THE THIRD PULSE",
+        "body": "Two clean pulses. You know the answer now. You send one back.\n\nThere is a long pause. The other vessel sends three. Your translator, which has had a lot of time to think about this since the last encounter, offers a tentative translation.",
+        "choices": [
+          {
+            "text": "SEND THE SHIP’S LOG",
+            "outcome": "m1_1"
+          },
+          {
+            "text": "ASK HOW THEY ARE",
+            "outcome": "m1_2",
+            "gate": {
+              "crew": "xenobiologist"
+            },
+            "hint": true
+          }
+        ],
+        "line": "[And how are you now?]",
+        "ai": {
+          "aria": "They remembered our accent!",
+          "marv": "Two pulses match the old recording. The third is new.",
+          "rex": "Take your time. They did.",
+          "chip": "Our first satisfied contact has returned!",
+          "ajoy": "A proper answer might take a while. Let it."
+        }
+      }
+    },
+    "outcomes": {
+      "m1_1": {
+        "title": "A LONG ANSWER",
+        "body": "You send the whole untidy business. They read every entry. Beside the worst day of the voyage, a tiny light comes on and stays on until you go to bed.",
+        "narrative": "You send the whole untidy business. They read every entry. Beside the worst day of the voyage, a tiny light comes on and stays on until you go to bed.",
+        "time_cost": "low",
+        "resources": {
+          "morale": 6
+        }
+      },
+      "m1_2": {
+        "title": "TURNABOUT",
+        "body": "The reply takes all night. Your xenobiologist marks the changes of speaker. By morning you have heard from four generations and a small, insistent animal.",
+        "narrative": "The reply takes all night. Your xenobiologist marks the changes of speaker. By morning you have heard from four generations and a small, insistent animal.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": 8
+        }
+      },
+      "m1_3": {
+        "title": "STILL HERE",
+        "body": "One light answers. For a few minutes you fly in comfortable company.",
+        "narrative": "One light answers. For a few minutes you fly in comfortable company.",
+        "time_cost": "none",
+        "resources": {
+          "morale": 2
+        }
+      }
+    },
+    "requires_flag": "answered_the_pulses",
+    "comm_mode": "screen",
+    "transmission": "????",
+    "leave_label": "SEND A SINGLE PULSE",
+    "leave_as": {
+      "outcome": "m1_3"
+    }
+  },
+  {
+    "id": "event_mystery_002",
+    "active": true,
+    "title": "Right of Weight",
+    "difficulty": "medium",
+    "tone": [
+      "cosmic",
+      "mundane"
+    ],
+    "node_type": [
+      "planet",
+      "asteroid_field",
+      "void"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "RIGHT OF WEIGHT",
+        "body": "Your coffee slides uphill. A vessel has pulled alongside and taken most of your gravity with it.\n\nThe two ships are falling toward the next waypoint together. You could shut down the drive and let the stranger do the work. The coffee has reached the ceiling.",
+        "choices": [
+          {
+            "text": "COAST WITH THEM",
+            "outcome": "m2_1"
+          },
+          {
+            "text": "MATCH THEIR ROLL",
+            "outcome": "m2_2",
+            "gate": {
+              "crew": "pilot"
+            },
+            "hint": true
+          }
+        ],
+        "ai": {
+          "aria": "Your coffee is doing a very brave thing.",
+          "marv": "Our acceleration is free for as long as our headings agree.",
+          "rex": "Secure the knives. Then the coffee.",
+          "chip": "We can claim the mileage either way!",
+          "ajoy": "Put the lid on. Yes, even now."
+        }
+      }
+    },
+    "outcomes": {
+      "m2_1": {
+        "title": "FREE FALL",
+        "body": "You save a good deal of fuel. When gravity comes back, everything in the galley comes back with it. The soup is a total loss.",
+        "narrative": "You save a good deal of fuel. When gravity comes back, everything in the galley comes back with it. The soup is a total loss.",
+        "time_cost": "trivial",
+        "resources": {
+          "fuel": 8,
+          "food": -3
+        }
+      },
+      "m2_2": {
+        "title": "CUP AND SAUCER",
+        "body": "Your pilot rolls the ship under the wandering coffee. You catch most of it in the original cup. The stranger rolls once in reply.",
+        "narrative": "Your pilot rolls the ship under the wandering coffee. You catch most of it in the original cup. The stranger rolls once in reply.",
+        "time_cost": "trivial",
+        "resources": {
+          "fuel": 8,
+          "morale": 2
+        }
+      },
+      "m2_3": {
+        "title": "DOWN AGAIN",
+        "body": "A short sideways burn puts the floor back where you remember it. You spend a surprisingly pleasant minute standing still.",
+        "narrative": "A short sideways burn puts the floor back where you remember it. You spend a surprisingly pleasant minute standing still.",
+        "time_cost": "none",
+        "resources": {
+          "fuel": -2
+        }
+      }
+    },
+    "leave_label": "THRUST CLEAR",
+    "leave_as": {
+      "outcome": "m2_3"
+    }
+  },
+  {
+    "id": "event_mystery_003",
+    "active": true,
+    "title": "A Window Seat",
+    "difficulty": "easy",
+    "tone": [
+      "heartwarming",
+      "mundane"
+    ],
+    "node_type": [
+      "nebula",
+      "void"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "A WINDOW SEAT",
+        "body": "Someone aboard the unregistered ship has paid extra for a window seat. Their window looks into a freight locker. They have been promised a view of something green before arrival.\n\nYour growbay is the first green thing their scanner has found.",
+        "choices": [
+          {
+            "text": "GIVE THEM THE TOUR",
+            "outcome": "m3_1"
+          },
+          {
+            "text": "SELL A PRIVATE SHOWING",
+            "outcome": "m3_2"
+          }
+        ],
+        "line": "Would you mind turning a little to the left?",
+        "ai": {
+          "aria": "Show them the little leaf. The one that took so long.",
+          "marv": "There are more heat signatures behind that window than seats.",
+          "rex": "No views of the access codes, please.",
+          "chip": "We could sell season tickets to spring.",
+          "ajoy": "Give them a moment with the green. You could use one too."
+        }
+      }
+    },
+    "outcomes": {
+      "m3_1": {
+        "title": "THE BEST SEAT",
+        "body": "You point the camera down a row. Little faces crowd in beside the first one. You take requests for close-ups until the grow lights go out.",
+        "narrative": "You point the camera down a row. Little faces crowd in beside the first one. You take requests for close-ups until the grow lights go out.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": 5
+        }
+      },
+      "m3_2": {
+        "title": "BOX OFFICE",
+        "body": "The passenger pays for one seat. You hear forty people trying to breathe very quietly.",
+        "narrative": "The passenger pays for one seat. You hear forty people trying to breathe very quietly.",
+        "time_cost": "none",
+        "resources": {
+          "gold": 6
+        }
+      },
+      "m3_3": {
+        "title": "POSTCARD",
+        "body": "You send a photograph of a leaf. A photograph of a very clean freight locker comes back.",
+        "narrative": "You send a photograph of a leaf. A photograph of a very clean freight locker comes back.",
+        "time_cost": "none"
+      }
+    },
+    "comm_mode": "screen",
+    "npc": {
+      "disposition": "drifter",
+      "species": null,
+      "displayName": "PASSENGER"
+    },
+    "leave_label": "SEND A STILL PICTURE",
+    "leave_as": {
+      "outcome": "m3_3"
+    }
+  },
+  {
+    "id": "event_mystery_004",
+    "active": true,
+    "title": "Do Not Tow",
+    "difficulty": "hard",
+    "tone": [
+      "grim",
+      "cosmic"
+    ],
+    "node_type": [
+      "asteroid_field",
+      "derelict"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "DO NOT TOW",
+        "body": "A tow cable snaps tight on your stern. The other ship has no drive plume. It is getting heavier by the second.\n\nThe distress message is faint under the winch noise. You finally get the words in the right order.",
+        "choices": [
+          {
+            "text": "CUT THE WHOLE WINCH LOOSE",
+            "outcome": "m4_1"
+          },
+          {
+            "text": "REVERSE THE WINCH",
+            "outcome": "m4_2",
+            "gate": {
+              "crew": "engineer"
+            },
+            "hint": true
+          },
+          {
+            "text": "OPEN A FUEL VALVE",
+            "outcome": "m4_3"
+          }
+        ],
+        "line": "[Do not tow. We are the anchor.]",
+        "ai": {
+          "aria": "I would like the cable to go away now.",
+          "marv": "Their measured mass has doubled during this sentence.",
+          "rex": "Cut it. Nobody anchors an empty patch of space.",
+          "chip": "The winch is replaceable. I checked twice.",
+          "ajoy": "Find out which end of the line is doing the pulling."
+        }
+      }
+    },
+    "outcomes": {
+      "m4_1": {
+        "title": "LET GO",
+        "body": "The cable shoots straight down into a patch of clear space. It takes the winch, its mounting plate and a palm-sized piece of hull.",
+        "narrative": "The cable shoots straight down into a patch of clear space. It takes the winch, its mounting plate and a palm-sized piece of hull.",
+        "time_cost": "none",
+        "resources": {
+          "hull": -5
+        }
+      },
+      "m4_2": {
+        "title": "PAY OUT",
+        "body": "Your engineer feeds the drum its own spare cable. The last loop slips free just as the stars behind the other ship fold inward.",
+        "narrative": "Your engineer feeds the drum its own spare cable. The last loop slips free just as the stars behind the other ship fold inward.",
+        "time_cost": "none",
+        "resources": {
+          "fuel": -2
+        }
+      },
+      "m4_3": {
+        "title": "A SLIPPERY CUSTOMER",
+        "body": "The line goes slack as soon as the plume touches it. For a moment you see dozens of cables leading away into the dark, each with a ship at the end.",
+        "narrative": "The line goes slack as soon as the plume touches it. For a moment you see dozens of cables leading away into the dark, each with a ship at the end.",
+        "time_cost": "none",
+        "resources": {
+          "fuel": -6
+        }
+      },
+      "m4_4": {
+        "title": "THE HOOK",
+        "body": "You drag a long, pale joint out of the dark. It flexes. The cable parts and whips back through two tanks. Whatever was fishing lets you go.",
+        "narrative": "You drag a long, pale joint out of the dark. It flexes. The cable parts and whips back through two tanks. Whatever was fishing lets you go.",
+        "time_cost": "trivial",
+        "resources": {
+          "fuel": -7,
+          "hull": -9,
+          "morale": -2
+        }
+      }
+    },
+    "comm_mode": "screen",
+    "transmission": "????",
+    "leave_label": "PULL HARD FOR OPEN SPACE",
+    "leave_as": {
+      "outcome": "m4_4"
+    }
+  },
+  {
+    "id": "event_mystery_005",
+    "active": true,
+    "title": "Rain Check",
+    "difficulty": "medium",
+    "tone": [
+      "cosmic"
+    ],
+    "node_type": [
+      "planet",
+      "nebula",
+      "anomaly"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "RAIN CHECK",
+        "body": "It is raining between the ships. Each drop leaves the stranger as a bead of liquid, freezes halfway across and taps politely on your glass.\n\nThe taps come in rows of seven. Your intake valves are on the other side of the ship.",
+        "choices": [
+          {
+            "text": "TURN THE INTAKES INTO THE RAIN",
+            "outcome": "m5_1"
+          },
+          {
+            "text": "SORT THE DROPS BY SPECTRUM",
+            "outcome": "m5_2",
+            "gate": {
+              "item": "spectrometer"
+            },
+            "hint": true
+          }
+        ],
+        "ai": {
+          "aria": "It knows a counting game!",
+          "marv": "Every seventh impact is slightly louder.",
+          "rex": "Ice is manageable. Projectiles are less so.",
+          "chip": "Water delivery is normally extra!",
+          "ajoy": "If we turn, keep counting."
+        }
+      }
+    },
+    "outcomes": {
+      "m5_1": {
+        "title": "FIRST CATCH",
+        "body": "You collect a tankful. The last seven beads are little stones. The pump will make that noise for the rest of the trip.",
+        "narrative": "You collect a tankful. The last seven beads are little stones. The pump will make that noise for the rest of the trip.",
+        "time_cost": "trivial",
+        "resources": {
+          "water": 10,
+          "hull": -3
+        }
+      },
+      "m5_2": {
+        "title": "SIX OUT OF SEVEN",
+        "body": "Every seventh drop has a mineral core. You open the valves to a count of six and close them on seven. The stranger keeps perfect time.",
+        "narrative": "Every seventh drop has a mineral core. You open the valves to a count of six and close them on seven. The stranger keeps perfect time.",
+        "time_cost": "trivial",
+        "resources": {
+          "water": 9
+        }
+      },
+      "m5_3": {
+        "title": "WEATHER REPORT",
+        "body": "It takes three tries to get the rhythm right. A little patch of rain follows your finger across the window.",
+        "narrative": "It takes three tries to get the rhythm right. A little patch of rain follows your finger across the window.",
+        "time_cost": "none",
+        "resources": {
+          "morale": 2
+        }
+      }
+    },
+    "leave_label": "TAP BACK ON THE GLASS",
+    "leave_as": {
+      "outcome": "m5_3"
+    }
+  },
+  {
+    "id": "event_mystery_006",
+    "active": true,
+    "title": "The Spare Captain",
+    "difficulty": "medium",
+    "tone": [
+      "absurd",
+      "corporate"
+    ],
+    "node_type": [
+      "anomaly",
+      "void"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "THE SPARE CAPTAIN",
+        "body": "The person on the screen is your relief captain. They have valid credentials, a packed lunch and a small folding desk. A launch is standing by to bring them over.\n\nThe assignment runs until you have had eight uninterrupted hours of sleep.",
+        "choices": [
+          {
+            "text": "HAND OVER THE WATCH",
+            "outcome": "m6_1"
+          },
+          {
+            "text": "SPLIT THE SHIFT",
+            "outcome": "m6_2"
+          }
+        ],
+        "line": "I can do the worrying. I trained for it.",
+        "ai": {
+          "aria": "I have wanted someone to tuck you in for ages.",
+          "marv": "Their license covers all but two of our current problems.",
+          "rex": "I will watch the watch.",
+          "chip": "Sleep is included in your benefits. Technically.",
+          "ajoy": "Eight hours. I can have the lights out in four seconds."
+        }
+      }
+    },
+    "outcomes": {
+      "m6_1": {
+        "title": "OFF DUTY",
+        "body": "You wake nine hours later. The ship is on course. In the log, under INCIDENTS, the relief captain has entered one small nightmare and initialled it.",
+        "narrative": "You wake nine hours later. The ship is on course. In the log, under INCIDENTS, the relief captain has entered one small nightmare and initialled it.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": 6,
+          "fuel": -2
+        }
+      },
+      "m6_2": {
+        "title": "FOUR HOURS EACH",
+        "body": "You learn that relief captains have no relief captains. You take turns. They leave half a sandwich folded in its paper on the chart table.",
+        "narrative": "You learn that relief captains have no relief captains. You take turns. They leave half a sandwich folded in its paper on the chart table.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": 3,
+          "food": 1
+        }
+      },
+      "m6_3": {
+        "title": "UNFILLED VACANCY",
+        "body": "They pack the desk and ask you to sign for the sleep you declined. You sign twice by mistake.",
+        "narrative": "They pack the desk and ask you to sign for the sleep you declined. You sign twice by mistake.",
+        "time_cost": "none"
+      }
+    },
+    "comm_mode": "screen",
+    "npc": {
+      "disposition": "drifter",
+      "species": "human",
+      "displayName": "RELIEF CAPTAIN"
+    },
+    "leave_label": "DECLINE THE RELIEF",
+    "leave_as": {
+      "outcome": "m6_3"
+    }
+  },
+  {
+    "id": "event_mystery_007",
+    "active": true,
+    "title": "A Good Place to Hide",
+    "difficulty": "hard",
+    "tone": [
+      "grim"
+    ],
+    "node_type": [
+      "asteroid_field",
+      "nebula"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "A GOOD PLACE TO HIDE",
+        "body": "The vessel edges between you and the brightest star. Your instruments go blind. In its shadow you can just make out a swarm of hot metal flecks going past at killing speed.\n\nA second swarm is coming. The stranger is already moving.",
+        "choices": [
+          {
+            "text": "STAY IN ITS SHADOW",
+            "outcome": "m7_1"
+          },
+          {
+            "text": "PLOT THE GAPS",
+            "outcome": "m7_2",
+            "gate": {
+              "crew": "pilot"
+            },
+            "hint": true
+          }
+        ],
+        "ai": {
+          "aria": "They moved in front of us on purpose.",
+          "marv": "The debris would cross our hull in under a second.",
+          "rex": "That is a shield maneuver. Keep up.",
+          "chip": "I cannot find an invoice for the protection.",
+          "ajoy": "Somebody over there is taking a terrible beating for us."
+        }
+      }
+    },
+    "outcomes": {
+      "m7_1": {
+        "title": "CLOSE FORMATION",
+        "body": "You spend fuel keeping the stranger squarely between you and the swarm. For three seconds its hull lights up like a city at night. It holds.",
+        "narrative": "You spend fuel keeping the stranger squarely between you and the swarm. For three seconds its hull lights up like a city at night. It holds.",
+        "time_cost": "trivial",
+        "resources": {
+          "fuel": -5
+        }
+      },
+      "m7_2": {
+        "title": "A VERY NARROW STREET",
+        "body": "Your pilot threads the two swarms. On the way out you send the course back. The stranger follows you through.",
+        "narrative": "Your pilot threads the two swarms. On the way out you send the course back. The stranger follows you through.",
+        "time_cost": "trivial",
+        "resources": {
+          "fuel": -1,
+          "morale": 3
+        }
+      },
+      "m7_3": {
+        "title": "PINHOLE SKY",
+        "body": "For a little while you have stars on the inside of the ship. You count the holes twice before the patch foam sets.",
+        "narrative": "For a little while you have stars on the inside of the ship. You count the holes twice before the patch foam sets.",
+        "time_cost": "none",
+        "resources": {
+          "hull": -10
+        }
+      }
+    },
+    "leave_label": "MAKE YOUR OWN RUN",
+    "leave_as": {
+      "outcome": "m7_3"
+    }
+  },
+  {
+    "id": "event_mystery_008",
+    "active": true,
+    "title": "The Last Table",
+    "difficulty": "easy",
+    "tone": [
+      "absurd",
+      "heartwarming"
+    ],
+    "node_type": [
+      "void",
+      "planet"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "THE LAST TABLE",
+        "body": "An unmarked vessel has a table for two available immediately. The dining room is booked solid for the next eighty years, but a couple has just cancelled.\n\nThe host asks you to bring a chair. They lost one in the divorce.",
+        "choices": [
+          {
+            "text": "BRING A CHAIR AND A DISH",
+            "outcome": "m8_1"
+          },
+          {
+            "text": "OFFER TO WORK THE KITCHEN",
+            "outcome": "m8_2",
+            "gate": {
+              "crew": "chef"
+            },
+            "hint": true
+          }
+        ],
+        "line": "The view is excellent. We have checked both sides.",
+        "ai": {
+          "aria": "I can come along on the little screen!",
+          "marv": "A reservation has just opened for the first time in eighty years.",
+          "rex": "Check under the table.",
+          "chip": "Ask if the bread is included.",
+          "ajoy": "Take the chair with the good back."
+        }
+      }
+    },
+    "outcomes": {
+      "m8_1": {
+        "title": "FAMILY STYLE",
+        "body": "You bring a pot from the galley. Everyone else brings a spoon. The host sends you home with enough leftovers to make tomorrow a holiday.",
+        "narrative": "You bring a pot from the galley. Everyone else brings a spoon. The host sends you home with enough leftovers to make tomorrow a holiday.",
+        "time_cost": "trivial",
+        "resources": {
+          "food": 4,
+          "morale": 3
+        }
+      },
+      "m8_2": {
+        "title": "STAFF MEAL",
+        "body": "Your chef gets through the rush by inventing a third seating. The host pays in pantry goods and gives you the good chair.",
+        "narrative": "Your chef gets through the rush by inventing a third seating. The host pays in pantry goods and gives you the good chair.",
+        "time_cost": "trivial",
+        "resources": {
+          "food": 9
+        }
+      },
+      "m8_3": {
+        "title": "WALK-INS",
+        "body": "Two tiny shuttles race each other to the lock. The slower one has a chair strapped to its roof.",
+        "narrative": "Two tiny shuttles race each other to the lock. The slower one has a chair strapped to its roof.",
+        "time_cost": "none"
+      }
+    },
+    "comm_mode": "screen",
+    "npc": {
+      "disposition": "trader",
+      "species": null,
+      "displayName": "HOST"
+    },
+    "leave_label": "GIVE THEM THE RESERVATION BACK",
+    "leave_as": {
+      "outcome": "m8_3"
+    }
+  },
+  {
+    "id": "event_mystery_009",
+    "active": true,
+    "title": "The Red Thread",
+    "difficulty": "medium",
+    "tone": [
+      "horror",
+      "cosmic"
+    ],
+    "node_type": [
+      "derelict",
+      "anomaly"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "THE RED THREAD",
+        "body": "A red thread runs from the wreck to a ship beyond it. As you watch, the thread passes through your closed viewport and lies across the palm of your hand.\n\nA small tug. Then another. Someone at the far end is teaching you to pull.",
+        "choices": [
+          {
+            "text": "PULL ONCE",
+            "outcome": "m9_1"
+          },
+          {
+            "text": "TEST IT WITH A SUIT GLOVE",
+            "outcome": "m9_2",
+            "gate": {
+              "item": "pressure_suit"
+            },
+            "hint": true
+          },
+          {
+            "text": "TIE IT TO THE TOW HOOK",
+            "outcome": "m9_3"
+          }
+        ],
+        "ai": {
+          "aria": "I can feel that in the wiring.",
+          "marv": "There is no hole in the glass. I have checked both sides.",
+          "rex": "Tie nothing to yourself.",
+          "chip": "I dislike surprise deliveries.",
+          "ajoy": "You can let go. Try one finger at a time."
+        }
+      }
+    },
+    "outcomes": {
+      "m9_1": {
+        "title": "HAND OVER HAND",
+        "body": "A sealed water bottle comes through the glass. Then another. A wet hand closes over yours. You let go before it learns how tightly you can hold on.",
+        "narrative": "A sealed water bottle comes through the glass. Then another. A wet hand closes over yours. You let go before it learns how tightly you can hold on.",
+        "time_cost": "trivial",
+        "resources": {
+          "water": 7,
+          "morale": -4
+        }
+      },
+      "m9_2": {
+        "title": "EMPTY SLEEVE",
+        "body": "You leave the glove on the thread. It comes back expertly mended, every seam sealed, with six places for fingers. The sealant works beautifully on the hull.",
+        "narrative": "You leave the glove on the thread. It comes back expertly mended, every seam sealed, with six places for fingers. The sealant works beautifully on the hull.",
+        "time_cost": "trivial",
+        "resources": {
+          "hull": 4
+        }
+      },
+      "m9_3": {
+        "title": "SOMETHING BITES",
+        "body": "You feel a bite through the deck. The hook bends straight. Something too big to get through the glass stays on the far side, quietly trying.",
+        "narrative": "You feel a bite through the deck. The hook bends straight. Something too big to get through the glass stays on the far side, quietly trying.",
+        "time_cost": "none",
+        "resources": {
+          "hull": -5,
+          "morale": -2
+        }
+      },
+      "m9_4": {
+        "title": "LOOSE END",
+        "body": "The thread slips away. For the next hour you keep both hands where you can see them.",
+        "narrative": "The thread slips away. For the next hour you keep both hands where you can see them.",
+        "time_cost": "none"
+      }
+    },
+    "leave_label": "OPEN YOUR HAND",
+    "leave_as": {
+      "outcome": "m9_4"
+    }
+  },
+  {
+    "id": "event_mystery_010",
+    "active": true,
+    "title": "Please Hold the Sun",
+    "difficulty": "medium",
+    "tone": [
+      "heartwarming",
+      "cosmic"
+    ],
+    "node_type": [
+      "planet",
+      "void"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "PLEASE HOLD THE SUN",
+        "body": "A square of darkness creeps across the other vessel. Thousands of translucent eggs are stuck to its skin. The ones in direct sunlight are turning brown.\n\nA diagram arrives showing your ship, the sun and a very specific place for you to park.",
+        "choices": [
+          {
+            "text": "HOLD POSITION",
+            "outcome": "m10_1"
+          },
+          {
+            "text": "RIG A SHADE FROM PACKING FOIL",
+            "outcome": "m10_2",
+            "gate": {
+              "crew": "botanist"
+            },
+            "hint": true
+          }
+        ],
+        "line": "[Shade required until the small ones have finished.]",
+        "ai": {
+          "aria": "There are little feet in those eggs!",
+          "marv": "Their shells are absorbing heat faster than they can lose it.",
+          "rex": "Hold steady if you do it. No sudden turns.",
+          "chip": "We have an astonishing surplus of shade.",
+          "ajoy": "The ones along the edge are getting too warm."
+        }
+      }
+    },
+    "outcomes": {
+      "m10_1": {
+        "title": "HATCHING DAY",
+        "body": "You spend two days keeping the eggs cool. In the last hour the shells open all at once. The young go straight for your running lights.",
+        "narrative": "You spend two days keeping the eggs cool. In the last hour the shells open all at once. The young go straight for your running lights.",
+        "time_cost": "low",
+        "resources": {
+          "fuel": -4,
+          "morale": 7
+        },
+        "sets_flag": "mystery_hatchlings"
+      },
+      "m10_2": {
+        "title": "SILVER NURSERY",
+        "body": "Your botanist cuts the same little vents used in seedling covers. The eggs hatch under a silver tent. A handful of empty shells make excellent soil dressing.",
+        "narrative": "Your botanist cuts the same little vents used in seedling covers. The eggs hatch under a silver tent. A handful of empty shells make excellent soil dressing.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": 3
+        },
+        "crop_health": 6,
+        "sets_flag": "mystery_hatchlings"
+      },
+      "m10_3": {
+        "title": "MOVING SHADE",
+        "body": "They ease toward the rock. The patch of shade is too small. They keep turning, giving each clutch a few minutes in the dark.",
+        "narrative": "They ease toward the rock. The patch of shade is too small. They keep turning, giving each clutch a few minutes in the dark.",
+        "time_cost": "none"
+      }
+    },
+    "comm_mode": "screen",
+    "transmission": "????",
+    "leave_label": "SEND THE ORBIT OF A NEARBY ROCK",
+    "leave_as": {
+      "outcome": "m10_3"
+    }
+  },
+  {
+    "id": "event_mystery_011",
+    "active": true,
+    "title": "Running Lights",
+    "difficulty": "easy",
+    "tone": [
+      "heartwarming",
+      "cosmic"
+    ],
+    "node_type": [
+      "void",
+      "nebula",
+      "asteroid_field"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "RUNNING LIGHTS",
+        "body": "A vessel cuts its engines ahead of you. A flock of bright little things peels away from its hull and sets up housekeeping around your running lights.\n\nYou know the shape of those wings. The last time you saw them, they were still wet. One of them is trying to feed the port lamp.",
+        "choices": [
+          {
+            "text": "LEAVE THE LAMPS ON",
+            "outcome": "m11_1"
+          },
+          {
+            "text": "FLASH A PATH BACK HOME",
+            "outcome": "m11_2"
+          },
+          {
+            "text": "LET THEM NEST ON THE SHIP",
+            "outcome": "m11_3"
+          }
+        ],
+        "ai": {
+          "aria": "They grew wings! We were there for the feet!",
+          "marv": "They appear to regard our lamps as hungry relatives.",
+          "rex": "Watch the intakes. I remember these little ones.",
+          "chip": "Repeat customers!",
+          "ajoy": "Leave the smallest one a little room."
+        }
+      }
+    },
+    "outcomes": {
+      "m11_1": {
+        "title": "NIGHT FEEDING",
+        "body": "By dawn the lamp is buried in a mound of ice crystals. You scoop the ice into a tank and leave the last few pieces for the smallest flyer.",
+        "narrative": "By dawn the lamp is buried in a mound of ice crystals. You scoop the ice into a tank and leave the last few pieces for the smallest flyer.",
+        "time_cost": "trivial",
+        "resources": {
+          "water": 6,
+          "morale": 3
+        }
+      },
+      "m11_2": {
+        "title": "FOLLOW THE LEADER",
+        "body": "The little ones chase a spot of light back to the waiting vessel. The largest turns around halfway to make sure you are coming too.",
+        "narrative": "The little ones chase a spot of light back to the waiting vessel. The largest turns around halfway to make sure you are coming too.",
+        "time_cost": "none",
+        "resources": {
+          "morale": 5
+        }
+      },
+      "m11_3": {
+        "title": "STOWAWAYS",
+        "body": "You leave a little heat running. By morning the hull is spotless, even in the places you usually have to scrape by hand.",
+        "narrative": "You leave a little heat running. By morning the hull is spotless, even in the places you usually have to scrape by hand.",
+        "time_cost": "low",
+        "resources": {
+          "hull": 6,
+          "fuel": -3
+        }
+      },
+      "m11_4": {
+        "title": "BEDTIME",
+        "body": "There is a soft, collective bump against the hull. They sleep until the stranger comes to collect them.",
+        "narrative": "There is a soft, collective bump against the hull. They sleep until the stranger comes to collect them.",
+        "time_cost": "none"
+      }
+    },
+    "requires_flag": "mystery_hatchlings",
+    "leave_label": "GO DARK",
+    "leave_as": {
+      "outcome": "m11_4"
+    }
+  },
+  {
+    "id": "event_mystery_012",
+    "active": true,
+    "title": "Eleven Seconds Unattended",
+    "difficulty": "medium",
+    "tone": [
+      "absurd",
+      "corporate"
+    ],
+    "node_type": [
+      "derelict",
+      "asteroid_field"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "ELEVEN SECONDS UNATTENDED",
+        "body": "An unfamiliar ship claims salvage rights to your vessel. Its records show you were abandoned when everybody on the bridge stepped into the corridor to investigate a smell.\n\nThe time in dispute is eleven seconds. The claims officer has film.",
+        "choices": [
+          {
+            "text": "BID FOR THE CONTENTS",
+            "outcome": "m12_1",
+            "gate": {
+              "gold": 4
+            }
+          },
+          {
+            "text": "CLAIM THE OTHER SHIP",
+            "outcome": "m12_2",
+            "gate": {
+              "crew": "diplomat"
+            },
+            "hint": true
+          },
+          {
+            "text": "REQUEST A HEARING",
+            "outcome": "m12_3"
+          }
+        ],
+        "line": "You may of course bid for the contents.",
+        "ai": {
+          "aria": "I was here the whole time! Does that count?",
+          "marv": "Their film appears to have been shot from an empty bridge.",
+          "rex": "A claim tag is approaching the port aerial.",
+          "chip": "I can think of a delightful counterclaim.",
+          "ajoy": "What was the smell, anyway?"
+        }
+      }
+    },
+    "outcomes": {
+      "m12_1": {
+        "title": "SOLD",
+        "body": "You buy the contents for four gold. The claims officer delivers the contents of the wrong ship. You keep the tins marked PEACHES and return the rest.",
+        "narrative": "You buy the contents for four gold. The claims officer delivers the contents of the wrong ship. You keep the tins marked PEACHES and return the rest.",
+        "time_cost": "none",
+        "resources": {
+          "gold": -4,
+          "food": 6
+        }
+      },
+      "m12_2": {
+        "title": "CONCURRENT VACANCY",
+        "body": "Your diplomat asks who was on their bridge while they were all in the viewing room watching the film. Both claims are withdrawn. You keep the filing fee.",
+        "narrative": "Your diplomat asks who was on their bridge while they were all in the viewing room watching the film. Both claims are withdrawn. You keep the filing fee.",
+        "time_cost": "trivial",
+        "resources": {
+          "gold": 5,
+          "morale": 2
+        }
+      },
+      "m12_3": {
+        "title": "ORDER IN THE COURT",
+        "body": "The claims officer puts on a small hat and hears the case. Two days later the hat rules in your favor. The officer looks furious.",
+        "narrative": "The claims officer puts on a small hat and hears the case. Two days later the hat rules in your favor. The officer looks furious.",
+        "time_cost": "low",
+        "resources": {
+          "morale": 2
+        }
+      },
+      "m12_4": {
+        "title": "OCCUPIED",
+        "body": "You drag their magnetic claim tag along the hull until it comes off. It takes a strip of paint and an aerial with it.",
+        "narrative": "You drag their magnetic claim tag along the hull until it comes off. It takes a strip of paint and an aerial with it.",
+        "time_cost": "none",
+        "resources": {
+          "hull": -2
+        }
+      }
+    },
+    "comm_mode": "screen",
+    "npc": {
+      "disposition": "pirate",
+      "species": null,
+      "displayName": "CLAIMS OFFICER"
+    },
+    "leave_label": "KEEP FLYING",
+    "leave_as": {
+      "outcome": "m12_4"
+    }
+  },
+  {
+    "id": "event_mystery_013",
+    "active": true,
+    "title": "Under Glass",
+    "difficulty": "medium",
+    "tone": [
+      "cosmic",
+      "horror"
+    ],
+    "node_type": [
+      "nebula",
+      "anomaly"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "UNDER GLASS",
+        "body": "The stranger is carrying a greenhouse on the outside of its hull. Through the glass you can see a crop exactly like yours. Same height. Same crooked row by the door.\n\nA gloved hand reaches out of the foliage and pulls a weed. Something squeaks in your growbay.",
+        "choices": [
+          {
+            "text": "OPEN THE GROWBAY CAMERA",
+            "outcome": "m13_1"
+          },
+          {
+            "text": "SHOW THEM WHERE TO PRUNE",
+            "outcome": "m13_2",
+            "gate": {
+              "crew": "botanist"
+            },
+            "hint": true
+          }
+        ],
+        "ai": {
+          "aria": "They have our crooked row! We could start a club!",
+          "marv": "The two beds match down to individual grains of perlite.",
+          "rex": "I have counted our gloves. We have an extra pair.",
+          "chip": "Is this covered by the garden service plan?",
+          "ajoy": "Let us see where the hand goes next."
+        }
+      }
+    },
+    "outcomes": {
+      "m13_1": {
+        "title": "TWO GARDENERS",
+        "body": "A gloved hand is weeding your rows too. It works carefully around the roots. At the end of the shift it waves at the camera from the wrong side of the lens.",
+        "narrative": "A gloved hand is weeding your rows too. It works carefully around the roots. At the end of the shift it waves at the camera from the wrong side of the lens.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": -3
+        },
+        "crop_health": 7
+      },
+      "m13_2": {
+        "title": "DEMONSTRATION PLOT",
+        "body": "Your botanist marks a weak stem with tape. The other gardener ties an immaculate little bow around it and prunes everything you meant them to.",
+        "narrative": "Your botanist marks a weak stem with tape. The other gardener ties an immaculate little bow around it and prunes everything you meant them to.",
+        "time_cost": "trivial",
+        "crop_health": 9
+      },
+      "m13_3": {
+        "title": "PRIVATE GARDEN",
+        "body": "The squeaking stops. Later you find one glove, full of soil, folded neatly into the other.",
+        "narrative": "The squeaking stops. Later you find one glove, full of soil, folded neatly into the other.",
+        "time_cost": "none"
+      }
+    },
+    "leave_label": "CLOSE THE SHUTTERS",
+    "leave_as": {
+      "outcome": "m13_3"
+    }
+  },
+  {
+    "id": "event_mystery_014",
+    "active": true,
+    "title": "The Hull Is Listening",
+    "difficulty": "hard",
+    "tone": [
+      "horror"
+    ],
+    "node_type": [
+      "void",
+      "anomaly"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "THE HULL IS LISTENING",
+        "body": "Every time you speak, a dent appears in the hull. The last one is the exact length of the word “dent.”\n\nThe ship alongside sends a warning in writing. Your computer takes a breath to read it aloud.",
+        "choices": [
+          {
+            "text": "PULL THE SPEAKER WIRING",
+            "outcome": "m14_1"
+          },
+          {
+            "text": "REVERSE THE TRANSDUCERS",
+            "outcome": "m14_2",
+            "gate": {
+              "crew": "engineer"
+            },
+            "hint": true
+          }
+        ],
+        "line": "[PLEASE DISABLE AUTOMATIC ANNOUNCEMENTS.]",
+        "ai": {
+          "aria": "…",
+          "marv": "[Audio output suspended.]",
+          "rex": "[A warning light comes on.]",
+          "chip": "[CHIP has muted CHIP.]",
+          "ajoy": "[The speakers click off.]"
+        }
+      }
+    },
+    "outcomes": {
+      "m14_1": {
+        "title": "QUIET AT LAST",
+        "body": "You get to the wires halfway through PLEASE. The first syllable costs you a maintenance hatch. You finish the job with a pair of kitchen scissors.",
+        "narrative": "You get to the wires halfway through PLEASE. The first syllable costs you a maintenance hatch. You finish the job with a pair of kitchen scissors.",
+        "time_cost": "none",
+        "resources": {
+          "hull": -3
+        }
+      },
+      "m14_2": {
+        "title": "INSIDE VOICE",
+        "body": "Your engineer feeds the vibration back through the plating. The dents pop out in reverse order. An old docking scrape goes with them.",
+        "narrative": "Your engineer feeds the vibration back through the plating. The dents pop out in reverse order. An old docking scrape goes with them.",
+        "time_cost": "trivial",
+        "resources": {
+          "hull": 5,
+          "fuel": -2
+        }
+      },
+      "m14_3": {
+        "title": "VOICE COMMAND",
+        "body": "The ship obeys. So does the hull. EMERGENCY goes through two decks and takes most of a locker with it.",
+        "narrative": "The ship obeys. So does the hull. EMERGENCY goes through two decks and takes most of a locker with it.",
+        "time_cost": "none",
+        "resources": {
+          "hull": -11,
+          "fuel": -3
+        }
+      }
+    },
+    "comm_mode": "screen",
+    "transmission": "????",
+    "leave_label": "ORDER AN EMERGENCY RETREAT",
+    "leave_as": {
+      "outcome": "m14_3"
+    }
+  },
+  {
+    "id": "event_mystery_015",
+    "active": true,
+    "title": "A Proper Burial",
+    "difficulty": "medium",
+    "tone": [
+      "grim",
+      "heartwarming"
+    ],
+    "node_type": [
+      "derelict",
+      "void"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "A PROPER BURIAL",
+        "body": "A ship without a registry number is lowering a small stone into the debris field. The person on the screen asks whether you can spare some soil.\n\nThe stone is their father. He wanted, just once, to grow something.",
+        "choices": [
+          {
+            "text": "GIVE THEM A TRAY OF SOIL",
+            "outcome": "m15_1"
+          },
+          {
+            "text": "FIND A POCKET OF DUST",
+            "outcome": "m15_2",
+            "gate": {
+              "item": "soil_sampler"
+            },
+            "hint": true
+          }
+        ],
+        "line": "He was a very good place to sit.",
+        "ai": {
+          "aria": "I can find a seed. A very good one.",
+          "marv": "A hollow on his upper surface would shelter a root.",
+          "rex": "I can stand watch for the service.",
+          "chip": "I have waived the handling charge.",
+          "ajoy": "Ask where he liked the sun."
+        }
+      }
+    },
+    "outcomes": {
+      "m15_1": {
+        "title": "A LITTLE HILL",
+        "body": "You pack the soil into the cracks and add a few seeds. Before the screen goes dark, you see the family arranging themselves around him for a photograph.",
+        "narrative": "You pack the soil into the cracks and add a few seeds. Before the screen goes dark, you see the family arranging themselves around him for a photograph.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": 6
+        },
+        "crop_health": -3
+      },
+      "m15_2": {
+        "title": "NATIVE GROUND",
+        "body": "Your soil sampler finds a sheltered hollow in the stone, rich in everything a small root needs. The family takes turns watering it, one drop each.",
+        "narrative": "Your soil sampler finds a sheltered hollow in the stone, rich in everything a small root needs. The family takes turns watering it, one drop each.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": 5
+        }
+      },
+      "m15_3": {
+        "title": "PRESENT",
+        "body": "They ask your name for the register. You wait until the last mourner has gone aboard.",
+        "narrative": "They ask your name for the register. You wait until the last mourner has gone aboard.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": 1
+        }
+      }
+    },
+    "comm_mode": "screen",
+    "npc": {
+      "disposition": "drifter",
+      "species": "rock",
+      "displayName": "NEXT OF KIN"
+    },
+    "leave_label": "STAND BY IN SILENCE",
+    "leave_as": {
+      "outcome": "m15_3"
+    }
+  },
+  {
+    "id": "event_mystery_016",
+    "active": true,
+    "title": "Open Wide",
+    "difficulty": "hard",
+    "tone": [
+      "grim",
+      "cosmic"
+    ],
+    "node_type": [
+      "asteroid_field",
+      "nebula"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "OPEN WIDE",
+        "body": "A vessel ahead opens a seam along its entire length. A stream of loose rock pours in. Fine gravel comes out the other end.\n\nYour ship starts to turn broadside. On the mass display you are outlined in the same helpful yellow as the rocks.",
+        "choices": [
+          {
+            "text": "VENT A TANK OF WATER",
+            "outcome": "m16_1"
+          },
+          {
+            "text": "FIND THE INTAKE CYCLE",
+            "outcome": "m16_2",
+            "gate": {
+              "item": "gas_analyzer"
+            },
+            "hint": true
+          }
+        ],
+        "ai": {
+          "aria": "It is eating the whole neighborhood!",
+          "marv": "There is a short exhaust phase between intakes.",
+          "rex": "We have been classified as ammunition for a grinder.",
+          "chip": "Our resale value as gravel is very poor.",
+          "ajoy": "Wait for it to breathe out."
+        }
+      }
+    },
+    "outcomes": {
+      "m16_1": {
+        "title": "INDIGESTION",
+        "body": "A sheet of ice goes down the seam. The vessel coughs hard enough to blow you clear. For several minutes you are flying through very clean snow.",
+        "narrative": "A sheet of ice goes down the seam. The vessel coughs hard enough to blow you clear. For several minutes you are flying through very clean snow.",
+        "time_cost": "none",
+        "resources": {
+          "water": -7
+        }
+      },
+      "m16_2": {
+        "title": "BETWEEN BITES",
+        "body": "Your gas analyzer picks up a puff of hot vapor just before each intake. You time a short burn to the next puff and slip through.",
+        "narrative": "Your gas analyzer picks up a puff of hot vapor just before each intake. You time a short burn to the next puff and slip through.",
+        "time_cost": "none",
+        "resources": {
+          "fuel": -2
+        }
+      },
+      "m16_3": {
+        "title": "SANDBLASTED",
+        "body": "The drive holds. The forward plates come out polished to a mirror finish and considerably thinner.",
+        "narrative": "The drive holds. The forward plates come out polished to a mirror finish and considerably thinner.",
+        "time_cost": "none",
+        "resources": {
+          "hull": -7,
+          "fuel": -4
+        }
+      }
+    },
+    "leave_label": "BURN STRAIGHT THROUGH THE GRAVEL",
+    "leave_as": {
+      "outcome": "m16_3"
+    }
+  },
+  {
+    "id": "event_mystery_017",
+    "active": true,
+    "title": "The Taste of Blue",
+    "difficulty": "easy",
+    "tone": [
+      "absurd",
+      "cosmic"
+    ],
+    "node_type": [
+      "nebula",
+      "planet"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "THE TASTE OF BLUE",
+        "body": "The buyer on the screen collects water from inhabited places. Your tank sample, they say, has strong notes of copper, old hose and optimism.\n\nYou are about to apologize when an offer comes through for the entire tank.",
+        "choices": [
+          {
+            "text": "SELL A SMALL CASK",
+            "outcome": "m17_1"
+          },
+          {
+            "text": "TRADE TASTING SAMPLES",
+            "outcome": "m17_2",
+            "gate": {
+              "crew": "chef"
+            },
+            "hint": true
+          },
+          {
+            "text": "OFFER THE HOSE ITSELF",
+            "outcome": "m17_3"
+          }
+        ],
+        "line": "Could you get a little more of the hose in it?",
+        "ai": {
+          "aria": "I like the idea that we taste hopeful.",
+          "marv": "Our reserve contains a measurable amount of actual hose.",
+          "rex": "Keep enough water for the next leg.",
+          "chip": "Ask about the price per sip!",
+          "ajoy": "Let them taste a little before we promise a lot."
+        }
+      }
+    },
+    "outcomes": {
+      "m17_1": {
+        "title": "LIMITED RELEASE",
+        "body": "The buyer seals the cask with a numbered label. You watch the price triple before the transfer line is back on its reel.",
+        "narrative": "The buyer seals the cask with a numbered label. You watch the price triple before the transfer line is back on its reel.",
+        "time_cost": "none",
+        "resources": {
+          "water": -5,
+          "gold": 10
+        }
+      },
+      "m17_2": {
+        "title": "HOUSE BLEND",
+        "body": "Your chef steeps a clean length of spare hose in a cup. The buyer is delighted and sends over a generous selection of perfectly ordinary drinking water.",
+        "narrative": "Your chef steeps a clean length of spare hose in a cup. The buyer is delighted and sends over a generous selection of perfectly ordinary drinking water.",
+        "time_cost": "trivial",
+        "resources": {
+          "water": 6
+        }
+      },
+      "m17_3": {
+        "title": "SINGLE ORIGIN",
+        "body": "You sell a yard of old hose. They send a replacement made of glass so you can watch the next vintage develop.",
+        "narrative": "You sell a yard of old hose. They send a replacement made of glass so you can watch the next vintage develop.",
+        "time_cost": "trivial",
+        "resources": {
+          "gold": 4
+        }
+      },
+      "m17_4": {
+        "title": "CELLAR STOCK",
+        "body": "You peel a bit of old tape off the tank. Underneath, in very small letters, someone has written GOOD YEAR.",
+        "narrative": "You peel a bit of old tape off the tank. Underneath, in very small letters, someone has written GOOD YEAR.",
+        "time_cost": "none"
+      }
+    },
+    "comm_mode": "screen",
+    "npc": {
+      "disposition": "trader",
+      "species": "water",
+      "displayName": "BEVERAGE BUYER"
+    },
+    "leave_label": "KEEP THE VINTAGE",
+    "leave_as": {
+      "outcome": "m17_4"
+    }
+  },
+  {
+    "id": "event_mystery_018",
+    "active": true,
+    "title": "Room for One More",
+    "difficulty": "hard",
+    "tone": [
+      "horror",
+      "grim"
+    ],
+    "node_type": [
+      "anomaly",
+      "derelict"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "ROOM FOR ONE MORE",
+        "body": "The distress signal lists one survivor. The rescue lock on the stranger opens onto a brightly lit room containing a chair and a coat.\n\nThe chair is empty. Your seat belt has just unfastened itself.",
+        "choices": [
+          {
+            "text": "SEND A SPARE CHAIR",
+            "outcome": "m18_1"
+          },
+          {
+            "text": "CHECK THE COAT FOR A PULSE",
+            "outcome": "m18_2",
+            "gate": {
+              "crew": "medic"
+            },
+            "hint": true
+          }
+        ],
+        "line": "[One seat available. Please proceed to your seat.]",
+        "ai": {
+          "aria": "I would like you to stay in your chair.",
+          "marv": "The coat is warmer than the room by half a degree.",
+          "rex": "Keep the inner door closed.",
+          "chip": "One seat is already more capacity than I asked for.",
+          "ajoy": "There is something in that pocket."
+        }
+      }
+    },
+    "outcomes": {
+      "m18_1": {
+        "title": "SEATED",
+        "body": "You shove a spare chair through the lock. The two chairs face each other. The coat moves to yours. The lock closes on the end of the transfer tube.",
+        "narrative": "You shove a spare chair through the lock. The two chairs face each other. The coat moves to yours. The lock closes on the end of the transfer tube.",
+        "time_cost": "trivial",
+        "resources": {
+          "hull": -4,
+          "morale": -2
+        }
+      },
+      "m18_2": {
+        "title": "POCKET PASSENGER",
+        "body": "Your medic finds a tiny heartbeat in the lining. An exhausted animal climbs into the light. Its first act on waking is to fasten your seat belt.",
+        "narrative": "Your medic finds a tiny heartbeat in the lining. An exhausted animal climbs into the light. Its first act on waking is to fasten your seat belt.",
+        "time_cost": "trivial",
+        "resources": {
+          "food": -2,
+          "morale": 6
+        }
+      },
+      "m18_3": {
+        "title": "LATE DEPARTURE",
+        "body": "The ship pulls away. A light comes on above the empty chair. You keep the transfer camera off for the rest of the watch.",
+        "narrative": "The ship pulls away. A light comes on above the empty chair. You keep the transfer camera off for the rest of the watch.",
+        "time_cost": "none",
+        "resources": {
+          "fuel": -3
+        }
+      }
+    },
+    "comm_mode": "screen",
+    "transmission": "????",
+    "leave_label": "SEAL THE LOCK AND REVERSE",
+    "leave_as": {
+      "outcome": "m18_3"
+    }
+  },
+  {
+    "id": "event_mystery_019",
+    "active": true,
+    "title": "The Long Way Home",
+    "difficulty": "medium",
+    "tone": [
+      "heartwarming",
+      "cosmic"
+    ],
+    "node_type": [
+      "void",
+      "nebula",
+      "asteroid_field"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "THE LONG WAY HOME",
+        "body": "The ship behind you has signalled a left turn for most of the afternoon. Each time you move over, it moves over too.\n\nA very tired instructor finally appears on the screen. Somewhere below the camera a small voice is asking which left.",
+        "choices": [
+          {
+            "text": "STOP FOR THE LESSON",
+            "outcome": "m19_1"
+          },
+          {
+            "text": "DEMONSTRATE THE TURN",
+            "outcome": "m19_2",
+            "gate": {
+              "crew": "pilot"
+            },
+            "hint": true
+          }
+        ],
+        "line": "Could we borrow your ship as a landmark? A stationary one?",
+        "ai": {
+          "aria": "Oh, that was a lovely turn. Almost a whole one!",
+          "marv": "The student has now indicated for forty-six minutes.",
+          "rex": "Let us practice evasive maneuvers at a distance.",
+          "chip": "Tuition is a very interesting market.",
+          "ajoy": "Everybody had a first day. Even you."
+        }
+      }
+    },
+    "outcomes": {
+      "m19_1": {
+        "title": "PARALLEL PARKING",
+        "body": "The student makes six approaches and parks beautifully on the seventh. You receive a little fuel from the instructor and a drawing of your ship from the student.",
+        "narrative": "The student makes six approaches and parks beautifully on the seventh. You receive a little fuel from the instructor and a drawing of your ship from the student.",
+        "time_cost": "low",
+        "resources": {
+          "fuel": 5,
+          "morale": 3
+        }
+      },
+      "m19_2": {
+        "title": "MIRROR LESSON",
+        "body": "Your pilot flies the maneuver backward so the student can copy it face to face. The little voice asks to see it again. So do you.",
+        "narrative": "Your pilot flies the maneuver backward so the student can copy it face to face. The little voice asks to see it again. So do you.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": 5
+        }
+      },
+      "m19_3": {
+        "title": "INDEPENDENCE",
+        "body": "The learner turns right. The instructor thinks about it, then signals right as well.",
+        "narrative": "The learner turns right. The instructor thinks about it, then signals right as well.",
+        "time_cost": "none"
+      }
+    },
+    "comm_mode": "screen",
+    "npc": {
+      "disposition": "drifter",
+      "species": null,
+      "displayName": "DRIVING INSTRUCTOR"
+    },
+    "leave_label": "GIVE THEM SOME ROOM",
+    "leave_as": {
+      "outcome": "m19_3"
+    }
+  },
+  {
+    "id": "event_mystery_020",
+    "active": true,
+    "title": "When You Get There",
+    "difficulty": "medium",
+    "tone": [
+      "cosmic",
+      "heartwarming"
+    ],
+    "node_type": [
+      "void",
+      "anomaly"
+    ],
+    "trigger": [
+      "any"
+    ],
+    "scene_type": "ship_exterior",
+    "bgSprite": "ship_exterior/mystery",
+    "once": true,
+    "entryLayer": "intro",
+    "layers": {
+      "intro": {
+        "title": "WHEN YOU GET THERE",
+        "body": "A vessel is waiting at the edge of your charts. Its transmission is a recording of wind moving through a field. You hear insects, a loose gate and something large grazing just out of earshot.\n\nThe coordinates attached are those of your destination. According to your charts there is nothing growing there yet. A second transmission arrives.",
+        "choices": [
+          {
+            "text": "RECORD THE GROWBAY",
+            "outcome": "m20_1"
+          },
+          {
+            "text": "SEND THE SOUND OF THE SHIP",
+            "outcome": "m20_2"
+          },
+          {
+            "text": "ASK FOR THE UNEDITED RECORDING",
+            "outcome": "m20_3",
+            "gate": {
+              "item": "spectrometer"
+            },
+            "hint": true
+          }
+        ],
+        "line": "[We have left room at the end for you.]",
+        "ai": {
+          "aria": "Can we play the bit with the gate again?",
+          "marv": "The field recording includes a close relative of our crop.",
+          "rex": "I can hear somebody working beyond that fence.",
+          "chip": "I think I would like an office with a window there.",
+          "ajoy": "There is time. Listen all the way through."
+        }
+      }
+    },
+    "outcomes": {
+      "m20_1": {
+        "title": "TRACK TWO",
+        "body": "You hold the microphone against a stem. There is a little rush of water inside it. When the recording comes back, that sound is underneath the whole field.",
+        "narrative": "You hold the microphone against a stem. There is a little rush of water inside it. When the recording comes back, that sound is underneath the whole field.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": 4
+        },
+        "crop_health": 5
+      },
+      "m20_2": {
+        "title": "PERMANENT INSTALLATION",
+        "body": "You give them the air pump, the kettle and the rattle behind the helm. In the new recording there is a house just beyond the gate. Someone has put the kettle on.",
+        "narrative": "You give them the air pump, the kettle and the rattle behind the helm. In the new recording there is a house just beyond the gate. Someone has put the kettle on.",
+        "time_cost": "none",
+        "resources": {
+          "morale": 6
+        }
+      },
+      "m20_3": {
+        "title": "BEFORE THE WIND",
+        "body": "Your spectrometer separates the tracks. Under the first second of wind are hours of digging, an argument about fence posts and the unmistakable sound of somebody getting back to work.",
+        "narrative": "Your spectrometer separates the tracks. Under the first second of wind are hours of digging, an argument about fence posts and the unmistakable sound of somebody getting back to work.",
+        "time_cost": "trivial",
+        "resources": {
+          "morale": 4
+        },
+        "crop_health": 4
+      },
+      "m20_4": {
+        "title": "A PLACE OF YOUR OWN",
+        "body": "You save the recording. The silence at the end lasts exactly as long as you let it.",
+        "narrative": "You save the recording. The silence at the end lasts exactly as long as you let it.",
+        "time_cost": "none"
+      }
+    },
+    "after_progress": 0.75,
+    "comm_mode": "screen",
+    "transmission": "????",
+    "leave_label": "LEAVE THE SPACE BLANK",
+    "leave_as": {
+      "outcome": "m20_4"
+    }
+  }
+]

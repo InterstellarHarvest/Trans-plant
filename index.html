@@ -1797,6 +1797,7 @@ const MODULE_PATHS = {
   ev_void:       'modules/events/events_void.json',
   ev_crisis:     'modules/events/events_crisis.json',
   ev_encounter:  'modules/events/events_encounter.json',
+  ev_mystery:    'modules/events/events_mystery.json',
   ev_species:    'modules/events/events_species.json',
   ev_voyage:     'modules/events/events_voyage.json',
   crops:         'modules/crops/crops.json',
@@ -3743,12 +3744,14 @@ function eventBranchTags(ev) {
   const walk = o => { if (o && typeof o === 'object') { if (o.resources || o.materials || o.item_grant || o.crop_health) outs.push(o); for (const v of Object.values(o)) walk(v); } };
   walk(ev);
   const INSTR = ['gas_analyzer', 'spectrometer', 'soil_sampler', 'geiger_counter', 'medical_scanner'];
+  // A speaker added just for a radio hail must not change the branch odds.
+  const role = ev.npc && !ev.npc.hail_only && ev.npc.disposition;
   const tags = {
-    combat: /"(triggerCombat|combat_trigger|triggerRamResolve)":true/.test(js) || (ev.npc && ev.npc.disposition === 'pirate'),
+    combat: /"(triggerCombat|combat_trigger|triggerRamResolve)":true/.test(js) || role === 'pirate',
     reward: outs.some(o => (o.materials && Object.values(o.materials).some(v => v > 0)) || o.item_grant || (o.resources && o.resources.gold > 0)),
     science: !!ev.science_link || INSTR.some(i => js.includes('"' + i + '"')) || js.includes('"xenobiologist"'),
     crop: outs.some(o => o.crop_health > 0 || (o.resources && o.resources.food > 0)),
-    corporate: (ev.tone || []).includes('corporate') || (ev.npc && (ev.npc.disposition === 'station_crew' || ev.npc.disposition === 'trader')),
+    corporate: (ev.tone || []).includes('corporate') || role === 'station_crew' || role === 'trader',
   };
   _evBranchTags.set(ev.id, tags);
   return tags;
@@ -5879,7 +5882,11 @@ function renderEncounterState(opts) {
   // body_by_speaker: the narrator line that depends on who's talking
   // (role → body; "any" covers the rest).
   if (layer && layer.body_by_speaker && STATE.eventSpeaker) body = layer.body_by_speaker[STATE.eventSpeaker] || layer.body_by_speaker.any || body;
-  let line    = layer ? layer.line : null;
+  // An undecoded signal uses the dialogue panel without rolling a person.
+  if (ev.transmission && !layerNpcCtx && !STATE.npcCtx) {
+    layerNpcCtx = { signal: true, displayName: ev.transmission };
+  }
+  let line    = layer ? layer.line : ev.line;
   let choices = layer ? layer.choices : ev.choices;
 
   // Variant events (event_shipboard_001): when this run's hidden

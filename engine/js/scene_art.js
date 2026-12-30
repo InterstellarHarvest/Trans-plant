@@ -233,8 +233,8 @@
      168 × 118 sheet frame ×3 in the encounter and ×1 in the hub, the
      504 × 354 fallback ×1 and ×⅓ — both views show the same size
      whichever file loaded. */
-  /* One display-synchronised loop steps every animated station (the
-     hub's and the encounter's). A frame is due every APPROACH_STEP by
+  /* One display-synchronised loop steps animated stations and ships.
+     A frame is due every APPROACH_STEP by
      the clock — five refreshes on a 60 Hz display, so the pacing is even
      and the rate is 12 fps in every browser. (A 1/12 s interval timer
      ran about 11 times a second in Firefox and played every loop slow.)
@@ -268,11 +268,13 @@
   }
   function clearApproachEl(el) {
     stopApproachAnim(el);
+    if (el._releaseExterior) { el._releaseExterior(); delete el._releaseExterior; }
     el.classList.remove('animated', 'static', 'bobbing', 'shown');
     el.style.backgroundImage = '';
     ['--sprite-w', '--sprite-h', '--sheet-w', '--sheet-h', '--frame-x', '--frame-y', '--approach-scale']
       .forEach(p => el.style.removeProperty(p));
     delete el.dataset.station;
+    delete el.dataset.ship;
     delete el.dataset.kind;
     delete el.dataset.frame;
   }
@@ -283,7 +285,8 @@
     el.style.setProperty('--sprite-w', desc.w);
     el.style.setProperty('--sprite-h', desc.h);
     el.style.setProperty('--approach-scale', scale || 1);
-    el.dataset.station = desc.folder;
+    if (desc.ship) el.dataset.ship = desc.ship;
+    else el.dataset.station = desc.folder;
     el.dataset.kind = desc.kind;
     el.classList.add(desc.kind, 'shown');
     if (desc.kind === 'static') { el.classList.add('bobbing'); return; }
@@ -298,7 +301,7 @@
       idx = (idx + 1) % desc.frames.length;
     };
     tick();
-    if (desc.frames.length < 2) return;
+    if (desc.frames.length < 2 || (desc.ship && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) return;
     startApproachAnim(el, tick);
   }
 
@@ -420,9 +423,10 @@
       case 'ship_exterior': {
         // Bridge composition: starfield base, their ship in the
         // viewport cutout, bridge chrome on top.
-        let sprite = 'ship_exterior/unknown';
+        // A missing speaker leaves the viewport clear. Mystery ships are opt-in.
+        let sprite = null;
         if (disp === 'pirate' || disp === 'trader') sprite = 'ship_exterior/' + disp + '/' + npc.species;
-        else if (disp === 'drifter') sprite = 'ship_exterior/drifter';
+        else if (disp === 'drifter') sprite = 'ship_exterior/drifter/' + (npc.species || 'human');
         return { bg: 'our_ship/bridge', bgBase: spaceFor(node), bgSprite: sprite };
       }
       case 'ship_interior': {
@@ -529,10 +533,87 @@
     return pickKey + '|' + (spec.bg || '') + '|' + (spec.bgBase || '') + '|' + (spec.bgSprite || '');
   }
 
+  // 10 by 6 row-major frames. Probe the shared mystery pool (10) or a
+  // species pool (5) in full, so gaps never hide later variants.
+  const exteriorPools = new Map();
+  const drifterRoot = 'ship_exterior/drifter';
+  function exteriorPool(raw) {
+    if (exteriorPools.has(raw)) return exteriorPools.get(raw);
+    const full = raw === 'ship_exterior/mystery';
+    const pending = Promise.all(Array.from({ length: full ? 10 : 5 }, async (_, i) => {
+      const url = BG_ROOT + raw + '/' + (i + 1) + '/spritesheet.png';
+      const size = await imageSize(url);
+      if (!size || size.w % 10 || size.h % 6) return null;
+      const w = size.w / 10, h = size.h / 6;
+      if (full ? (w !== 214 || h !== 135)
+               : (w < 112 || w > 128 || h < 95 || h > 118)) return null;
+      const frames = Array.from({ length: 60 }, (_, n) =>
+        ({ x: n % 10 * w, y: Math.floor(n / 10) * h }));
+      return { kind:'animated', ship:url, url, full, frames, w, h, sheetW:size.w, sheetH:size.h };
+    })).then(entries => entries.filter(Boolean));
+    exteriorPools.set(raw, pending);
+    return pending;
+  }
+  async function exteriorPick(raw, key) {
+    let list = raw === drifterRoot ? [] : await exteriorPool(raw);
+    if (!list.length && (raw === drifterRoot || raw.startsWith(drifterRoot + '/'))) {
+      const pools = await Promise.all(['human','robot'].map(sp => exteriorPool(drifterRoot + '/' + sp)));
+      list = pools.map(pool => pool[0]).filter(Boolean);
+      raw = drifterRoot;
+    }
+    // Preserve the previous seed for saves made before the directory rename.
+    const seedPath = raw === 'ship_exterior/mystery' ? 'ship_exterior/unknown' : raw;
+    return stablePick(key + '|vs:' + seedPath, list);
+  }
+
+  // Centre the combat target itself between the dialogue (ends at 280)
+  // and the choices (start at 626). Keep an integer scale when long
+  // narration rises into the bridge. Full scenes and stations stay put.
+  function fitExterior(sprite, el, desc, companion) {
+    let escort;
+    if (companion) {
+      escort = document.createElement('div');
+      escort.className = 'enc-approach-sprite';
+      sprite.appendChild(escort);
+      paintApproachEl(escort, companion, 1);
+    }
+    const narr = document.getElementById('enc-narrative');
+    const bar = document.getElementById('enc-ai-bar');
+    const fit = () => {
+      if (el.dataset.ship !== desc.url) return;
+      const top = Math.max(106, bar && bar.offsetHeight ? bar.offsetTop + bar.offsetHeight + 8 : 0);
+      const bottom = Math.min(444, narr && narr.offsetHeight ? narr.offsetTop - 10 : 444);
+      const scale = Math.max(1, Math.min(escort ? 2 : 3, Math.floor((bottom - top) / Math.min(desc.h, 102))));
+      el.style.setProperty('--approach-scale', scale);
+      if (escort) {
+        // 110 native pixels per hull at most, inside the 346 px gap.
+        const dx = 56 * scale;
+        const dy = Math.min(36, Math.max(0, (bottom - top - 102 * scale) / 3));
+        el.style.transform = 'translate(-56px, ' + Math.round(dy) + 'px)';
+        escort.style.transform = 'translate(' + dx + 'px, -' + Math.round(dy) + 'px)';
+      }
+      sprite.style.left = '133px';
+      sprite.style.top = Math.round((top + bottom - 405) / 2) + 'px';
+    };
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    if (observer) for (const node of [narr, bar]) if (node) observer.observe(node);
+    fit();
+    el._releaseExterior = () => {
+      if (observer) observer.disconnect();
+      if (escort) {
+        clearApproachEl(escort);
+        escort.remove();
+        el.style.removeProperty('transform');
+      }
+      sprite.style.removeProperty('left');
+      sprite.style.removeProperty('top');
+    };
+  }
+
   /* spriteKey (optional): the instance the viewport ship is picked under
      — a recalled NPC (npc.recall, npcCtx.artKey) brings back the very
      ship image first met; everything else picks under pickKey. */
-  function applyBackdropSpec(spec, pickKey, node, spriteKey) {
+  function applyBackdropSpec(spec, pickKey, node, spriteKey, formation) {
     const main   = document.getElementById('enc-backdrop');
     const base   = document.getElementById('enc-backdrop-base');
     const sprite = document.getElementById('enc-backdrop-sprite');
@@ -595,10 +676,27 @@
         sprite.classList.toggle('hidden', !desc || !approachEl);
         if (approachEl) paintApproachEl(approachEl, desc, desc && desc.approachScale || 1);
       });
+    } else if (spec.bgSprite.startsWith('ship_exterior/')) {
+      sprite.style.backgroundImage = '';
+      sprite.classList.remove('bobbing', 'fullbleed');
+      sprite.classList.add('hidden');
+      exteriorPick(spec.bgSprite, spriteKey || pickKey).then(async desc => {
+        let companion;
+        if (formation === 'pair' && desc && !desc.full) {
+          const pool = await exteriorPool(spec.bgSprite);
+          companion = stablePick(pickKey + '|escort', pool.filter(s => s.url !== desc.url));
+        }
+        if (mySeq !== _bgSeq || !desc || !approachEl) return;
+        sprite.classList.remove('hidden');
+        sprite.classList.add('approach-mode');
+        sprite.classList.toggle('fullbleed', desc.full);
+        paintApproachEl(approachEl, desc, 3);
+        if (!desc.full) fitExterior(sprite, approachEl, desc, companion);
+      });
     } else {
       resolveSprite(spec.bgSprite).then(list => {
-        if (mySeq !== _bgSeq) return;
         const path = stablePick((spriteKey || pickKey) + '|vs:' + spec.bgSprite, list);
+        if (mySeq !== _bgSeq) return;
         if (path) {
           sprite.style.backgroundImage = "url('" + path + "')";
           sprite.classList.remove('hidden');
@@ -939,6 +1037,46 @@
     _talkRAF = requestAnimationFrame(tick);
   }
 
+  // Shared nonverbal hails use the same 12 fps clock as exterior lights.
+  function drawTransmission(g, frame) {
+    const box = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+    box(0, 0, 96, 96, '#060f1c');
+    for (let n = 8; n < 96; n += 10) {
+      box(n, 8, 1, 81, '#102735');
+      box(8, n, 81, 1, '#102735');
+    }
+    for (let x = 0; x < 96; x++) {
+      const z = (x * 79 + frame * 11) % 97;
+      box(x, (z * z + x) % 96, z % 5, 1, '#153746');
+    }
+    const beat = t => Math.max(0, 1 - Math.abs(frame - t) / 8);
+    for (let x = 5; x < 91; x += 2) {
+      let amplitude = 1 + Math.round(Math.sin(x * 9 + frame * Math.PI / 5));
+      for (const [centre, t] of [[31, 11], [65, 28]]) {
+        const peak = Math.max(0, 1 - Math.abs(x - centre) / 14);
+        amplitude += Math.round(peak * peak * (14 + 20 * beat(t)));
+      }
+      box(x, 48 - amplitude, 1, 2 * amplitude + 1, '#39ceb4');
+      box(x, 48 - amplitude, 1, 1, '#d2fff1');
+      box(x, 48, 2, 1, '#bffff0');
+    }
+    for (const t of [11, 28]) box(t + 14, 85, 12, 2, beat(t) > .3 ? '#ffce79' : '#6d573f');
+  }
+
+  function showTransmission(head) {
+    const scope = document.createElement('canvas');
+    scope.width = scope.height = 96;
+    scope.style.cssText = 'width:100%;height:100%;image-rendering:pixelated';
+    scope.setAttribute('aria-label', 'Unidentified signal');
+    head.appendChild(scope);
+    const g = scope.getContext('2d');
+    let frame = 0;
+    drawTransmission(g, frame);
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      startApproachAnim(scope, () => drawTransmission(g, ++frame % 60));
+    }
+  }
+
   /* Subject frame: sheet → single portrait → emoji, same fallback
      chain as the demo. Comm-mode class lands on the subject element
      so scanline/glitch overlays track the event's comm_mode. */
@@ -958,6 +1096,7 @@
     head.classList.remove('combat-hit', 'combat-shake', 'has-spritesheet');
     head.style.removeProperty('--sheet-url');
     head.style.removeProperty('--subj-sprite');
+    if (head.firstElementChild) stopApproachAnim(head.firstElementChild);
     head.textContent = '';
     if (namePlate) namePlate.textContent = npcCtx && npcCtx.displayName || '';
 
@@ -1004,6 +1143,7 @@
       };
       img.src = path;
     };
+    if (npcCtx.signal) { showTransmission(head); return; }
     portraitSheet(npcCtx).then(async pool => {
       if (_portraitRequest !== request) return;
       if (npcCtx.crewId) { present(pool); return; }
@@ -1120,7 +1260,10 @@
     // transition on .enc-backdrop, as in the demo). Same spec → no-op,
     // so re-renders (market close, revisits) don't flicker.
     const spec = layerSpecFor(ev, node, layer, npcCtx);
-    if (specKeyOf(spec, instKey) !== _paintedKey) applyBackdropSpec(spec, instKey, node, npcCtx && npcCtx.artKey);
+    // A silent vessel can return without bringing its captain on screen.
+    const recalled = ev.ship_recall && STATE.npcCache && STATE.npcCache['flag:' + ev.ship_recall];
+    const artKey = (recalled && recalled.artKey) || (npcCtx && npcCtx.artKey);
+    if (specKeyOf(spec, instKey) !== _paintedKey) applyBackdropSpec(spec, instKey, node, artKey, ev.formation);
     if (_currentSubjKey !== subjKey) {
       _currentSubjKey = subjKey;
       _pendingLine = null;
@@ -1152,6 +1295,7 @@
 
   /* The spoken line's beat has started: talk until stopTalking(). */
   function talk(line, typed) {
+    if (document.getElementById('enc-subject-head')?.firstElementChild) return;
     typed = typed !== false;
     if (_activeSheet) startTalking(line, typed);
     else { _pendingLine = line; _pendingTyped = typed; }  // sheet still probing — talk when it lands
@@ -1201,6 +1345,7 @@
      run re-rolls its own cast. File-existence cache survives. */
   function clearRunCaches() {
     _bgSeq++;
+    exteriorPools.clear();
     for (const el of _approachTimers.keys()) clearApproachEl(el);
     for (const id of ['cruise-station', 'enc-approach-sprite']) {
       const el = document.getElementById(id);
