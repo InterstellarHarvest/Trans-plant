@@ -329,6 +329,7 @@ flowchart TD
 <li><strong>Crafting takes real days</strong>, one at a time, while the fabricator is open, and the ship's usual daily drain applies. Close it and the job is held until you come back.</li>
 <li><strong>CANCEL</strong> before the first day finishes gives everything back; after that you get half the materials back.</li>
 <li><strong>Locked recipes.</strong> Two recipes need a fabricator upgrade, and two more need a blueprint you may come across on the trail. A blueprint takes no cargo slot; carrying it unlocks its recipe.</li>
+<li><strong>One recipe is not in the book at all</strong> until its design turns up out on the trail: an alien cannon (see <a href="#play-guns">Guns</a>). Once the design is known the recipe is listed, and says what it still needs: a genuine Twin Laser Array fitted to the ship (the cannon is built onto its mountings and the array stays aboard), 4 metal, 2 exotic matter and 1 biocomponent, and three days. The ship mounts one cannon; while one is aboard a second cannot be built.</li>
 <li><strong>Wear</strong> builds with every print and makes misfires more likely. At full wear the fabricator breaks. An engineer reduces wear, and a station's FAB SERVICE resets it.</li>
 </ul>
 
@@ -354,10 +355,13 @@ flowchart TD
 
 <ul>
 <li><strong>Off-manifest gear.</strong> A few ship upgrades no honest shop shelves. One you already carry is not offered again.</li>
+<li><strong>Guns, some visits.</strong> A back room may have a black-market Twin Laser Array or a black-market Xenoplasma Cannon, and an alien one may, rarely, have a genuine cannon, complete and ready to fit (see <a href="#play-guns">Guns</a>). What a room holds is settled for the visit: coming back does not change it, and a gun it has sold you is not sold twice.</li>
 <li><strong>Gray-market supplies.</strong> Each seller keeps two of five kinds: bigger refills of oxygen, fuel, hull, food or healing than the honest versions. They are cheap for what they promise, and sometimes they go wrong when you use them. The tooltip says what can go wrong, but not how often. They stack like other consumables, so you can buy several. Harm from one that goes wrong counts like any other harm: if it takes the hull or morale to zero, the voyage ends.</li>
 <li><strong>A buyer for odd cargo.</strong> The back room buys trade goods and curiosities, and pays more for them than an honest trader. It has no interest in your materials or your gear.</li>
 <li>CHIP's and a Merchant captain's discounts apply here too. <strong>LEAVE.</strong> closes it.</li>
 </ul>
+
+<p>Three encounters on the trail have a back shelf of their own, each reached by asking: what the toll chain took off the last ship, the inspector's evidence locker, and what the closing-down trader keeps off the screen.</p>
 
 <h3 id="play-screen-map">The route map</h3>
 
@@ -576,8 +580,27 @@ flowchart TD
 <tr><td><strong>Breach</strong></td><td>Hull-breach events</td><td>Drag a patch from the tray onto a hole until it snaps in, then click it to weld (it glows orange when it holds). Drop a patch outside a hole and it falls; pick it up off the floor. One patch at a time. The countdown runs on a real clock; an engineer buys you a little more time per breach.</td></tr>
 <tr><td><strong>Salvage</strong></td><td>The SALVAGE job; some events</td><td>Click and hold on a drifting item to grab it with the tractor beam, drag it into the glowing cargo bay (or the hatch, inside a derelict) and release. The beam drains energy while on, so short drags are cheaper. Items that drift away are gone. Crates open on the results screen; sparking junk is worthless.</td></tr>
 <tr><td><strong>Mining</strong></td><td>The MINE job; some events</td><td>With crew aboard, first pick one to assist (each tilts the haul toward a different material), then BEGIN MINING. Click asteroids to crack them for materials; every click, hit or miss, drains the beam's energy. Big and rich rocks give more, hollow ones give nothing, and hits in a row build a chain. The run ends when energy or time runs out, or when you EXIT MINING. Then MINE AGAIN (another day) or RETURN TO SHIP.</td></tr>
-<tr><td><strong>Combat</strong></td><td>Hostile encounters, when a choice starts a fight</td><td>On your turn: <strong>FIRE LASER</strong> and click their ship to aim (or FIRE AT CENTER); <strong>EVASIVE MANEUVERS</strong> to halve the next hit; <strong>HULL PATCH</strong> once, with an engineer, when the hull is below half; <strong>BOOST SHIELDS</strong> once, with a Shield Module, to block the next hit; <strong>ATTEMPT ESCAPE</strong> to charge the FTL drive for a few turns while they keep shooting, then jump away for some fuel. A botanist or chef can offer a tribute on the first turn. If they surrender you can accept (less loot, better for morale) or finish them (full loot, and it is remembered). Win and you collect loot from their wreck.</td></tr>
+<tr><td><strong>Combat</strong></td><td>Hostile encounters, when a choice starts a fight</td><td>On your turn: <strong>FIRE LASER</strong> (it names the gun fitted: see <a href="#play-guns">Guns</a>) and click their ship to aim (or FIRE AT CENTER); <strong>EVASIVE MANEUVERS</strong> to halve the next hit; <strong>HULL PATCH</strong> once, with an engineer, when the hull is below half; <strong>BOOST SHIELDS</strong> once, with a Shield Module, to block the next hit; <strong>ATTEMPT ESCAPE</strong> to charge the FTL drive for a few turns while they keep shooting, then jump away for some fuel. A botanist or chef can offer a tribute on the first turn. If they surrender you can accept (less loot, better for morale) or finish them (full loot, and it is remembered). Win and you collect loot from their wreck.</td></tr>
 </table>
+
+<h3 id="play-guns">Guns</h3>
+
+<p>Every ship has a <strong>pulse laser</strong> built in. It cannot be sold, lost or broken, and it is always there to fall back on. Two better guns can be fitted, as ship upgrades that take no cargo slot:</p>
+
+<table>
+<tr><th>Gun</th><th>FIRE</th><th>Damage</th><th>Where it comes from</th></tr>
+<tr><td><strong>Pulse laser</strong></td><td>FIRE LASER</td><td>10–15</td><td>Built into the ship.</td></tr>
+<tr><td><strong>Twin Laser Array</strong></td><td>FIRE TWIN LASERS</td><td>12–17</td><td>Station markets, 125 gold. A black-market copy, 65 gold, in some back rooms.</td></tr>
+<tr><td><strong>Xenoplasma Cannon</strong></td><td>FIRE XENOPLASMA</td><td>13–18</td><td>Built in the fabricator once its alien design has been discovered; now and then recovered whole from a strange encounter; rarely for sale, complete, in an alien back room (225 gold). A black-market copy, 95 gold, in some back rooms.</td></tr>
+</table>
+
+<ul>
+<li><strong>The strongest gun aboard is the one FIRE uses.</strong> There is nothing to switch: the rest stay fitted as backup, and the FIRE action always names the gun in use and its damage. A cannon of either kind outranks an array of either kind; between two of the same gun, the genuine one fires.</li>
+<li><strong>Only the damage changes.</strong> Crew and captain bonuses, critical hits, a shaky crew's misses and the turn order work as they always did. Two beams are still one attack and one damage number.</li>
+<li><strong>Black-market guns hit exactly as hard</strong> as the genuine ones, and can burn out. A burnout only ever comes <em>after</em> a shot: the shot is fired and counted in full first (even one that destroys them or makes them surrender), then the gun is gone for good and the next strongest takes over, the pulse laser if nothing else. It costs no turn and no hull. The hover on FIRE says when the fitted gun is one of these; like other black-market goods, it does not say how often they fail. A notice above the window and a line in the ship's log say what was lost and what took over.</li>
+<li><strong>A genuine gun never fails</strong>, wherever it came from: a genuine cannon bought in a back room is still a genuine cannon.</li>
+<li><strong>The alien design</strong> is a discovery, not cargo. It turns up in a handful of encounters with ships and things nobody can identify, usually for crews who look closely (a spectrometer, a gas analyzer, a xenobiologist, an engineer or a pilot each open a way to it). It stays known for the rest of the voyage.</li>
+</ul>
 
 <div class="warn"><p><strong>Quitting a minigame</strong> once it has begun keeps nothing and still spends the time. In an emergency, quitting means the worst result lands. Closing on the briefing, before BEGIN, is always free.</p></div>
 
@@ -1390,6 +1413,7 @@ flowchart LR
   Insp["A spot check: the evidence locker"] --> BM
   Sale["A closing-down sale: the unlisted stock"] --> BM
   BM --> Up["Three off-manifest upgrades"]
+  BM --> Guns["Some visits: a gun"]
   BM --> Gray["Two of five gray-market goods"]
   BM --> Fence["A fence for trade goods"]
 </pre><figcaption>The doors. The three lane encounters each have their own greeting and farewell, and their own pair of gray goods.</figcaption></figure>
@@ -1398,6 +1422,7 @@ flowchart LR
   <li><strong>The back room</strong> is a Stop-menu job at a station that keeps one: two effort pips, no days, no event. It opens over the hub, which dims behind it. It is shut, with the other station services, at a station you waved off or flew past.</li>
   <li><strong>The shelves.</strong> Three upgrades no honest shop sells (a drive coil, an O2 recycler, a field repair fabricator), minus any you already carry, and two gray-market goods.</li>
   <li><strong>Who sells decides the pair.</strong> Each lane encounter shelves its own (the toll chain's stolen fuel and foam, the inspector's seized medkits and rations, the closing-down trader's oxygen and foam). A single-species station's back room sells that species' pair, with its own greeting. A mixed station's back room and the bar keep a random pair, the same all stop.</li>
+  <li><strong>Guns.</strong> On top of those shelves a black market may hold a gun, by who is selling (the table below). What it holds is read off the visit, not rolled at the door, so reopening it, redrawing it or reloading shows the same shelf; a gun it has sold is not sold there again; a gun already aboard is not offered.</li>
   <li><strong>The fence</strong> buys trade goods only, at half again what an honest trader pays. It doesn't take materials or ordinary gear.</li>
   <li><strong>Discounts.</strong> CHIP's and a Merchant captain's discounts apply here as at any market.</li>
 </ul>
@@ -1413,6 +1438,20 @@ flowchart LR
   <tr><td>Gray-Market Medkit</td><td>The worst hurt aboard healed to full</td><td>Half the healing, and the crew loses 3 morale</td></tr>
 </table>
 <p>A backfire's harm is real harm: if it takes the hull or the crew's morale to zero, the voyage ends there, as it would anywhere else.</p>
+
+<h3>Black-market guns</h3>
+<p>Which guns a black market can hold depends on who is selling. The three are settled separately for each visit, and a vendor that has the genuine cannon does not show the copy beside it. As with the other black-market goods, how often is not stated anywhere in the game.</p>
+<table>
+  <tr><th>WHO IS SELLING</th><th>BLACK-MARKET TWIN LASER ARRAY</th><th>BLACK-MARKET XENOPLASMA CANNON</th><th>GENUINE XENOPLASMA CANNON</th></tr>
+  <tr><td>A human black market (a human trader's hidden stock)</td><td>often</td><td>never</td><td>never</td></tr>
+  <tr><td>A mixed station's back room</td><td>often</td><td>now and then</td><td>never</td></tr>
+  <tr><td>An insect, reptile, rock or water back room or trader</td><td>often</td><td>sometimes</td><td>rarely</td></tr>
+  <tr><td>A robot back room or trader</td><td>often</td><td>more often</td><td>rarely</td></tr>
+  <tr><td>An unknown back room or trader</td><td>sometimes</td><td>most often of all</td><td>least rarely of all</td></tr>
+  <tr><td>The toll chain's haul</td><td>sometimes</td><td>now and then</td><td>never</td></tr>
+  <tr><td>The inspector's evidence locker</td><td>sometimes</td><td>seldom</td><td>never</td></tr>
+</table>
+<p>A species' own station back room uses that species' row, and so does a travelling trader of that species with a hidden shelf (the closing-down sale). A black market with no vendor of its own, the Long Dark Bar, is treated as human at a human station and as mixed anywhere else: it never has a genuine cannon. A genuine cannon is the genuine item wherever it is bought.</p>
 
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <h2 id="eng-combat">Combat</h2>
@@ -1457,6 +1496,16 @@ flowchart LR
   <li><strong>Defeated</strong>: the ship limps away with hull barely holding, a share of the cargo is taken, and people may be hurt or, rarely, killed (a medic and high morale make that rarer).</li>
 </ul>
 <p>Whatever happened, the diplomat minds the fight, the engineer minds each hull hit, and the few stops afterward count as a post-combat window for aftermath events.</p>
+
+<h3 id="eng-guns">The guns</h3>
+<p>The ship's own pulse laser does 10–15. Two guns can be fitted over it as upgrades, each in a genuine and a black-market version: the Twin Laser Array (12–17) and the Xenoplasma Cannon (13–18). The gun that fires is the strongest aboard, worked out from the hold every time it is needed: genuine cannon, black-market cannon, genuine array, black-market array, pulse laser. Nothing is switched by hand and nothing stacks; the others stay aboard as backup.</p>
+<ul>
+  <li><strong>One shot is one attack.</strong> Only the base damage changes. The miss roll, the damage roll, the critical roll, every bonus, the morale it moves and the turn it uses are as they were, whatever the gun shows on screen.</li>
+  <li><strong>Black-market guns</strong> hit exactly as hard. After each shot one of them fires (hit, critical, miss, a kill, the hit that makes them surrender) the game rolls once, at a small chance that is a little higher for the cannon than for the array. If it goes, that one gun is removed for good and the next strongest takes over. The shot it fired is never taken back; no turn, hull or other equipment is lost; a shot never fired (aiming, CANCEL) rolls nothing. The loss is saved at once.</li>
+  <li><strong>The cannon's recipe</strong> is hidden until its design is discovered, then needs a genuine array fitted (kept), 4 metal, 2 exotic matter, 1 biocomponent and three days. One cannon aboard at a time.</li>
+  <li><strong>Hidden finds.</strong> Nine encounters with ships and things nobody can identify can turn up the design or, far more rarely, a complete cannon. Nothing shows it beforehand: no preview, hover, Research line or hindsight mentions it. Each find is settled once for the run, so playing the encounter again from a reload gives the same answer. A design already known gives one exotic matter instead; a cannon already aboard gives two.</li>
+</ul>
+<p>The design is most reliably found by looking closely: a spectrometer or a gas analyzer on the right encounter, a xenobiologist, an engineer or a pilot on another. One encounter gives a complete cannon outright, to a crew that answered an earlier one and has since met pirates.</p>
 
 <!-- ═══════════════════════════════════════════════════════════════ -->
 <h2 id="eng-scoring">How a run is scored and ended</h2>
@@ -1557,7 +1606,7 @@ flowchart LR
 
 
 <footer style="margin-top:64px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px">
-  Trans-plant manual · generated from the game at <code>daabbe6</code> on 2026-12-28.
+  Trans-plant manual · generated from the game at <code>0f9fb66</code> on 2026-12-30.
 </footer>
 
 </div>

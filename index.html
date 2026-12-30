@@ -6078,7 +6078,7 @@ function renderOutcomeView(outcome, src) {
   // A hidden find that happened (ruling 153; applyOutcomeEffects → landHiddenFind):
   // its telling in place of the outcome's, or after it; its line; its card.
   const find = STATE.findNote;
-  let bodyText = interpolateGunTokens(interpolateCostTokens(interpolateStowawayTokens(interpolateNpcTokens((find && find.replace) || outcome.body || outcome.narrative || '...', STATE.npcCtx)), src || outcome));
+  let bodyText = interpolateGunTokens(interpolateCostTokens(interpolateStowawayTokens(interpolateNpcTokens((find && find.replace) || outcome.body || outcome.narrative || '...', STATE.npcCtx)), src || outcome), find && find.armed);
   if (find && find.add) bodyText += '\n\n' + find.add;
   // A lethal outcome the medic/medkit turned into an injury still reads
   // as a death in authored text — say what actually happened.
@@ -6142,9 +6142,9 @@ function makeFindCard(card) {
 }
 // {our.guns}: what the ship is armed with, as a stranger would put it
 // (ruling 153: The Third Pulse). Only outcome bodies carry it.
-function interpolateGunTokens(text) {
+function interpolateGunTokens(text, armed) {
   if (!text || !text.includes('{our.guns}')) return text;
-  const w = equippedWeapon();
+  const w = armed || equippedWeapon();
   return text.replaceAll('{our.guns}', w.kind === 'pulse' ? 'only a small agricultural laser'
     : w.kind === 'twin' ? 'only a pair of small agricultural lasers'
     : 'a copy of one of their own tools that somebody built from a description');
@@ -7644,6 +7644,7 @@ function settleHiddenFind(f) {
 // and what the outcome view will add (STATE.findNote: text, line, card).
 function landHiddenFind(find) {
   const f = find.f, t = find.text;
+  const armed = equippedWeapon(); // before anything is given: what the ship was carrying when it asked
   let card = null;
   if (!find.real) {
     const got = grantMaterials(FIND_INSTEAD[f.kind]).got.exotic || 0;
@@ -7657,7 +7658,7 @@ function landHiddenFind(find) {
   }
   if (card) window.pushCruiseLog('◆ ' + card.title + ': ' + card.lines.map(l => l.replace(/\.$/, '')).join('. ') + '.');
   const ai = t.ai && t.ai[STATE.activeAI];
-  STATE.findNote = { replace: t.replace_body || null, add: [t.body, ai].filter(Boolean).join('\n\n') || null, line: t.line || null, card };
+  STATE.findNote = { replace: t.replace_body || null, add: [t.body, ai].filter(Boolean).join('\n\n') || null, line: t.line || null, card, armed };
 }
 
 function applyOutcomeEffects(o) {
