@@ -1,0 +1,16 @@
+# Bounty Board — Phase F validation
+
+Review-only candidate `5aa33959c87550341233bb95d0b90bd4bda09e3d`. Standalone HTML 9,728,504 bytes. Blob `a6469bae4e06c81c0770a771e2334d45f3b6ef3f` matches the response from the [pinned preview](https://raw.githack.com/InterstellarHarvest/Trans-plant/5aa33959c87550341233bb95d0b90bd4bda09e3d/review/Bounty-Board.html). The host can show an external-content notice first. Select Open the page. Browser storage is local to each origin.
+
+## Evidence
+
+- Chromium 143 and Firefox 153, headless. Local file and pinned browser preview both loaded the 70 portrait and ship sheets. Compared every paper canvas pixel-for-pixel via its encoded canvas with an independently cropped idle image. All 35 matched in each browser on both paths. No reported console or script errors in the passing flows.
+- Checked every registered pair against the Phase C roster, register, existing PNG bytes and gun manifest. Approval metadata is the only roster change. All 35 captain names, ship names, portrait paths and ship paths are unique in their respective fields. Every ship has the correct frame dimensions, effect, firing pattern, interval, origin count and full 60-frame tracking for each of 81 origins. Verified the timing expressions for 12 fps and the 500/1,500 ms communications loop. No ship or NPC art changes.
+- On both paths checked the 35 sealed files, partial and full samples, all 35 dossier layouts, dual badges, live discovery, negotiated settlement, staged capture and destruction over three voyages, 160g cumulative bounty excluding wreckage, reload, cancel/reset isolation, board/menu/log routes and prior-contact recognition.
+- Local checks covered one/two/three notices, hover held over a second, mouse inspection, Escape and arrow/Enter input, 2× enlargement, reduced viewport fit, all 35 detail and Comms layouts and surrender eligibility. Inspected native 960×640 board, active and captured states, and Bounties log visually.
+- Played the three pilot paths locally in both browsers. Covered second-acceptance lockout, abandonment, tracked interception, search, expiration, ordinary event resumption, returning to the same local stock, shopping, Lunar final reservation, final delivery without a warrant, and a completed delivery in Voyage Records. Exercised a black-market discharge, damage before automatic fallback, defense, combat exit and local settlement. Reloaded during travel, after a shot and after a paid result. The receipt stayed paid once.
+- For a lightweight memory check Chromium reported 4,470,136 then 4,488,256 bytes of used JavaScript heap after two consecutive passes through all 35 detail views and board returns with collection between readings. This excludes decoded image/GPU memory. No sustained frame-rate benchmark or device certification.
+
+## Integration limits
+
+The viewer uses a shortened map, simulated daily costs and station stock, isolated browser persistence, forced outcomes for repeatable record examples and an adapted combat presentation. Natural encounters and the actual game menu, saves, economy and PR #13 combat have not been integrated or exercised by this review. No production regression suite or balance simulation was run. See [Integration.md](Integration.md) for production acceptance checks and open decisions.

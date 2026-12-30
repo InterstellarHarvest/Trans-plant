@@ -1,6 +1,6 @@
-# Bounty Board • proposed pairing register
+# Bounty Board • approved pairing register
 
-Based on main c89ef4325. Read each row as a stable file code, portrait number and ship number within the same species. See [all pairs](Pairings.png). Only the three bold ship assignments have pilot copy. The rest remain proposals.
+Based on main c89ef4325. Read each row as a stable file code, portrait number and ship number within the same species. See [all pairs](Pairings.png). All 35 assignments and warrants are approved. The three bold names identify the first visual pilot. Roster.json is authoritative.
 
 The two paths relative to resources/sprites are npc/pirate/{species}/{P}/spritesheet.png and backgrounds/ship_exterior/pirate/{species}/{S}/spritesheet.png. Species keys are lowercase. The gun manifest pirate_gun_motion.json in ship_exterior holds exact coordinates and per-frame tracks. The table gives frame-zero origins in native pixels. All 35 sets of tracks span 60 frames. Sheet bytes match the approved Player Weapon FX viewer at 4e6aaac8, including Double Cross, Red Letter and Undertow. Display names follow its ship keys with title case.
 
@@ -46,4 +46,4 @@ SceneArt uses (295,1) for 96px idle, then the 3 by 3 talking block for speech (5
 
 Pairing cues include the matching epaulettes and broadside silhouette of Five Bells, twin heads and paired missile banks of Firing Order, the tentacles of Short Fuse, the finned profile of Barbed Reply and the amethyst of Splinter. Double Cross is reptile S2 with one origin.
 
-Balance remains open. Fuel cells list at 12g for 15 fuel and hull patches at 15g before discounts. Market buy modifiers can stack. The pilot displays provisional gross payouts only. No journey costs or salvage are simulated. Combat, map and lifetime records follow visual approval.
+See [Integration.md](Integration.md) for final review status, economy recommendations and implementation boundaries.
