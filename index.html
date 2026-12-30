@@ -1827,11 +1827,12 @@ async function loadAllModules() {
   const keys = Object.keys(MODULE_PATHS);
   status.textContent = `Fetching ${keys.length} modules...`;
   try {
-    // The station exteriors' manifest (scene_art.js) loads alongside the
-    // modules, so it is in hand before any map is made or restored. Its
-    // absence never blocks the game. Nothing is awaited between filling
-    // MOD and indexing the events below.
-    const [results] = await Promise.all([Promise.all(keys.map(k => loadJSON(MODULE_PATHS[k]))), SceneArt.loadStationManifest()]);
+    // The station exteriors' manifest (scene_art.js) and the pirate
+    // ships' gun tracks (combat.js) load alongside the modules, so both
+    // are in hand before any map is made or restored and no fight ever
+    // waits on the network. The absence of either never blocks the game.
+    // Nothing is awaited between filling MOD and indexing the events below.
+    const [results] = await Promise.all([Promise.all(keys.map(k => loadJSON(MODULE_PATHS[k]))), SceneArt.loadStationManifest(), loadPirateGuns()]);
     keys.forEach((k, i) => { MOD[k] = results[i]; });
 
     // items.json contains { _section: ... } annotation objects with no id.
