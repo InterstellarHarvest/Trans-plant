@@ -49,16 +49,25 @@
 
   /* Gameplay timers for this fight only: a load or abort bumps
      COMBAT.fight so a stale shot / victory / defeat can't resolve into
-     the next run, and the chain waits while the pause menu is open. */
+     the next run. Time under the pause menu does not count: the wait is
+     taken in slices of a tenth of a second, and a slice that ends on a
+     pause is waited again once it lifts — so a volley paused in flight
+     still lands as its last shot arrives, and a paused break-up or
+     blackout plays out in full (ruling 152: the effects hold under a
+     pause, combat.js combatFxLoop). Returns a handle for cancelLater. */
   function later(fn, ms) {
-    const fight = COMBAT.fight;
-    const run = () => {
-      if (fight !== COMBAT.fight) return;
-      if (PauseBus.paused) return setTimeout(run, 150);
-      fn();
-    };
-    return setTimeout(run, ms);
+    const fight = COMBAT.fight, h = { off: false };
+    let left = ms;
+    const step = slice => setTimeout(() => {
+      if (h.off || fight !== COMBAT.fight) return;
+      if (PauseBus.paused) return void setTimeout(() => step(0), 150);
+      left -= slice;
+      if (left > 0) step(Math.min(left, 100)); else fn();
+    }, slice);
+    step(Math.min(Math.max(ms, 0), 100));
+    return h;
   }
+  function cancelLater(h) { if (h) h.off = true; }
   // A reload mid-fight settles as ATTEMPT ESCAPE played out (owner ruling
   // 53; index.html loadRun → settleCombatBreakOff): the save carries what
   // that needs — the hull and morale as they stand, and the enemy's real
@@ -638,9 +647,12 @@
       scale: snap(r.width / w / s),
     };
   }
-  // This turn's volley. Returns the ms until it lands, or null when the
-  // ship has no usable gun data (the caller fires the plain beam).
-  function fireEnemyGuns() {
+  // This turn's volley. will: what it is going to come to ({ kind, heavy,
+  // bad }: enemyTurn's forecast, nothing settled), which decides where the
+  // shots are headed (CombatFX.volley: the foot of the window, the shield,
+  // REX's intercept, or wide). Returns the ms until it lands, or null
+  // when the ship has no usable gun data (the caller fires the plain beam).
+  function fireEnemyGuns(will) {
     const guns = enemyGuns();
     if (!guns) return null;
     const { ship } = guns, n = ship.tracks.length, fire = ship.fire, fx = GUN_EFFECTS[fire.effect];
@@ -649,27 +661,28 @@
     const plan = (fire.pattern === 'alternate' || n === 1)
       ? [{ g: turn % n, delay: 0 }]
       : ship.tracks.map((_, g) => ({ g, delay: fire.pattern === 'sequence' ? fire.intervalMs * g : 0 }));
-    for (const part of plan) {
-      const shot = { fight: COMBAT.fight, el: guns.el, url: guns.url, ship, g: part.g, n, life: -part.delay, ttl: fx.ms, draw: fx.draw, palette: fire.palette, at: null };
-      if (!muzzlePoint(shot)) return null; // nothing was queued: the first shot decides
-      FX.shots.push(shot);
-    }
+    const shots = plan.map((part, vi) => ({ fight: COMBAT.fight, el: guns.el, url: guns.url, ship, g: part.g, n, vi, life: -part.delay, ttl: fx.ms, draw: fx.draw, palette: fire.palette, at: null }));
+    if (!muzzlePoint(shots[0])) return null; // nothing is queued: the first shot decides
+    const to = CombatFX.volley(Object.assign({ serial: turn, shots: plan.map(part => ({ g: part.g, hit: part.delay + fx.ms * fx.hit })) }, will));
+    shots.forEach((shot, vi) => { shot.hx = to[vi].x; shot.hy = to[vi].y; shot.tail = contactTail(will); FX.shots.push(shot); });
     COMBAT.gunTurn = turn + 1; // a volley was fired: an alternating ship moves on to its next gun
     return plan[plan.length - 1].delay + Math.round(fx.ms * fx.hit);
   }
+  // A shot met by the shield or by REX stays listed after its beam is
+  // spent, for as long as its interception plays in the window.
+  function contactTail(will) { return will.kind === 'shield' || will.kind === 'rex' ? CombatFX.CONTACT_TAIL * 1000 : 0; }
   function clearEnemyShots() { FX.shots.length = 0; }
   /* One shot of a volley — the approved effects (the pirate laser
-     reference's drawBeam), drawn in whole canvas pixels. t: 0 → 1 over
-     the shot's life. The beam runs from the muzzle to a point below the
-     window (the canvas is clipped to the window, so it leaves through
-     the bottom edge, towards us), each gun to its own point: one gun
-     57% across, several spread from 37% to 63% in gun order. u, the
-     drawing unit, follows the scale the ship is shown at. */
+     reference's drawBeam; the Combat FX reference's incomingBeam, the
+     same drawing with the far end given), drawn in whole canvas pixels.
+     t: 0 → 1 over the shot's life. The beam runs from the muzzle to where
+     the shot is headed (shot.hx, shot.hy: CombatFX.volley), and its head
+     arrives there as the shot lands. u, the drawing unit, follows the
+     scale the ship is shown at. */
   function drawEnemyShot(ctx, shot, at, t) {
     const [outer, mid, core] = shot.palette;
     const x = Math.floor(at.x), y = Math.floor(at.y);
-    const hx = WIN.left + (WIN.right - WIN.left) * (shot.n === 1 ? 0.57 : 0.37 + 0.26 * shot.g / (shot.n - 1));
-    const hy = WIN.bottom + 24;
+    const hx = shot.hx, hy = shot.hy;
     const dx = hx - x, dy = hy - y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
     const u = Math.max(2, Math.round(at.scale * 0.62));
     function box(a, b, r, c) { const w = Math.max(1, Math.round(u * r)); ctx.fillStyle = c; ctx.fillRect(Math.round(a - w / 2), Math.round(b - w / 2), w, w); }
@@ -756,10 +769,12 @@
       const shot = FX.shots[i];
       const waiting = shot.life < 0;
       shot.life += dt;
-      const at = (shot.fight === COMBAT.fight && COMBAT.active && !(waiting && COMBAT.state === 'END')) ? muzzlePoint(shot) : null;
-      if (!at || shot.life > shot.ttl) { FX.shots.splice(i--, 1); continue; }
-      shot.at = at;
-      if (shot.life >= 0) drawEnemyShot(ctx, shot, at, shot.life / shot.ttl);
+      const live = shot.fight === COMBAT.fight && COMBAT.active && !(waiting && COMBAT.state === 'END');
+      const beam = live && shot.life <= shot.ttl && !shot.plain;
+      const at = beam ? muzzlePoint(shot) : null;
+      if (!live || (beam && !at) || shot.life > shot.ttl + (shot.tail || 0)) { FX.shots.splice(i--, 1); continue; }
+      if (beam) { shot.at = at; if (shot.life >= 0) drawEnemyShot(ctx, shot, at, shot.life / shot.ttl); }
+      CombatFX.contact(ctx, shot.vi); // the shield's face or REX's interceptors, where this shot is stopped
     }
   }
   function spawnMissPopup(text) {
@@ -853,6 +868,7 @@
     const sprite = document.getElementById('enc-backdrop-sprite');
     const subject = document.getElementById('enc-subject');
     const namePlate = document.getElementById('enc-subject-name');
+    CombatFX.shipGone(); // no smoke or fire hangs where a ship has jumped
     if (sprite) sprite.classList.add('combat-ftl-vanish');
     if (subject) subject.classList.add('combat-ftl-vanish');
     if (namePlate) namePlate.classList.add('combat-ftl-vanish');
@@ -900,22 +916,37 @@
   // Destruction beat shared by a kill shot and FINISH THEM (demo
   // D:5985-5996, 6036-6059): rattle 380ms, then particles + the ship
   // fading out + the captain's CRT-off.
+  // Ruling 152: the ship itself comes apart (combat_fx.js kill → rupture,
+  // shockwave, its own frame in turning pieces, the species' debris, the
+  // wreck left drifting), their captain's feed dying as it breaks (380ms
+  // in). Returns true when that played. A ship whose hull cannot be
+  // drawn on (no motion data, an unreadable sheet) gets the old beat
+  // instead: rattle, particle scatter, fade.
   function destroyEnemyShip() {
+    const sp = document.getElementById('enc-backdrop-sprite');
+    const blow = COMBAT._blow; COMBAT._blow = null;
+    if (CombatFX.kill({ event: blow })) {
+      sp.classList.remove('combat-low-hp', 'combat-shake', 'combat-hit');
+      later(triggerCaptainCrtOff, 380);
+      return true;
+    }
     preExplosionShake();
     later(() => {
       spawnDestructionParticles();
-      const sp = document.getElementById('enc-backdrop-sprite');
       sp.classList.remove('combat-pre-explode', 'combat-low-hp', 'combat-shake', 'combat-hit');
       sp.style.transition = 'opacity 0.30s ease';
       sp.style.opacity = '0';
       triggerCaptainCrtOff();
     }, 380);
+    return false;
   }
   let _fxLastTs = 0;
   function combatFxLoop(ts) {
     const fxCanvas = document.getElementById('combat-fx-canvas');
     const cursorCanvas = document.getElementById('combat-cursor-canvas');
-    if (!fxCanvas || !cursorCanvas || !COMBAT.active && !FX.beams.length && !FX.particles.length && !FX.sparks.length) { FX.shots.length = 0; FX.running = false; return; }
+    // Runs on after the fight for as long as something of it is on screen:
+    // a wreck drifting behind the result, a bridge still on emergency power.
+    if (!fxCanvas || !cursorCanvas || !COMBAT.active && !FX.beams.length && !FX.particles.length && !FX.sparks.length && !CombatFX.busy()) { FX.shots.length = 0; FX.running = false; return; }
     if (PauseBus.paused) { _fxLastTs = ts; requestAnimationFrame(combatFxLoop); return; }
     const fxCtx = fxCanvas.getContext('2d');
     const cursorCtx = cursorCanvas.getContext('2d');
@@ -923,6 +954,12 @@
     const dt = Math.min(48, since);
     _fxLastTs = ts;
     fxCtx.clearRect(0, 0, 960, 640);
+    // Their hull first (scorch, smoke, fire, impacts, the wreck: combat_fx.js),
+    // so every beam crosses in front of it. On the clock the hits are timed by.
+    CombatFX.frame(fxCtx, Math.min(250, since), {
+      enemyPct: COMBAT.enemy.hullMax ? 100 * COMBAT.enemy.hull / COMBAT.enemy.hullMax : 100,
+      ourPct: COMBAT.player.hullMax ? 100 * COMBAT.player.hull / COMBAT.player.hullMax : 100,
+    });
 
     for (let i = FX.beams.length - 1; i >= 0; i--) {
       const b = FX.beams[i];
@@ -981,6 +1018,8 @@
       if (s.life >= s.ttl) FX.sparks.splice(i, 1);
     }
 
+    CombatFX.finish(); // our bridge: sparks at the glass, the vignette, emergency lighting, the blackout
+
     cursorCtx.clearRect(0, 0, 960, 640);
     if (COMBAT.state === 'TARGETING' && FX.mouseInside) drawCombatCrosshair(cursorCtx, FX.mouseX, FX.mouseY);
 
@@ -988,6 +1027,7 @@
   }
   function startCombatFx() {
     FX.beams.length = 0; FX.shots.length = 0; FX.particles.length = 0; FX.sparks.length = 0;
+    CombatFX.begin(COMBAT.fight);
     if (!FX.running) { FX.running = true; _fxLastTs = 0; requestAnimationFrame(combatFxLoop); }
   }
   function drawCombatCrosshair(ctx, x, y) {
@@ -1111,10 +1151,16 @@
       dmg = Math.round(dmg * dmgMul);
       const isCrit = Math.random() < critChance();
       if (isCrit) dmg = Math.round(dmg * COMBAT_CONFIG.crit_damage_mul);
-      applyEnemyDamage(dmg);
+      // The blow lands where it was aimed: on the hull pixel under the aim
+      // point, or the nearest one to it (combat_fx.js: impact, scorch mark).
+      const blow = CombatFX.hullHit({ x: ex, y: ey, amount: dmg, crit: isCrit });
+      COMBAT._blow = blow ? blow.event : null;
+      applyEnemyDamage(dmg, !!blow);
       bumpMorale(isCrit ? 2 : 1);
+      // One number for the hit, above the blow (and above every effect).
       const fc = enemyShipCenter();
-      spawnDamageFloater(dmg, fc.x, fc.y - 28, isCrit ? 'crit' : 'normal');
+      if (blow) spawnDamageFloater(dmg, blow.x, blow.y - 11 * blow.scale - 16, isCrit ? 'crit' : 'normal');
+      else spawnDamageFloater(dmg, fc.x, fc.y - 28, isCrit ? 'crit' : 'normal');
       setNarrCombat('COMBAT LOG', combatLine('player_fires'),
         `${isCrit ? 'CRITICAL HIT — e' : 'E'}nemy hull -${dmg}. Theirs: ${Math.max(0, COMBAT.enemy.hull)}/${COMBAT.enemy.hullMax}.`); // their hull, never read as ours
       if (!COMBAT.enemy.alive) { onEnemyDestroyed(); return; }
@@ -1180,7 +1226,7 @@
     later(enemyTurn, 700);
   }
   function abortFtl() {
-    if (COMBAT._ftlTickTimer) { clearTimeout(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
+    if (COMBAT._ftlTickTimer) { cancelLater(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
     COMBAT.state = 'PLAYER_TURN';
     COMBAT.ftlCharge = -1;
     fxScreen().classList.remove('combat-ftl-charging');
@@ -1310,20 +1356,29 @@
       if (Math.random() < ftlMissRate()) { dmg = 0; ftlMiss = true; }
     }
 
+    // What this volley is going to come to, by the rules below, read
+    // without settling any of it (nothing is spent until it lands): it
+    // decides where the shots are SEEN to go — into the bridge, onto the
+    // shield, into REX's interceptors, or wide.
+    const dealtIfHit = Math.max(1, Math.round(dmg));
+    const kind = dodgedFull ? 'dodge' : ftlMiss ? 'miss' : dmg <= 0 ? 'none'
+      : (COMBAT.shieldArmed && !COMBAT.rexShield) ? 'shield' : COMBAT.rexShield ? 'rex'
+      : STATE.flags.has('emergency_patch_armed') ? 'patch' : 'hit';
+    const will = { kind, heavy: kind === 'hit' && dealtIfHit > COMBAT.player.hullMax * 0.15, bad: kind === 'hit' && COMBAT.player.hull - dealtIfHit <= 0 };
+
     // Their volley, from the ship's own guns (fireEnemyGuns): one attack,
     // already rolled above, however many guns show it. It lands when the
-    // last shot arrives. A ship with no gun data fires the plain beam:
-    // enemy ship center → random point on the bridge window's bottom
-    // edge, heading "toward us" (demo canon), landing after 320ms.
-    let landsIn = fireEnemyGuns();
+    // last shot arrives. A ship with no gun data fires the plain beam from
+    // its centre, landing after 320ms.
+    let landsIn = fireEnemyGuns(will);
     if (landsIn == null) {
       landsIn = 320;
+      const serial = COMBAT.gunTurn || 0;
+      COMBAT.gunTurn = serial + 1;
+      const to = CombatFX.volley(Object.assign({ serial, shots: [{ g: 0, hit: 320 }] }, will))[0];
       const ecFire = enemyShipCenter();
-      spawnBeam({
-        side: 'enemy', sx: ecFire.x, sy: ecFire.y,
-        ex: WIN.left + 80 + Math.random() * (WIN.right - WIN.left - 160),
-        ey: WIN.bottom,
-      });
+      spawnBeam({ side: 'enemy', sx: ecFire.x, sy: ecFire.y, ex: to.x, ey: to.y });
+      FX.shots.push({ fight: COMBAT.fight, plain: true, vi: 0, life: 0, ttl: 320, tail: contactTail(will) });
     }
 
     later(() => {
@@ -1337,16 +1392,20 @@
         setAiCombat(combatLine('player_dodge_full'));
         bumpMorale(2);
         COMBAT._narrPrefix = null;
+        CombatFX.landed('dodge');
       } else if (ftlMiss) {
+        CombatFX.landed('miss');
         spawnMissPopup('MISS!');
         setNarrCombat('COMBAT LOG', pfx + combatLine('enemy_fires'), 'Shot went wide — drive spool perturbing their lock.');
         setAiCombat('Their shot missed. The drive is making us hard to track.');
         COMBAT._narrPrefix = null;
       } else if (dmg <= 0) {
+        CombatFX.landed('none');
         setNarrCombat('COMBAT LOG', pfx + combatLine('enemy_fires'), 'No effective damage.');
         COMBAT._narrPrefix = null;
       } else if (COMBAT.shieldArmed && !COMBAT.rexShield) {
         COMBAT.shieldArmed = false;
+        CombatFX.landed('shield');
         spawnMissPopup('BLOCKED');
         setNarrCombat('COMBAT LOG', pfx + combatLine('enemy_fires'), 'The shield module takes the shot and gives it back as light. Hull untouched.');
         setAiCombat('Shield held. It will not hold again this fight.');
@@ -1356,6 +1415,7 @@
         // REX's passive (ai_companions combat_bonus — "an extra life"):
         // the first hit of every fight lands on point-defense instead.
         COMBAT.rexShield = false;
+        CombatFX.landed('rex');
         spawnMissPopup('BLOCKED');
         setNarrCombat('COMBAT LOG', pfx + combatLine('enemy_fires'), 'REX’s point-defense eats the shot. Hull untouched. Once.');
         setAiCombat('Point-defense engaged. That was the free one. Do not get comfortable.');
@@ -1364,6 +1424,7 @@
         // Emergency Patch (engineer active skill): one hull damage event
         // absorbed — in a fight, that's one landed hit.
         STATE.flags.delete('emergency_patch_armed');
+        CombatFX.landed('patch');
         spawnMissPopup('PATCHED');
         setNarrCombat('COMBAT LOG', pfx + combatLine('enemy_fires'), 'The emergency patch takes the hit and does not survive it. Hull untouched.');
         COMBAT._narrPrefix = null;
@@ -1375,6 +1436,8 @@
         COMBAT._narrPrefix = null;
         const heavyHit = dealt > COMBAT.player.hullMax * 0.15;
         bumpMorale(heavyHit ? -2 : -1);
+        // The bridge takes it, once for the whole volley: harder for a heavy hit, and a hull at nothing fails the power.
+        CombatFX.landed('hit', { heavy: heavyHit, bad: COMBAT.player.hull <= 0 });
       }
       if (COMBAT.player.hull <= 0) { onPlayerDefeat(); return; }
       advanceFtlIfNeeded();
@@ -1403,7 +1466,7 @@
   // telegraph first (cyan hull glow + converging particles, 1000ms,
   // demo D:5745-5764), then the shared vanish/flash/empty-bridge beat.
   function enemyRetreats() {
-    if (COMBAT._ftlTickTimer) { clearTimeout(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
+    if (COMBAT._ftlTickTimer) { cancelLater(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
     COMBAT.state = 'END';
     decided({ outcome: 'enemy_retreat' });
     hideTurnIndicator();
@@ -1435,7 +1498,7 @@
       decided({ outcome: 'escape', fuelCost: 15 });
       fxScreen().classList.add('combat-ended');
       hideTurnIndicator();
-      if (COMBAT._ftlTickTimer) { clearTimeout(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
+      if (COMBAT._ftlTickTimer) { cancelLater(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
       // Beat so the enemy's final shot can be read (demo 800ms), then
       // vanish + flash + ~3s hold. The action column fades out now and
       // stays out through the hold (renderCombatActions END branch).
@@ -1446,36 +1509,37 @@
   }
 
   /* ── Damage / morale ────────────────────────────────────────── */
-  function applyEnemyDamage(amount) {
+  // drawn: combat_fx.js is showing this blow on their hull (ruling 152:
+  // the flash, the recoil, the scorch mark; smoke from 75% hull, arcing
+  // from 55%, fire from 35% — the failing hull IS the telegraph now).
+  function applyEnemyDamage(amount, drawn) {
     COMBAT.enemy.hull = clamp(COMBAT.enemy.hull - amount, 0, COMBAT.enemy.hullMax);
-    // Their ship AND their captain take the hit (demo applyEnemyDamage):
-    // red flash 150ms + shake on the viewport sprite, the same flinch on
-    // the captain's head (scene_art subjectFX). Both self-clear, so the
-    // ship's idle bob resumes once the shake has played.
+    // Their captain takes the hit with their ship: the flinch on the
+    // talking head (scene_art subjectFX), self-clearing.
     SceneArt.subjectFX('hit');
     const sp = document.getElementById('enc-backdrop-sprite');
-    sp.classList.add('combat-hit');
-    setTimeout(() => sp.classList.remove('combat-hit'), 150);
-    sp.classList.remove('combat-shake'); void sp.offsetWidth; sp.classList.add('combat-shake');
-    clearTimeout(sp._shakeT);
-    sp._shakeT = setTimeout(() => sp.classList.remove('combat-shake'), 420);
-    // Low-HP red glow — telegraphs the surrender/critical zone (≤35%,
-    // demo D:5826-5828).
-    const ratio = COMBAT.enemy.hull / COMBAT.enemy.hullMax;
-    sp.classList.toggle('combat-low-hp', ratio > 0 && ratio <= 0.35);
+    if (drawn) sp.classList.remove('combat-low-hp');
+    else {
+      // A hull that cannot be drawn on: the old red flash 150ms + shake on
+      // the viewport sprite, and the low-HP red glow at ≤35% (demo D:5826-5828).
+      sp.classList.add('combat-hit');
+      setTimeout(() => sp.classList.remove('combat-hit'), 150);
+      sp.classList.remove('combat-shake'); void sp.offsetWidth; sp.classList.add('combat-shake');
+      clearTimeout(sp._shakeT);
+      sp._shakeT = setTimeout(() => sp.classList.remove('combat-shake'), 420);
+      const ratio = COMBAT.enemy.hull / COMBAT.enemy.hullMax;
+      sp.classList.toggle('combat-low-hp', ratio > 0 && ratio <= 0.35);
+    }
     if (COMBAT.enemy.hull <= 0) COMBAT.enemy.alive = false;
     renderCombatHud();
   }
   function applyPlayerDamage(amount) {
     COMBAT.player.hull = clamp(COMBAT.player.hull - amount, 0, COMBAT.player.hullMax);
     saveFightPoint();
-    // Full-screen shake + red hull vignette + damage floater over the
-    // HULL bar (demo canon).
+    // The damage number over the HULL bar: the whole volley's damage, once.
+    // The shake, the vignette and the bridge's distress are combat_fx.js's,
+    // started by the CombatFX.landed that follows (ruling 152).
     const screen = fxScreen();
-    screen.classList.remove('combat-vignette'); void screen.offsetWidth; screen.classList.add('combat-vignette');
-    document.body.classList.remove('combat-screen-shake'); void document.body.offsetWidth; document.body.classList.add('combat-screen-shake');
-    setTimeout(() => document.body.classList.remove('combat-screen-shake'), 410);
-    setTimeout(() => screen.classList.remove('combat-vignette'), 610);
     const hullRow = document.querySelector('.combat-hpbars .row:first-child');
     if (hullRow) {
       const sr = screen.getBoundingClientRect();
@@ -1549,8 +1613,8 @@
     endCombatToOutcome({ outcome: 'victory_surrendered' });
   }
   // FINISH THEM — the surrendered ship is destroyed on screen like any
-  // kill (demo D:6036-6059): red alert off at once, actions fade out,
-  // rattle → particles → ship fade → CRT-off, end card at 1500ms.
+  // kill (demo D:6036-6059; ruling 152 for how it breaks up): red alert
+  // off at once, actions fade out, the destruction, end card at 2200ms.
   function finishSurrendered() {
     if (!COMBAT.active || COMBAT.state !== 'SURRENDER_DECISION') return;
     COMBAT.state = 'END';
@@ -1564,8 +1628,10 @@
     setAiCombat(combatLine('surrender_refused'));
     setNarrCombat('SURRENDER REFUSED', combatLine('surrender_refused'), crewMo ? 'Full loot recovered. Morale -10. The crew witnessed it.' : 'Full loot recovered. Nobody aboard to witness it but you.');
     renderCombatHud();
-    destroyEnemyShip();
-    later(() => endCombatToOutcome({ outcome: 'victory_executed' }), 1500);
+    COMBAT._blow = null; // no shot: the ship simply comes apart
+    // The break-up is watched through (as after a kill shot) before the card.
+    const shown = destroyEnemyShip();
+    later(() => endCombatToOutcome({ outcome: 'victory_executed' }), shown ? 2200 : 1500);
   }
   /* Defeat casualties — demo rule (owner ruling 2026-10-11; demo
      D:6069-6099). Death is rare, injury the norm:
@@ -1615,7 +1681,9 @@
     setNarrCombat('LIMPING AWAY', combatLine('player_defeated'),
       `Hull set to 1. ${cargoLossText(cargoLoss)}.${cas.died || cas.injured ? ' Casualty reports coming in.' : ' All crew accounted for.'}`);
     renderCombatHud();
-    later(() => endCombatToOutcome({ outcome: 'defeated', cargoLoss, crewDied: cas.died, crewInjured: cas.injured }), 800);
+    // The bridge loses power, goes dark and comes back on emergency lighting
+    // (combat_fx.js, ruling 152: 1.82s); the LIMP AWAY card arrives as it does.
+    later(() => endCombatToOutcome({ outcome: 'defeated', cargoLoss, crewDied: cas.died, crewInjured: cas.injured }), 1850);
   }
   /* Which cargo a defeat costs: pct% of the removable items (rounded —
      an upgrade the hold needs to fit its load never goes; removeRandomItem
@@ -2031,11 +2099,12 @@
     // a double-clicked choice) must not apply a second outcome.
     if (COMBAT._resolved) return;
     COMBAT._resolved = true;
-    if (COMBAT._ftlTickTimer) { clearTimeout(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
+    if (COMBAT._ftlTickTimer) { cancelLater(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
     COMBAT.state = 'END';
     COMBAT.active = false;
     COMBAT._firing = false;
     clearEnemyShots();
+    CombatFX.carded(); // a wreck, a dark bridge stay behind the card; the power-failure notice does not
 
     const scr = document.getElementById('screen-encounter');
     scr.classList.remove('combat-mode', 'combat-targeting', 'combat-vignette', 'combat-ftl-charging');
@@ -2188,10 +2257,11 @@
   // and strip its chrome without resolving an outcome into the run being
   // replaced (it used to bleed into the next ordinary event).
   function abortCombat() {
-    if (COMBAT._ftlTickTimer) { clearTimeout(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
+    if (COMBAT._ftlTickTimer) { cancelLater(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
     COMBAT.active = false; COMBAT.state = 'END'; COMBAT._firing = false; COMBAT._dissolving = false;
     COMBAT._resolved = true; COMBAT.fight = (COMBAT.fight || 0) + 1; // pending timers stand down
     clearEnemyShots();
+    CombatFX.clear();
     const scr = document.getElementById('screen-encounter');
     scr.classList.remove('combat-mode', 'combat-targeting', 'combat-vignette', 'combat-ftl-charging', 'combat-ended', 'hostile-gone');
     document.getElementById('enc-choices').classList.remove('combat-actions', 'combat-locked', 'combat-fade-in', 'combat-fade-out');
@@ -2286,6 +2356,7 @@
     COMBAT.evadingNextHit = false;
     COMBAT.identifiedByXeno = flagBonus('identify_enemy');
     COMBAT._firing = false;
+    COMBAT._blow = null;
     COMBAT._narrPrefix = null;
     COMBAT._resolved = false;
     COMBAT.fight = (COMBAT.fight || 0) + 1;

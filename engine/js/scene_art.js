@@ -1244,6 +1244,7 @@
       const screen = document.getElementById('screen-encounter');
       if (screen) {
         screen.classList.remove('hostile-gone', 'combat-ended');
+        window.CombatFX.clear(); // the wreck, the scorch marks, a bridge on emergency power: gone with the fight's stage
         screen.querySelectorAll('.combat-ftl-flash').forEach(el => el.remove());
         window.hideCombatEndCard(); // combat parity: the end card never outlives its fight
       }
