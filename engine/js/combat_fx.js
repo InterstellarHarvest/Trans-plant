@@ -21,8 +21,8 @@
    so effects never touch the fight's rolls.
 
    Three layers, back to front:
-     #combat-fx-canvas       under the bridge art, seen through the
-                             window: hull damage, wreckage, the shield
+     #combat-fx-canvas       cut to the bridge art's window, so seen
+                             through it: hull damage, wreckage, the shield
                              and REX's interceptors (and combat.js's beams)
      #combat-cockpit-canvas  over the bridge art, under every panel:
                              sparks at the glass, the red vignette,
@@ -32,9 +32,10 @@
    Damage numbers are DOM (combat.js) and sit above all three.
 
    Hull damage is drawn in the ship's own native pixels (an offscreen
-   canvas at the ship's scale, copied up whole), and the scorch marks in
-   a canvas inside the ship's element, so both ride the ship through its
-   animation, a recoil and any scale. A mark follows the hull pixel it
+   canvas, copied up whole at the ship's scale, where the ship's element
+   is on that frame), the scorch marks cut to the hull of the frame on
+   screen, so both ride the ship through its animation, a recoil and
+   any scale. A mark follows the hull pixel it
    was made on through all 60 frames with the ship's motion data
    (sprites/backgrounds/ship_exterior/pirate_hull_motion.json, read once
    at boot; the file:// bundle carries it and the pirate sheets). The
@@ -282,15 +283,16 @@
     const k = sr.width / scr.offsetWidth;
     return { x: R((r.left - sr.left) / k), y: R((r.top - sr.top) / k), s: max(1, R(r.width / k / d.w)) };
   }
-  // The scorch marks and the hit flash: a canvas inside the ship's own element, one pixel per
-  // ship pixel, cut to the hull of the frame on screen.
-  function hullLayer(el, d) {
-    let cv = el.querySelector(':scope > canvas.combat-hull-layer');
-    if (!cv) { cv = surface(d.w, d.h); cv.className = 'combat-hull-layer'; el.appendChild(cv); }
-    if (cv.width !== d.w || cv.height !== d.h) { cv.width = d.w; cv.height = d.h; }
-    return cv;
+  // The scorch marks and the hit flash: an offscreen canvas, one pixel per ship pixel, cut to the hull of the
+  // frame on screen and laid over the ship in the window layer. (Never a canvas inside the ship's element: a
+  // canvas under the bridge art makes the browser composite the whole bridge apart, at twice the frame time.)
+  let marks = null;
+  function marksFor(d) {
+    if (!marks) marks = surface(d.w, d.h);
+    if (marks.width !== d.w || marks.height !== d.h) { marks.width = d.w; marks.height = d.h; marks._what = ''; }
+    return marks;
   }
-  function dropHullLayer() { document.querySelectorAll('#screen-encounter canvas.combat-hull-layer').forEach(n => n.remove()); }
+  function dropHullLayer() { if (marks) marks._what = ''; }
   function setRecoil(x, y) {
     const slot = $('enc-backdrop-sprite');
     if (!slot) return;
@@ -309,6 +311,8 @@
     }
     const last = fx.events[fx.events.length - 1], dt = last ? fx.now - last.t0 : 99;
     const pct = fx.enemyPct, alive = !(kill && z >= 0);
+    // An untouched hull: nothing to draw, nothing to measure.
+    if (alive && !kill && !fx.scars.length && !fx.events.length) { if (fx.drawn.hull) { setRecoil(0, 0); fx.drawn.hull = false; } return; }
     let box;
     if (alive) {
       frameNow = (+el.dataset.frame || 0) % 60;
@@ -337,27 +341,34 @@
       if (el && el.dataset.ship === d.url) frameNow = (+el.dataset.frame || 0) % 60;
     }
     place(box, d);
-    // The marks and the flash, in the ship's own element.
+    // The marks and the flash, cut to the hull. Painted afresh only when what they show changes (the ship's
+    // frame, the marks, how badly they glow, the flash).
+    let marked = null;
     if (alive) {
       const flash = kill || (dt >= 0 && dt < .105);
       if (fx.scars.length || flash) {
-        const cv = hullLayer(el, d), g = cv.getContext('2d');
-        g.clearRect(0, 0, d.w, d.h);
-        scarsOn(g, d, fx.scars, fx.now, pct, frameNow);
-        if (flash) { g.fillStyle = kill ? 'rgba(255,216,132,' + (.25 + dt + sin(dt * 55) * .2) + ')' : '#fff1be99'; g.fillRect(0, 0, d.w, d.h); }
-        g.globalCompositeOperation = 'destination-in'; drawFrame(g, d, frameNow, 0, 0); g.globalCompositeOperation = 'source-over';
-        cv._painted = true;
-      } else {
-        const cv = el.querySelector(':scope > canvas.combat-hull-layer');
-        if (cv && cv._painted) { cv.getContext('2d').clearRect(0, 0, d.w, d.h); cv._painted = false; }
+        const cv = marked = marksFor(d);
+        const fill = !flash ? '' : kill ? 'rgba(255,216,132,' + (.25 + dt + sin(dt * 55) * .2) + ')' : '#fff1be99';
+        let glow = 0; // which marks' embers are on their bright beat
+        if (pct <= 60) for (let n = 0; n < fx.scars.length; n++) if (sin(fx.now * 12 + n) > 0) glow |= 1 << n;
+        const what = frameNow + '|' + fx.scars.join() + '|' + (pct > 70 ? 2 : pct > 35 ? 3 : 4) + (pct > 60 ? 'a' : 'b') + glow + '|' + fill;
+        if (cv._what !== what) {
+          const g = cv.getContext('2d');
+          g.clearRect(0, 0, d.w, d.h);
+          scarsOn(g, d, fx.scars, fx.now, pct, frameNow);
+          if (flash) { g.fillStyle = fill; g.fillRect(0, 0, d.w, d.h); }
+          g.globalCompositeOperation = 'destination-in'; drawFrame(g, d, frameNow, 0, 0); g.globalCompositeOperation = 'source-over';
+          cv._what = what;
+        }
       }
     }
     // Smoke, fire, impacts, the wreck: native pixels, copied up at the ship's scale.
-    const busy = !alive || fx.scars.length || kill || fx.events.some(e => fx.now - e.t0 <= 1);
+    const busy = !alive || marked || fx.scars.length || kill || fx.events.some(e => fx.now - e.t0 <= 1);
     if (!busy) { fx.drawn.hull = true; return; }
     c.clearRect(0, 0, view.width, view.height);
     c.save();
     if (alive) {
+      if (marked) c.drawImage(marked, OX, OY); // on the hull, under the smoke and the sparks
       fx.scars.slice(0, 4).forEach((i, n) => fumes(i, n, fx.now, pct));
       if (kill) for (let j = 1; j <= 3; j++) { const p = pos(d.sites[j]); boom(p[0], p[1], dt - (j - 1) * .105, 6, j + 3); }
     } else {
@@ -535,7 +546,7 @@
     const el = $('enc-approach-sprite');
     if (el && el.dataset.ship) shipData(el.dataset.ship); // read the sheet now: the first hit is seconds away
   }
-  function clearCanvas(id) { const cv = $(id); if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
+  function clearCanvas(id) { const cv = $(id); if (cv) { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); cv.classList.remove('on'); } }
   // Everything off: a fight torn down, or the stage reset for a new event.
   function clear() {
     setRecoil(0, 0);
@@ -625,12 +636,14 @@
     if (cockpit && (live || fx.drawn.cockpit)) {
       bc = cockpit.getContext('2d'); bc.clearRect(0, 0, 960, 640);
       if (live) panels(A, z, fx.ourPct);
+      if (fx.drawn.cockpit !== live) cockpit.classList.toggle('on', live);
       fx.drawn.cockpit = live;
     }
     const lit = !!A && A.k === 'hit' && z >= 0 && (z < .7 || A.bad);
     if (over && (lit || fx.drawn.over)) {
       bc = over.getContext('2d'); bc.clearRect(0, 0, 960, 640);
       if (lit) feedback(A, z);
+      if (fx.drawn.over !== lit) over.classList.toggle('on', lit);
       fx.drawn.over = lit;
     }
   }

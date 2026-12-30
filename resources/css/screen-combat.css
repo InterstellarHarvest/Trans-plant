@@ -149,10 +149,18 @@
 .combat-hpbars .num { font-family: 'Press Start 2P', monospace; line-height: 1; font-size: 8px; color: #e8d8a0; letter-spacing: 0.5px; min-width: 32px; text-align: right; }
 
 /* ═══ Combat FX layers (combat.js + combat_fx.js, ruling 152) ═════════
-   Back to front: #combat-fx-canvas sits in the page under the bridge art
-   (no z-index: its place in the markup puts it between their ship and the
-   art, whose window frames it); #combat-cockpit-canvas over the art and
-   under every panel (the subject frame is 15, the log 20); the crosshair;
+   Back to front: #combat-fx-canvas, everything seen THROUGH the window,
+   cut to the bridge art's own window (166–795 × 98–490 with 12 px taken
+   off each corner — the art's alpha, measured; a 17 px rounding follows
+   those corners to within a pixel or two) so it reads as behind the
+   glass. It is drawn over the art, not under it, and nothing of a fight
+   is ever a canvas under the art: one there makes the browser composite
+   the whole bridge apart on every frame (an idle fight went from 17 ms a
+   frame to 32 in a headless Chromium; a polygon clip cost 3 ms more than
+   this rounded one). Then
+   #combat-cockpit-canvas, over the art (later in the markup, so over the
+   window layer too) and under every panel (the subject frame is 15, the
+   log 20); the crosshair;
    #combat-over-canvas over the panels (the HUD is 50) and under the end
    card (60). Damage numbers and popups are above them all (59). The fx,
    cockpit and over layers stay up after the fight (.combat-ended) so a
@@ -163,23 +171,19 @@
   display: none; pointer-events: none;
   image-rendering: pixelated; image-rendering: crisp-edges;
 }
+#combat-fx-canvas { z-index: 11; clip-path: inset(98px 165px 150px 166px round 17px); }
 #combat-cockpit-canvas { z-index: 11; }
 #combat-cursor-canvas { z-index: 12; }
 #combat-over-canvas { z-index: 55; }
 #screen-encounter.combat-mode #combat-fx-canvas,
-#screen-encounter.combat-mode #combat-cockpit-canvas,
-#screen-encounter.combat-mode #combat-over-canvas,
 #screen-encounter.combat-ended #combat-fx-canvas,
-#screen-encounter.combat-ended #combat-cockpit-canvas,
-#screen-encounter.combat-ended #combat-over-canvas,
 #screen-encounter.combat-mode #combat-cursor-canvas { display: block; }
-/* Scorch marks and the hit flash: one canvas pixel per ship pixel, inside
-   the ship's own element, so they take its scale and every move it makes. */
-#screen-encounter .enc-approach-sprite > canvas.combat-hull-layer {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  pointer-events: none;
-  image-rendering: pixelated; image-rendering: crisp-edges;
-}
+/* The two bridge layers are in the page only while something is on them
+   (.on, combat_fx.js): an empty full-screen canvas still costs a frame. */
+#screen-encounter.combat-mode #combat-cockpit-canvas.on,
+#screen-encounter.combat-mode #combat-over-canvas.on,
+#screen-encounter.combat-ended #combat-cockpit-canvas.on,
+#screen-encounter.combat-ended #combat-over-canvas.on { display: block; }
 #screen-encounter.combat-targeting { cursor: none; }
 
 /* Pulsing lock ring on the captain's frame while targeting (D:1060-1066). */
