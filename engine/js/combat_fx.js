@@ -333,6 +333,8 @@
         dropHullLayer();
       }
       box = fx.anchor;
+      // The blow that killed it is still burning out: it keeps to the frame the ship would be on.
+      if (el && el.dataset.ship === d.url) frameNow = (+el.dataset.frame || 0) % 60;
     }
     place(box, d);
     // The marks and the flash, in the ship's own element.
@@ -540,7 +542,7 @@
     const scr = $('screen-encounter');
     if (scr && fx.drawn.shake) scr.style.translate = '';
     dropHullLayer();
-    clearCanvas('combat-cockpit-canvas'); clearCanvas('combat-over-canvas');
+    clearCanvas('combat-fx-canvas'); clearCanvas('combat-cockpit-canvas'); clearCanvas('combat-over-canvas');
     if (fx.parts) for (const p of fx.parts.chunks) p.a.width = 0; // the pieces' canvases go with the wreck
     fx = blank();
   }
@@ -570,7 +572,11 @@
     const el = $('enc-approach-sprite'), d = fx.d || (el && el.dataset.ship ? (fx.d = shipData(el.dataset.ship)) : null);
     if (!d || fx.gone || fx.kill || !el || el.dataset.ship !== d.url || !el.getClientRects().length) return false;
     let e = o && o.event;
-    if (!e) { e = { t0: fx.now, i: d.sites[fx.hits % d.sites.length], amount: 0, crit: false, silent: true, seed: 133 + d.index * 831 + fx.hits * 13 }; fx.hits++; fx.events.push(e); }
+    if (!e) {
+      // No shot: it goes from within, at one of the hull's middle spots, which burns like any wound until it breaks.
+      e = { t0: fx.now, i: d.sites[fx.hits % d.sites.length], amount: 0, crit: false, silent: true, seed: 133 + d.index * 831 + fx.hits * 13 };
+      fx.hits++; fx.events.push(e); fx.scars.unshift(e.i);
+    }
     fx.kill = e;
     return true;
   }

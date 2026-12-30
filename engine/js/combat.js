@@ -49,16 +49,25 @@
 
   /* Gameplay timers for this fight only: a load or abort bumps
      COMBAT.fight so a stale shot / victory / defeat can't resolve into
-     the next run, and the chain waits while the pause menu is open. */
+     the next run. Time under the pause menu does not count: the wait is
+     taken in slices of a tenth of a second, and a slice that ends on a
+     pause is waited again once it lifts — so a volley paused in flight
+     still lands as its last shot arrives, and a paused break-up or
+     blackout plays out in full (ruling 152: the effects hold under a
+     pause, combat.js combatFxLoop). Returns a handle for cancelLater. */
   function later(fn, ms) {
-    const fight = COMBAT.fight;
-    const run = () => {
-      if (fight !== COMBAT.fight) return;
-      if (PauseBus.paused) return setTimeout(run, 150);
-      fn();
-    };
-    return setTimeout(run, ms);
+    const fight = COMBAT.fight, h = { off: false };
+    let left = ms;
+    const step = slice => setTimeout(() => {
+      if (h.off || fight !== COMBAT.fight) return;
+      if (PauseBus.paused) return void setTimeout(() => step(0), 150);
+      left -= slice;
+      if (left > 0) step(Math.min(left, 100)); else fn();
+    }, slice);
+    step(Math.min(Math.max(ms, 0), 100));
+    return h;
   }
+  function cancelLater(h) { if (h) h.off = true; }
   // A reload mid-fight settles as ATTEMPT ESCAPE played out (owner ruling
   // 53; index.html loadRun → settleCombatBreakOff): the save carries what
   // that needs — the hull and morale as they stand, and the enemy's real
@@ -1217,7 +1226,7 @@
     later(enemyTurn, 700);
   }
   function abortFtl() {
-    if (COMBAT._ftlTickTimer) { clearTimeout(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
+    if (COMBAT._ftlTickTimer) { cancelLater(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
     COMBAT.state = 'PLAYER_TURN';
     COMBAT.ftlCharge = -1;
     fxScreen().classList.remove('combat-ftl-charging');
@@ -1457,7 +1466,7 @@
   // telegraph first (cyan hull glow + converging particles, 1000ms,
   // demo D:5745-5764), then the shared vanish/flash/empty-bridge beat.
   function enemyRetreats() {
-    if (COMBAT._ftlTickTimer) { clearTimeout(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
+    if (COMBAT._ftlTickTimer) { cancelLater(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
     COMBAT.state = 'END';
     decided({ outcome: 'enemy_retreat' });
     hideTurnIndicator();
@@ -1489,7 +1498,7 @@
       decided({ outcome: 'escape', fuelCost: 15 });
       fxScreen().classList.add('combat-ended');
       hideTurnIndicator();
-      if (COMBAT._ftlTickTimer) { clearTimeout(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
+      if (COMBAT._ftlTickTimer) { cancelLater(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
       // Beat so the enemy's final shot can be read (demo 800ms), then
       // vanish + flash + ~3s hold. The action column fades out now and
       // stays out through the hold (renderCombatActions END branch).
@@ -2090,7 +2099,7 @@
     // a double-clicked choice) must not apply a second outcome.
     if (COMBAT._resolved) return;
     COMBAT._resolved = true;
-    if (COMBAT._ftlTickTimer) { clearTimeout(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
+    if (COMBAT._ftlTickTimer) { cancelLater(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
     COMBAT.state = 'END';
     COMBAT.active = false;
     COMBAT._firing = false;
@@ -2248,7 +2257,7 @@
   // and strip its chrome without resolving an outcome into the run being
   // replaced (it used to bleed into the next ordinary event).
   function abortCombat() {
-    if (COMBAT._ftlTickTimer) { clearTimeout(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
+    if (COMBAT._ftlTickTimer) { cancelLater(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
     COMBAT.active = false; COMBAT.state = 'END'; COMBAT._firing = false; COMBAT._dissolving = false;
     COMBAT._resolved = true; COMBAT.fight = (COMBAT.fight || 0) + 1; // pending timers stand down
     clearEnemyShots();
