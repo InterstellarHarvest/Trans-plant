@@ -48,7 +48,7 @@ body:not(.aboard) #skybox{display:none}
 <div class=row><p>Test odds</p><b id=odds>0%</b></div>
 <input id=chance aria-label="Burnout probability" type=range min=0 max=100 value=0>
 <p id=loss role=status></p>
-<details id=backups><summary>Backup inventory · copies</summary><p>Extra copies beyond the test weapon. Pulse Laser always available.</p><div id=stock></div></details>
+<details id=backups><summary>Backup inventory · copies</summary><p>Selecting a test weapon replaces the active unit. These extra copies stay in reserve. Pulse Laser always available.</p><div id=stock></div></details>
 <div class=row><button id=best>Equip best</button><button id=restore>Restore losses</button></div>
 </div>
 <div id=incomingPanel><label>03 &nbsp; Incoming attack</label><div id=responses>
@@ -326,7 +326,7 @@ $('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1)
 $('hit').onclick=()=>fire(15);$('crit').onclick=()=>fire(35);$('kill').onclick=()=>fire(100)
 $('reset').onclick=()=>reset(100)
 $('play').onclick=()=>{paused=!paused;last=0;render()}
-$('step').onclick=()=>{paused=true;now+=1/12;render()}
+$('step').onclick=()=>{paused=true;now+=1/12;render();advanceRange();paused=true;render()}
 $('replay').onclick=()=>{if(playerMode){replayShot();return}if(inside){if(attack){now=attack.start;paused=false;last=0;render()}return}if(events.length){now=events.at(-1).start;paused=false;last=0;render()}}
 function at(evt){let r=cv.getBoundingClientRect();return [F((evt.clientX-r.left)*320/r.width),F((evt.clientY-r.top)*192/r.height)]}
 cv.onpointermove=e=>{hover=at(e);if(paused)render()}
@@ -481,16 +481,16 @@ function displayHud(hp,msg,A,z){
  panel(40,104,160,160);bc.drawImage(art[d.s],99,197,96,96,44,108,152,152)
  panel(40,264,160,30);labelB('PIRATE',120,285,gold,16,'center')
  panel(299,22,362,49);labelB(msg,480,53,A&&!A.end&&z>=0?red:white,20,'center')
- if(!A||A.end||z<0)[playerMode?verbs[tier(active)]:'FIRE','ATTEMPT ESCAPE','BOOST SHIELDS','SURRENDER'].forEach((s,i)=>{let y=126+i*82;panel(626,y,320,74);labelB(s,646,y+30,white,19);labelB([playerMode?rangeText(active)+(faulty(active)?'  /  UNRELIABLE':''):'Target enemy hull','Charge FTL drive','Block one hit','Yield to pirates'][i],646,y+55,'#92a3b7',15)})
- panel(14,458,932,30)
+ if((!playerMode||!busy())&&(!A||A.end||z<0))[playerMode?verbs[tier(active)]:'FIRE','ATTEMPT ESCAPE','BOOST SHIELDS','SURRENDER'].forEach((s,i)=>{let y=126+i*82;panel(626,y,320,74);labelB(s,646,y+30,white,19);labelB([playerMode?rangeText(active)+(faulty(active)?'  /  UNRELIABLE':''):'Target enemy hull','Charge FTL drive','Block one hit','Yield to pirates'][i],646,y+55,'#92a3b7',15)})
+ bc.save();if(playerMode)bc.translate(0,44);panel(14,458,932,30)
  ;[['HULL',hp,hp<=35?red:teal],['ENEMY',playerMode?state(now).hp:100,red],['MOR',50,gold]].forEach(([s,v,col],i)=>{
  let x=25+i*311;labelB(s,x,479,white,16);boxB(x+61,467,170,12,'#253547');boxB(x+61,467,R(1.7*v),12,col);labelB(v+(i===2?'':'%'),x+241,479,col,16)
  })
- panel(14,496,932,130);labelB('COMBAT LOG',35,526,gold,18)
+ bc.restore();panel(14,playerMode?538:496,932,playerMode?88:130);if(!playerMode)labelB('COMBAT LOG',35,526,gold,18)
  let line=!A?'Incoming fire simulation ready.':z<0?d.name+' opens fire.':A.end===0?(z<1.82?'Main bus offline.':'Emergency power restored. Hull at 1.'):A.was>A.end?'Our hull −'+(A.was-A.end)+'. Remaining integrity '+hp+'%.':({rex:'REX point defense intercepted the volley.',shield:'Shield module absorbed the volley.',patch:'Emergency patch sealed the breach.',dodge:'The volley missed the bridge.'}[A.k])+' Hull untouched.'
  if(playerMode){
  let e=events.at(-1),done=e&&now>=e.land
- labelB(e?titleOf(e.w)+'  /  '+(!done?'Discharging':e.miss?'Miss':(e.crit?'Critical hit':'Hit')+'  •  Enemy hull '+e.after+'%'):'Click the hull to fire  /  Shift for critical',35,561,white,18)
+ labelB(e?titleOf(e.w)+'  /  '+(!done?'Discharging':e.miss?'Miss':(e.crit?'Critical hit':'Hit')+'  •  Enemy hull '+e.after+'%'):'Click the hull to fire  /  Shift for critical',35,572,white,18)
  labelB(e&&e.fail&&now>=e.burn?failure(e):d.name+'   /   '+titleOf(active)+' online',35,599,e&&e.fail&&now>=e.burn?gold:teal,16)
  }else{labelB(line,35,561,white,19);labelB(d.name+'   /   '+guns[d.key].fire.effect,35,599,'#8daec3',16)}
  }
@@ -576,7 +576,7 @@ for(let w=0;w<5;w++){
  let b=document.createElement('button')
  b.style.setProperty('--beam',['#53e0cf','#539eff','#db83ff'][tier(w)])
  b.innerHTML=names[tier(w)]+'<small>'+(faulty(w)?'Black market':w?'Genuine':'Standard')+' · '+rangeText(w)+'</small>'
- b.onclick=()=>{stopAuto();active=w;render()}
+ b.onclick=()=>{stopAuto();active=w;notify();render()};b.title='Load a fresh test weapon. Backup counts stay unchanged.'
  $('rack').append(b)
  if(!w)continue
  let l=document.createElement('label'),i=document.createElement('input')
@@ -601,22 +601,22 @@ $('player').onclick=()=>{
 function setupRange(){say('hlabel','02  Enemy hull');$('hull').min=0;say('dkey','Destroy');notify()}
 setupRange()
 function stopAuto(){
- if(trial){({active,spares,lost}=trial);trial=null;notify()}
+ if(trial){if(events.length)events.at(-1).preview=true;({active,spares,lost}=trial);trial=null;notify()}
  auto='';say('compare','Compare all');say('again','Repeat fire')
 }
 function busy(){return events.length&&now<events.at(-1).finish}
 function shoot(mode,point,manual=true){
- if(!ready||!playerMode||busy()||!state(now).hp)return
+ if(!ready||!playerMode||busy()||!state(now).hp||manual&&trial)return
  if(manual)stopAuto()
  let w=active,k=tier(w),delay=[.175,.235,.535][k],land=now+delay
  let hp=state(now).hp,miss=mode==='miss',crit=mode==='critical'
  let amount=miss?0:R((low(w)+F(Math.random()*6))*(crit?1.6:1))
  let i=point?pick(...point,land):d.sites[0]
  point=point||(miss?[94,49]:pos(i,land))
- let e={w,i,point,mode,miss,crit,amount,after:mode==='lethal'?0:max(0,hp-amount),
+ let e={w,i,point,next:best(),mode,miss,crit,amount,after:mode==='lethal'?0:max(0,hp-amount),
   seed:133+index*831+events.length*13,begin:now,start:land-.18,land,burn:land+.29,
-  fail:faulty(w)&&($('force').checked||Math.random()*100<+$('chance').value)}
- if(e.fail&&!trial)$('force').checked=false
+  force:faulty(w)&&$('force').checked,odds:+$('chance').value,fail:false}
+ if(e.force&&!trial)$('force').checked=false
  e.finish=e.land+(e.fail?1.14:.69)
  events.push(e);last=0;paused=false;render()
 }
@@ -629,11 +629,11 @@ function coords(evt){
  let r=bridge.getBoundingClientRect()
  return [(evt.clientX-r.left)*960/r.width,(evt.clientY-r.top)*640/r.height]
 }
-function windowPoint(x,y){return x>=170&&x<790&&y>=99&&y<490&&(!$('hud').checked||y<458&&!(x>=626&&y>=126&&y<=446)&&!(x<200&&y<=294))}
+function windowPoint(x,y){return x>=170&&x<790&&y>=99&&y<490&&(!$('hud').checked||y<490&&!(x>=626&&y>=126&&y<=446)&&!(x<200&&y<=294))}
 bridge.onpointermove=evt=>{if(playerMode){let p=coords(evt);aim=windowPoint(...p)?p:null;if(paused)render()}}
 bridge.onpointerleave=()=>{aim=null;if(paused)render()}
 function aimShot(evt){
- let [x,y]=coords(evt);if(!windowPoint(x,y)||!ready)return
+ let [x,y]=coords(evt);if(!windowPoint(x,y)||!ready||trial)return
  let p=[(x+27)/3,(y+4)/3]
  shoot(pick(...p,now,3)<0?'miss':evt.shiftKey?'critical':'normal',p)
 }
@@ -643,7 +643,7 @@ function cycle(n){
  shoot('normal',trial.point,false)
 }
 $('compare').onclick=()=>{
- if(auto){stopAuto();render();return}
+ if(auto){stopAuto();reset(100);return}
  trial={active,spares,lost,point:events.at(-1)?.miss?null:events.at(-1)?.point}
  trial.point??=pos(d.sites[0],0)
  auto='compare';say('compare','■ Stop');cycle(0)
@@ -656,7 +656,7 @@ $('again').onclick=()=>{
 function advanceRange(){
  if(!playerMode||!auto)return
  let e=events.at(-1);if(!e||now<e.land+(trial?2.05:1.36))return
- if(trial){if(trial.n<4)cycle(trial.n+1);else stopAuto()}
+ if(trial){if(trial.n<4)cycle(trial.n+1);else {stopAuto();render()}}
  else if(e.after)shoot('normal',null,false);else stopAuto()
 }
 // Effects use bridge pixels. The enemy layer retains its native 320×192 grid.
@@ -694,8 +694,8 @@ function mount(x,y,p,twin,off){
 }
 function discharge(e,w){
  let k=tier(w),p=k===2?violet:blue,t=e?now-e.begin:9,z=e?now-e.land:9,b=e?.fail?now-e.burn:-1
- let hud=$('hud').checked,Y=hud?450:490,L=hud?294:248,U=960-L
- if(k===1&&hud){L=353;U=607}
+ let Y=484,L=248,U=712
+ 
  if(k===1){mount(L,Y,p,true,b>.06);mount(U,Y,p,true,b>.28)}
  if(k===2)mount(480,Y,p,false,b>.44)
  if(!e||z>1.25)return
@@ -719,8 +719,8 @@ function discharge(e,w){
   for(let j=0;j<2;j++){
    let X=j?U:L,a=t-j*.095,q=min(1,a/.14),v=a-.14
    if(a<0)continue
-   if(a<.295){
-    let g=max(0,(a-.17)/.125),A=X+(x-X)*g,B=Y+(y-Y)*g,C=X+(x-X)*q,D=Y+(y-Y)*q
+   if(a<.355){
+    let g=max(0,(a-.25)/.105),A=X+(x-X)*g,B=Y+(y-Y)*g,C=X+(x-X)*q,D=Y+(y-Y)*q
     for(let i=0;i<3;i++){let r=[10,6,3][i];lineB(A-r/2,B-r/2,C-r/2,D-r/2,[p[0]+'aa',p[1],p[3]][i],r)}
     flare(X,Y,(1-a/.295)*17,p)
     if(q<1)flashB(C,D,6,p[2])
@@ -783,27 +783,32 @@ function discharge(e,w){
  }
 }
 function rangeView(hp,kill,z){
- let e=events.at(-1),dt=e?now-e.land:99,lock=!!busy(),burn=e?.fail&&now>=e.burn
- if(burn&&!e.applied){
+ let e=events.at(-1),dt=e?now-e.land:99
+ if(e&&dt>=0&&!e.rolled){
+  e.rolled=true;e.fail=faulty(e.w)&&(e.force||Math.random()*100<e.odds)
+  if(e.fail)e.finish=e.land+1.14
+ }
+ let lock=!!busy(),burn=e?.fail&&now>=e.burn
+ if(burn&&!e.applied&&!e.preview){
   e.applied=true;active=0;equip(best());e.next=active;lost.push(e);notify()
  }
  let w=lock?e.w:active
  let msg=dt<0?(tier(w)===2&&now-e.begin<.30?'CHARGING':'FIRING'):kill?(z<0?'RUPTURE':z<1.42?'BREAKUP':'WRECKAGE'):dt<1.1?e.miss?'MISS':e.crit?'CRITICAL HIT':'HIT':hp<=35?'CRITICAL':hp<100?'DAMAGED':'READY'
  bc.imageSmoothingEnabled=false;bc.drawImage(art.space,0,0,960,640)
  bc.drawImage(cv,-27,-4,960,576);bc.drawImage(art.bridge,0,0)
- discharge(e,w)
+ discharge(lock?e:null,w)
  displayHud(100,msg,null,0)
  if(aim&&hp&&!lock){
   let [x,y]=aim
   for(let j of [-1,1]){lineB(x+5*j,y,x+12*j,y,'#afffe2',2);lineB(x,y+5*j,x,y+12*j,'#afffe2',2)}
  }
  if(burn&&now<e.burn+1.82){
-  boxB(221,380,518,62,'#0a1021f5');boxB(221,380,518,3,'#ffb568')
+  boxB(221,13,518,68,'#0a1021f5');boxB(221,13,518,3,'#ffb568')
   let [a,b]=failure(e).split('  /  ')
-  labelB(a,480,408,'#ffb568',19,'center');labelB(b,480,431,'#82eddd',17,'center')
+  labelB(a,480,42,'#ffb568',19,'center');labelB(b,480,67,'#82eddd',17,'center')
  }
  if(dt>=0&&dt<1.32){
-  let [x,y]=e.point,X=min(751,max(208,x*3-27)),Y=max(137,min(353,y*3-44)-dt*58)
+  let [x,y]=e.point,X=min(751,max(208,x*3-27)),Y=max(137,min(396,y*3-44)-dt*58)
   bc.save();bc.globalAlpha=min(1,(1.32-dt)*5)
   let label=e.miss?'MISS':'−'+e.amount+(e.crit?'!':'')
   bc.font='bold 30px monospace';bc.textAlign='center';bc.lineWidth=6;bc.strokeStyle='#080f1c';bc.strokeText(label,X,Y)
