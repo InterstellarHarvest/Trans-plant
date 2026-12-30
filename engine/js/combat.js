@@ -525,7 +525,7 @@
   const WIN = { left: 160, top: 93, right: 800, bottom: 498 };
   const rand = (lo, hi) => lo + Math.random() * (hi - lo);
 
-  const FX = { beams: [], particles: [], sparks: [], mouseX: 480, mouseY: 320, mouseInside: false, running: false };
+  const FX = { beams: [], shots: [], particles: [], sparks: [], mouseX: 480, mouseY: 320, mouseInside: false, running: false };
   function fxScreen() { return document.getElementById('screen-encounter'); }
   // #game is CSS-scaled to fit small viewports (fitGameToViewport); every
   // rect-derived coordinate must be divided back into the screen's own
@@ -546,6 +546,222 @@
     return { x: (r.left + r.width / 2 - sr.left) / s, y: (r.top + r.height / 2 - sr.top) / s };
   }
   function spawnBeam(opts) { FX.beams.push({ side: opts.side, sx: opts.sx, sy: opts.sy, ex: opts.ex, ey: opts.ey, life: 0, ttl: 280 }); }
+
+  /* ══ Pirate guns (2026-12-29) ═══════════════════════════════════
+     Each of the 35 pirate ships fires from its own guns. The marks, the
+     60 tracked positions per gun, the firing pattern, the effect and
+     the colours all come from one approved file, read once at boot
+     (index.html loadAllModules; engine/js/portable_data.js carries it
+     for file:// play) — nothing about a gun is written down here.
+       tracks[g].frames[f] — the muzzle's pixel in frame f of the ship's
+                             own sheet (native pixels, origin top-left)
+       fire.pattern        — alternate: one gun a turn, in gun order;
+                             sequence: every gun in order, fire.intervalMs
+                             apart; together: every gun at once
+       fire.effect/palette — which of the seven species effects, and its
+                             three colours (edge, beam, core)
+     A volley is ONE enemy attack however many guns show it: the damage
+     is rolled once before it and lands once, when its last shot arrives.
+     The origin is read again on every drawn frame from the ship element
+     itself (scene_art.js: its data-frame is the frame on screen, its
+     rect is where and how large it is drawn), so a beam stays on its
+     emitter through the hull's motion, a hit's shake and a resize, at
+     any scale. No ship data, or a ship that does not match its data:
+     the plain beam from the ship's centre, as before. */
+  const GUNS_PATH = 'sprites/backgrounds/ship_exterior/pirate_gun_motion.json';
+  // ms: how long one shot plays. hit: the part of it gone by when its
+  // head reaches the bottom of the window (the beam's own speed below).
+  const GUN_EFFECTS = {
+    'Red tracer':     { draw: 'human',   ms: 500, hit: 1 / 1.7 },
+    'Twin helix':     { draw: 'insect',  ms: 680, hit: 1 / 1.55 },
+    'Forked plasma':  { draw: 'reptile', ms: 680, hit: 1 / 1.85 },
+    'Segmented rail': { draw: 'robot',   ms: 680, hit: 1 / 1.95 },
+    'Charged bolt':   { draw: 'rock',    ms: 900, hit: 0.35 + 1 / 1.92 },
+    'Void rings':     { draw: 'unknown', ms: 680, hit: 1 / 1.55 },
+    'Ripple pulse':   { draw: 'water',   ms: 680, hit: 1 / 1.82 },
+  };
+  const GUN_PATTERNS = ['alternate', 'sequence', 'together'];
+  let _gunData = null, _gunLoad = null;
+  const _gunShips = new Map(); // ship key → its checked entry, or null
+  // Never rejects: without the file every pirate fires the plain beam.
+  function loadPirateGuns() {
+    if (!_gunLoad) {
+      _gunLoad = loadJSON(GUNS_PATH).catch(() => null).then(d => {
+        _gunShips.clear();
+        _gunData = (d && d.version === 1 && d.frameCount === 60 && d.ships && typeof d.ships === 'object') ? d : null;
+      });
+    }
+    return _gunLoad;
+  }
+  function gunShip(key) {
+    if (_gunShips.has(key)) return _gunShips.get(key);
+    const s = _gunData && _gunData.ships[key];
+    const whole = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
+    const ok = !!s && Array.isArray(s.frame) && s.frame[0] > 0 && s.frame[1] > 0 &&
+      !!s.fire && !!GUN_EFFECTS[s.fire.effect] && GUN_PATTERNS.includes(s.fire.pattern) &&
+      Array.isArray(s.fire.palette) && s.fire.palette.length === 3 && s.fire.palette.every(c => /^#[0-9a-f]{6}$/i.test(c)) &&
+      (s.fire.pattern !== 'sequence' || (Number.isFinite(s.fire.intervalMs) && s.fire.intervalMs >= 0)) &&
+      Array.isArray(s.tracks) && s.tracks.length > 0 &&
+      s.tracks.every(t => t && Array.isArray(t.frames) && t.frames.length === 60 &&
+        t.frames.every(p => Array.isArray(p) && whole(p[0], s.frame[0]) && whole(p[1], s.frame[1])));
+    _gunShips.set(key, ok ? s : null);
+    return ok ? s : null;
+  }
+  // The pirate in the window (the lead of a pair: the escort is company,
+  // not a second attacker) and its guns — null when the ship on screen
+  // is not one the file describes at the size it is drawn from.
+  function enemyGuns() {
+    const el = document.getElementById('enc-approach-sprite');
+    const url = el && el.dataset.ship;
+    const m = url && /ship_exterior\/(pirate\/[a-z]+\/[0-9]+)\/spritesheet\.png$/.exec(url);
+    const ship = m && gunShip(m[1]);
+    if (!ship || !el.getClientRects().length) return null;
+    if (+el.style.getPropertyValue('--sprite-w') !== ship.frame[0] || +el.style.getPropertyValue('--sprite-h') !== ship.frame[1]) return null;
+    return { el, url, ship };
+  }
+  // Where gun g's muzzle is on screen now: the centre of its pixel in
+  // the frame being shown, in the fx canvas's own 960 × 640.
+  function muzzlePoint(shot) {
+    const el = shot.el;
+    if (el.dataset.ship !== shot.url) return null; // another ship, or none, is in the slot now
+    const r = el.getBoundingClientRect();
+    if (!r.width) return null;
+    const scr = fxScreen(), sr = scr.getBoundingClientRect(), s = screenScale(sr, scr);
+    const w = shot.ship.frame[0], h = shot.ship.frame[1];
+    const p = shot.ship.tracks[shot.g].frames[(+el.dataset.frame || 0) % 60];
+    // To 1/64 px: a scaled #game leaves float dust on the division, and
+    // the drawn pixel must not flicker between two neighbours over it.
+    const snap = v => Math.round(v * 64) / 64;
+    return {
+      x: snap((r.left - sr.left + (p[0] + 0.5) * r.width / w) / s),
+      y: snap((r.top - sr.top + (p[1] + 0.5) * r.height / h) / s),
+      scale: snap(r.width / w / s),
+    };
+  }
+  // This turn's volley. Returns the ms until it lands, or null when the
+  // ship has no usable gun data (the caller fires the plain beam).
+  function fireEnemyGuns() {
+    const guns = enemyGuns();
+    if (!guns) return null;
+    const { ship } = guns, n = ship.tracks.length, fire = ship.fire, fx = GUN_EFFECTS[fire.effect];
+    const turn = COMBAT.gunTurn || 0;
+    COMBAT.gunTurn = turn + 1;
+    // Gun order is the file's order: never sorted.
+    const plan = (fire.pattern === 'alternate' || n === 1)
+      ? [{ g: turn % n, delay: 0 }]
+      : ship.tracks.map((_, g) => ({ g, delay: fire.pattern === 'sequence' ? fire.intervalMs * g : 0 }));
+    for (const part of plan) {
+      const shot = { fight: COMBAT.fight, el: guns.el, url: guns.url, ship, g: part.g, n, life: -part.delay, ttl: fx.ms, draw: fx.draw, palette: fire.palette, at: null };
+      if (!muzzlePoint(shot)) return null; // nothing was queued: the first shot decides
+      FX.shots.push(shot);
+    }
+    return plan[plan.length - 1].delay + Math.round(fx.ms * fx.hit);
+  }
+  function clearEnemyShots() { FX.shots.length = 0; }
+  /* One shot of a volley — the approved effects (the pirate laser
+     reference's drawBeam), drawn in whole canvas pixels. t: 0 → 1 over
+     the shot's life. The beam runs from the muzzle to a point below the
+     window (the canvas is clipped to the window, so it leaves through
+     the bottom edge, towards us), each gun to its own point: one gun
+     57% across, several spread from 37% to 63% in gun order. u, the
+     drawing unit, follows the scale the ship is shown at. */
+  function drawEnemyShot(ctx, shot, at, t) {
+    const [outer, mid, core] = shot.palette;
+    const x = Math.floor(at.x), y = Math.floor(at.y);
+    const hx = WIN.left + (WIN.right - WIN.left) * (shot.n === 1 ? 0.57 : 0.37 + 0.26 * shot.g / (shot.n - 1));
+    const hy = WIN.bottom + 24;
+    const dx = hx - x, dy = hy - y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+    const u = Math.max(2, Math.round(at.scale * 0.62));
+    function box(a, b, r, c) { const w = Math.max(1, Math.round(u * r)); ctx.fillStyle = c; ctx.fillRect(Math.round(a - w / 2), Math.round(b - w / 2), w, w); }
+    function point(q, off, r, c) { box(x + dx * q + nx * off * u, y + dy * q + ny * off * u, r, c); }
+    function stripe(a, b, r, c, fn) {
+      const f = Math.max(a, 0), l = Math.min(b, 1);
+      if (f > l) return;
+      const k = Math.max(1, Math.ceil((l - f) * len / (u * 0.53)));
+      for (let j = 0; j <= k; j++) { const q = f + (l - f) * j / k; point(q, fn ? fn(q) : 0, r, c); }
+    }
+    function ring(q, r, c) { for (let j = 0; j < 32; j++) { const ang = j * Math.PI / 16; point(q + 0.36 * r * u * Math.sin(ang) / len, r * Math.cos(ang), 1, c); } }
+    function flash(R) {
+      if (R < 0.12) return;
+      for (let j = -Math.round(R); j <= R; j++) { box(x + j * u, y, 1.3, mid); box(x, y + j * u, 1.3, mid); }
+      box(x, y, Math.min(R, 3), core);
+    }
+    const a = t * 1.55;
+    switch (shot.draw) {
+      case 'human': {
+        const b = t * 1.7;
+        stripe(b - 0.7, b, 3, outer); stripe(b - 0.64, b, 2, mid); stripe(b - 0.45, b, 1, core);
+        flash(6 * (1 - b * 3));
+        break;
+      }
+      case 'insect':
+        for (const sign of [-1, 1]) {
+          const f = q => sign * 3.6 * Math.sin(q * 21 - t * 14) * Math.min(1, q * 10);
+          stripe(a - 0.52, a, 2, outer, f); stripe(a - 0.48, a, 1, sign > 0 ? mid : core, f);
+        }
+        flash(4 - 6 * t);
+        break;
+      case 'robot':
+        for (let j = 0; j < 8; j++) {
+          const b = 1.95 * t - 0.105 * j;
+          stripe(b - 0.075, b, 3.6, outer); stripe(b - 0.075, b, 2, mid); stripe(b - 0.065, b, 1, core);
+        }
+        flash(4 - 8 * t);
+        break;
+      case 'reptile': {
+        const b = 1.85 * t, z = Math.floor(t * 13);
+        const f = q => Math.sin(Math.floor(q * 16) * 31 + z * 7) * Math.min(1, q * 8) * 2.6;
+        for (const branch of [-1, 1]) {
+          const v = q => f(q) + branch * Math.max(0, q - 0.4) * 12;
+          stripe(b - 0.7, b, 2.6, outer, v); stripe(b - 0.57, b, 1.2, mid, v);
+        }
+        stripe(b - 0.5, b, 1, core, f);
+        flash(6 - 13 * t);
+        break;
+      }
+      case 'water':
+        for (let i = 0; i < 3; i++) {
+          const b = t * 1.82 - 0.20 * i;
+          const f = q => Math.sin(15 * q - t * 10) * Math.min(1, q * 6) * 3.5;
+          stripe(b - 0.27, b, 3, outer, f); stripe(b - 0.24, b, 1.4, mid, f);
+          if (b >= 0 && b <= 1) { point(b, f(b), 3, mid); point(b, f(b), 1.4, core); }
+        }
+        flash(3 - 4 * t);
+        break;
+      case 'rock': {
+        const b = (t - 0.35) * 1.92;
+        if (b < 0) {
+          for (let j = 0; j < 8; j++) { const ang = j * 2.4 + t * 4, r = -b * 22; box(x + u * r * Math.cos(ang), y + u * r * Math.sin(ang), 1.5, mid); }
+          flash(t * 16);
+        } else {
+          stripe(b - 0.28, b, 3, outer); stripe(b - 0.16, b, 2, mid);
+          if (b < 1.12) { point(b, 0, 8, outer); point(b, 0, 5.4, mid); point(b, 0, 3, core); }
+          flash(8 - b * 21);
+        }
+        break;
+      }
+      case 'unknown':
+        stripe(a - 0.4, a, 3, outer); stripe(a - 0.35, a, 1, core);
+        for (let j = 0; j < 4; j++) { const q = a - 0.15 * j; if (q >= 0 && q <= 1) ring(q, 2 + q * 6, j % 2 ? mid : core); }
+        flash(5 - t * 10);
+        break;
+    }
+  }
+  // The volley on this frame: shots still waiting (a sequence's later
+  // guns) count down in life below zero; one whose fight is over, whose
+  // ship has left the slot or that was still waiting when the fight
+  // ended is dropped undrawn.
+  function drawEnemyShots(ctx, dt) {
+    for (let i = 0; i < FX.shots.length; i++) {
+      const shot = FX.shots[i];
+      const waiting = shot.life < 0;
+      shot.life += dt;
+      const at = (shot.fight === COMBAT.fight && COMBAT.active && !(waiting && COMBAT.state === 'END')) ? muzzlePoint(shot) : null;
+      if (!at || shot.life > shot.ttl) { FX.shots.splice(i--, 1); continue; }
+      shot.at = at;
+      if (shot.life >= 0) drawEnemyShot(ctx, shot, at, shot.life / shot.ttl);
+    }
+  }
   function spawnMissPopup(text) {
     const el = document.createElement('div');
     el.className = 'combat-miss-popup';
@@ -699,7 +915,7 @@
   function combatFxLoop(ts) {
     const fxCanvas = document.getElementById('combat-fx-canvas');
     const cursorCanvas = document.getElementById('combat-cursor-canvas');
-    if (!fxCanvas || !cursorCanvas || !COMBAT.active && !FX.beams.length && !FX.particles.length && !FX.sparks.length) { FX.running = false; return; }
+    if (!fxCanvas || !cursorCanvas || !COMBAT.active && !FX.beams.length && !FX.particles.length && !FX.sparks.length) { FX.shots.length = 0; FX.running = false; return; }
     if (PauseBus.paused) { _fxLastTs = ts; requestAnimationFrame(combatFxLoop); return; }
     const fxCtx = fxCanvas.getContext('2d');
     const cursorCtx = cursorCanvas.getContext('2d');
@@ -733,6 +949,7 @@
       fxCtx.restore();
       if (b.life >= b.ttl) FX.beams.splice(i, 1);
     }
+    drawEnemyShots(fxCtx, dt);
     for (let i = FX.particles.length - 1; i >= 0; i--) {
       const p = FX.particles[i];
       p.life += dt;
@@ -767,7 +984,7 @@
     requestAnimationFrame(combatFxLoop);
   }
   function startCombatFx() {
-    FX.beams.length = 0; FX.particles.length = 0; FX.sparks.length = 0;
+    FX.beams.length = 0; FX.shots.length = 0; FX.particles.length = 0; FX.sparks.length = 0;
     if (!FX.running) { FX.running = true; _fxLastTs = 0; requestAnimationFrame(combatFxLoop); }
   }
   function drawCombatCrosshair(ctx, x, y) {
@@ -1090,14 +1307,21 @@
       if (Math.random() < ftlMissRate()) { dmg = 0; ftlMiss = true; }
     }
 
-    // Their beam: enemy ship center → random point on the bridge
-    // window's bottom edge, heading "toward us" (demo canon).
-    const ecFire = enemyShipCenter();
-    spawnBeam({
-      side: 'enemy', sx: ecFire.x, sy: ecFire.y,
-      ex: WIN.left + 80 + Math.random() * (WIN.right - WIN.left - 160),
-      ey: WIN.bottom,
-    });
+    // Their volley, from the ship's own guns (fireEnemyGuns): one attack,
+    // already rolled above, however many guns show it. It lands when the
+    // last shot arrives. A ship with no gun data fires the plain beam:
+    // enemy ship center → random point on the bridge window's bottom
+    // edge, heading "toward us" (demo canon), landing after 320ms.
+    let landsIn = fireEnemyGuns();
+    if (landsIn == null) {
+      landsIn = 320;
+      const ecFire = enemyShipCenter();
+      spawnBeam({
+        side: 'enemy', sx: ecFire.x, sy: ecFire.y,
+        ex: WIN.left + 80 + Math.random() * (WIN.right - WIN.left - 160),
+        ey: WIN.bottom,
+      });
+    }
 
     later(() => {
       // The fight may have resolved while the beam was in flight (stand
@@ -1168,7 +1392,7 @@
       else if (COMBAT.state === 'MUTINY') showMutinyTurn();
       if (COMBAT.state === 'FTL_CHARGING' && COMBAT.active) COMBAT._ftlTickTimer = later(enemyTurn, 1500);
       if (COMBAT.state === 'MUTINY' && COMBAT.active) later(enemyTurn, 1800);
-    }, 320);
+    }, landsIn);
   }
 
   // Enemy FTLs out instead of surrendering — same pinpoint-bloom flash
@@ -1808,6 +2032,7 @@
     COMBAT.state = 'END';
     COMBAT.active = false;
     COMBAT._firing = false;
+    clearEnemyShots();
 
     const scr = document.getElementById('screen-encounter');
     scr.classList.remove('combat-mode', 'combat-targeting', 'combat-vignette', 'combat-ftl-charging');
@@ -1963,6 +2188,7 @@
     if (COMBAT._ftlTickTimer) { clearTimeout(COMBAT._ftlTickTimer); COMBAT._ftlTickTimer = null; }
     COMBAT.active = false; COMBAT.state = 'END'; COMBAT._firing = false; COMBAT._dissolving = false;
     COMBAT._resolved = true; COMBAT.fight = (COMBAT.fight || 0) + 1; // pending timers stand down
+    clearEnemyShots();
     const scr = document.getElementById('screen-encounter');
     scr.classList.remove('combat-mode', 'combat-targeting', 'combat-vignette', 'combat-ftl-charging', 'combat-ended', 'hostile-gone');
     document.getElementById('enc-choices').classList.remove('combat-actions', 'combat-locked', 'combat-fade-in', 'combat-fade-out');
@@ -2046,6 +2272,7 @@
     COMBAT._won = null;
 
     COMBAT.turn = 1;
+    COMBAT.gunTurn = 0; // an alternating ship opens every fight with its first gun
     COMBAT.ftlCharge = -1;
     COMBAT.ftlTurnsRolled = 0;
     COMBAT.hullPatchUsed = false;
@@ -2140,6 +2367,6 @@
     // engine API
     settleCombatBreakOff, settleCombatDefeat, settleCombatWon, hideCombatEndCard: hideEndCard,
     triggerFleeResolve, RAM_FAIL_CHANCE, triggerRamResolve, abortCombat,
-    triggerCombat,
+    triggerCombat, loadPirateGuns,
   });
 })();
