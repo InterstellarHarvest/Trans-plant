@@ -888,8 +888,16 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
            a spritesheet cycling or a static png bobbing (scene_art.js). -->
       <div class="enc-approach-sprite" id="enc-approach-sprite"></div>
     </div>
+    <!-- Combat FX, layer 1 of 3 (combat.js + combat_fx.js; painted only in a
+         fight and its aftermath): everything seen THROUGH the window — beams,
+         their ship's damage and wreck, the shield, REX's interceptors — sits
+         under the bridge art, so the art's own window frames it. -->
+    <canvas id="combat-fx-canvas" width="960" height="640"></canvas>
     <div class="enc-backdrop" id="enc-backdrop"></div>
     <div class="enc-vignette"></div>
+    <!-- Layer 2: over the bridge art, under every panel — sparks at the
+         glass, the red vignette, emergency lighting, the blackout. -->
+    <canvas id="combat-cockpit-canvas" width="960" height="640"></canvas>
     <!-- Subject frame (talking head) + name plate — plate is a sibling
          because the frame's overflow:hidden would clip it. -->
     <div class="enc-subject" id="enc-subject">
@@ -897,12 +905,11 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
       <div class="enc-subject-comm" id="enc-subject-comm"></div>
     </div>
     <div class="enc-subject-name" id="enc-subject-name"></div>
-    <!-- Combat FX canvases (demo-combat.html port) — painted only in
-         combat-mode. fx canvas is clipped to the bridge viewport cutout
-         so beams/particles stay behind the glass; the cursor canvas is
-         unclipped so the crosshair tracks everywhere. -->
-    <canvas id="combat-fx-canvas" width="960" height="640"></canvas>
+    <!-- The targeting crosshair (unclipped: it tracks everywhere), and
+         Combat FX layer 3: over the panels — interference, the dimmed
+         instruments, the power-failure notice. Damage numbers are above it. -->
     <canvas id="combat-cursor-canvas" width="960" height="640"></canvas>
+    <canvas id="combat-over-canvas" width="960" height="640"></canvas>
     <div class="hud" id="hud-enc"></div>
     <div class="enc-ai-bar" id="enc-ai-bar">
       <span class="enc-ai-name" id="enc-ai-name">MARV</span>
@@ -1755,6 +1762,7 @@ const CROP_MATURITY_DEFAULT = 90;
 <script src="engine/js/screens/growbay.js"></script>
 <script src="engine/js/screens/orders.js"></script>
 <script src="engine/js/screens/fabricator.js"></script>
+<script src="engine/js/combat_fx.js"></script><!-- ruling 152: hull damage, destruction, the bridge under fire (drawn for combat.js) -->
 <script src="engine/js/combat.js"></script>
 <script src="engine/js/scene_art.js"></script>
 <script src="engine/js/station.js"></script><!-- the station approach / dock visit -->
@@ -1827,12 +1835,13 @@ async function loadAllModules() {
   const keys = Object.keys(MODULE_PATHS);
   status.textContent = `Fetching ${keys.length} modules...`;
   try {
-    // The station exteriors' manifest (scene_art.js) and the pirate
-    // ships' gun tracks (combat.js) load alongside the modules, so both
-    // are in hand before any map is made or restored and no fight ever
-    // waits on the network. The absence of either never blocks the game.
+    // The station exteriors' manifest (scene_art.js), the pirate ships'
+    // gun tracks (combat.js) and their hull motion (combat_fx.js) load
+    // alongside the modules, so all are in hand before any map is made or
+    // restored and no fight ever waits on the network. The absence of any
+    // of them never blocks the game.
     // Nothing is awaited between filling MOD and indexing the events below.
-    const [results] = await Promise.all([Promise.all(keys.map(k => loadJSON(MODULE_PATHS[k]))), SceneArt.loadStationManifest(), loadPirateGuns()]);
+    const [results] = await Promise.all([Promise.all(keys.map(k => loadJSON(MODULE_PATHS[k]))), SceneArt.loadStationManifest(), loadPirateGuns(), CombatFX.load()]);
     keys.forEach((k, i) => { MOD[k] = results[i]; });
 
     // items.json contains { _section: ... } annotation objects with no id.
