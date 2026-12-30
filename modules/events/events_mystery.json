@@ -4,6 +4,8 @@
     "active": true,
     "title": "The Third Pulse",
     "difficulty": "easy",
+    "draw_weight": 4,
+    "draw_weight_note": "Ruling 154: owner-set. With the pull every follow-up gets (index.html PAYOFF_PULL 4) it draws at 16.",
     "tone": [
       "cosmic",
       "heartwarming"
@@ -11,7 +13,9 @@
     "node_type": [
       "void",
       "nebula",
-      "anomaly"
+      "anomaly",
+      "asteroid_field",
+      "derelict"
     ],
     "trigger": [
       "any"
@@ -93,6 +97,7 @@
       }
     },
     "requires_flag": "answered_the_pulses",
+    "requires_flag_or": "scanned_the_pulses",
     "comm_mode": "screen",
     "transmission": "????",
     "leave_label": "SEND A SINGLE PULSE",
@@ -369,6 +374,7 @@
     "active": true,
     "title": "Rain Check",
     "difficulty": "medium",
+    "draw_weight_before": {"flag": "xenoplasma_blueprint", "weight": 4},
     "tone": [
       "cosmic"
     ],
@@ -535,6 +541,7 @@
     "active": true,
     "title": "A Good Place to Hide",
     "difficulty": "hard",
+    "draw_weight_before": {"flag": "xenoplasma_blueprint", "weight": 4},
     "tone": [
       "grim"
     ],
@@ -972,6 +979,8 @@
     "active": true,
     "title": "Eleven Seconds Unattended",
     "difficulty": "medium",
+    "draw_weight": 2,
+    "draw_weight_note": "Ruling 154: owner-set, for the complete-cannon find.",
     "tone": [
       "absurd",
       "corporate"
@@ -1026,7 +1035,7 @@
       "m12_1": {
         "title": "SOLD",
         "body": "You buy the contents for four gold. The claims officer delivers the contents of the wrong ship. You keep the tins marked PEACHES and return the rest.",
-        "hidden_find": {"id":"m12_1","kind":"cannon","chance":0.05,"found":{"replace_body":"You buy the contents for four gold. The claims officer delivers the contents of the wrong ship.\n\nYou keep the tins marked PEACHES.\n\nYou also keep the military-grade alien plasma cannon, which is marked PEACHES.\n\nThe claims officer signs for both."},"instead":{"replace_body":"You buy the contents for four gold. The claims officer delivers the contents of the wrong ship.\n\nYou keep the tins marked PEACHES.\n\nYou also keep a case of spare parts for a military-grade alien plasma cannon, which is marked PEACHES, and which fits the one you have.\n\nThe claims officer signs for both."}},
+        "hidden_find": {"id":"m12_1","kind":"cannon","chance":0.1,"found":{"replace_body":"You buy the contents for four gold. The claims officer delivers the contents of the wrong ship.\n\nYou keep the tins marked PEACHES.\n\nYou also keep the military-grade alien plasma cannon, which is marked PEACHES.\n\nThe claims officer signs for both."},"instead":{"replace_body":"You buy the contents for four gold. The claims officer delivers the contents of the wrong ship.\n\nYou keep the tins marked PEACHES.\n\nYou also keep a case of spare parts for a military-grade alien plasma cannon, which is marked PEACHES, and which fits the one you have.\n\nThe claims officer signs for both."}},
         "narrative": "You buy the contents for four gold. The claims officer delivers the contents of the wrong ship. You keep the tins marked PEACHES and return the rest.",
         "time_cost": "none",
         "resources": {
@@ -1156,6 +1165,7 @@
     "active": true,
     "title": "The Hull Is Listening",
     "difficulty": "hard",
+    "draw_weight_before": {"flag": "xenoplasma_blueprint", "weight": 4},
     "tone": [
       "horror"
     ],
@@ -1331,6 +1341,7 @@
     "active": true,
     "title": "Open Wide",
     "difficulty": "hard",
+    "draw_weight_before": {"flag": "xenoplasma_blueprint", "weight": 4},
     "tone": [
       "grim",
       "cosmic"

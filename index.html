@@ -2112,7 +2112,7 @@ function loadRun(key) {
   STATE.seenEventIds = new Set(snap.seenEventIds || []);
   // A voyage saved before ruling 153 that has already met pirates: any event
   // it has seen whose own NPC is one (the flag is set at the meeting now).
-  if (!STATE.flags.has('met_pirates') && [...STATE.seenEventIds].some(id => { const e = EVENTS[id]; return e && e.npc && e.npc.disposition === 'pirate'; })) STATE.flags.add('met_pirates');
+  if (!STATE.flags.has('met_pirates') && [...STATE.seenEventIds].some(id => pirateEvent(EVENTS[id]))) STATE.flags.add('met_pirates');
   STATE.byId = {};
   for (const n of STATE.nodes) {
     // Pre-resident saves use the same mixed fallback for art, crew and stories.
@@ -3802,7 +3802,9 @@ function eventEligible(ev, node, triggers) {
     // Event-level flag gate — consequence events (choices made earlier
     // affecting what appears later, per CLAUDE.md's Flags section)
     // only enter the pool once their flag is set.
-    if (ev.requires_flag && !STATE.flags.has(ev.requires_flag)) return false;
+    // requires_flag_or: a second way into the same follow-up (The Third Pulse
+    // follows a ship that answered the pulses, or one that scanned them).
+    if (ev.requires_flag && !STATE.flags.has(ev.requires_flag) && !(ev.requires_flag_or && STATE.flags.has(ev.requires_flag_or))) return false;
     // Event-level item gate — delivery/payoff events (Next of Kin, The
     // Handoff) only fire while the story object is actually in cargo
     // (jettisoning it un-schedules the payoff, as it should).
@@ -3958,6 +3960,11 @@ function drawWeightedEvent(candidates, triggers, baseWeights, branch) {
     // type (event_planet_006 — habitable planets only, ~1 in 6) is scaled
     // back up so it still turns up; 1 when unauthored.
     if (Number.isFinite(ev.draw_weight) && ev.draw_weight > 0) w *= ev.draw_weight;
+    // draw_weight_before { flag, weight }: drawn this much more often until the
+    // run holds the flag, and at its ordinary weight after (ruling 154: the
+    // six encounters that can reveal the cannon's blueprint, while it is unknown).
+    const wb = ev.draw_weight_before;
+    if (wb && wb.flag && Number.isFinite(wb.weight) && wb.weight > 0 && !STATE.flags.has(wb.flag)) w *= wb.weight;
     w *= familyShareMult(ev); // ruling 136: the members left keep the family's odds
     // A consequence the run has earned should arrive: an event gated on a
     // flag or an item it holds is not one more face in a growing pool.
@@ -5343,7 +5350,7 @@ function enterEvent(node, ev, opts) {
   STATE.npcCtx = ev.npc ? resolveNpc(ev) : null;
   STATE.lastSpeaker = null;
   // Ruling 153: the voyage has met pirates (The Third Pulse asks after it).
-  if (STATE.npcCtx && STATE.npcCtx.disposition === 'pirate') STATE.flags.add('met_pirates');
+  if (pirateEncounter(ev)) STATE.flags.add('met_pirates');
 
   // Educational tie-in (Bible §18's reserved link schema): events can
   // author science_link {url, label, text} — filed in the cruise AI log
@@ -5876,6 +5883,7 @@ function renderEncounterState(opts) {
   // crew_id (layer or event) puts one of our OWN crew in the frame
   // (demo's growbay_visit archetype — CREW_SHEETS talking head).
   let layerNpcCtx = (layer && layer.npc) ? resolveLayerNpc(layer.npc, ev.id, layerId) : null;
+  if (layerNpcCtx && layerNpcCtx.disposition === 'pirate') STATE.flags.add('met_pirates'); // a pirate met partway through an encounter (ruling 154)
   const crewId = (layer && layer.crew_id) || ev.crew_id || null;
   const crewRole = crewId && ROLE_OF_CREWID[crewId];
   // Only when that very crew member is aboard (no Dr. Osei on a ship with
@@ -7622,8 +7630,19 @@ function healReach(ce) {
    ──────────────────────────────────────────────────────────────── */
 // The flags (literal where they are set, for the registry): xenoplasma_blueprint
 // — the design is known (fabricator.js lists the recipe); met_pirates — the
-// voyage has met a pirate (enterEvent: an event whose own NPC is one) or been
-// in a fight (combat.js triggerCombat). Rocks and mishaps do not set it.
+// voyage has met pirates (below).
+/* Met pirates (ruling 154) means a pirate encounter, friendly or not: an
+   event whose own speaker is a pirate, one that says its unseen opponents
+   are (pirates: true — Vessel Approaching has no face on the screen), or a
+   pirate who turns up in a later layer (renderEncounterState). It is set at
+   the meeting, so paying the toll or talking them round counts as much as a
+   fight does. A fight is NOT what sets it: the duel with a sun-warden, an
+   examiner's escort or a failed ram on a museum tender is a fight with
+   somebody else (combat.js triggerCombat asks pirateEncounter). Rocks and
+   mishaps never did. */
+function pirateEvent(ev) { return !!ev && (ev.pirates === true || !!(ev.npc && ev.npc.disposition === 'pirate')); }
+// The encounter on screen is with pirates: the event's own word, or who is speaking now.
+function pirateEncounter(ev) { return pirateEvent(ev || STATE.currentEvent) || !!(STATE.npcCtx && STATE.npcCtx.disposition === 'pirate'); }
 const XENO_CANNON = 'xenoplasma_cannon';
 const FIND_INSTEAD = { blueprint: { exotic: 1 }, cannon: { exotic: 2 } };
 // A number in [0, 1) that is always the same for the same text in the same run.

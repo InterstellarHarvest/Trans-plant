@@ -2400,7 +2400,10 @@
     }
     const ramFailed = !!opts.ramFailed;
     const ramHull = opts.ramHull || 0;
-    STATE.flags.add('met_pirates'); // ruling 153: this voyage has been in a fight (index.html)
+    // Ruling 154: a fight counts as having met pirates only when it is with
+    // pirates (index.html pirateEncounter). Every pirate encounter has set
+    // the flag as it opened; this is the same rule for a fight begun any other way.
+    if (window.pirateEncounter()) STATE.flags.add('met_pirates');
 
     COMBAT.ai = STATE.activeAI;
     COMBAT.species = (STATE.npcCtx && STATE.npcCtx.species) || 'human';

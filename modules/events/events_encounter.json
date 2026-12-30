@@ -1043,6 +1043,7 @@
     "active": true,
     "title": "Unidentified Vessel",
     "difficulty": "medium",
+    "draw_weight_before": {"flag": "xenoplasma_blueprint", "weight": 5},
     "tone": [
       "cosmic",
       "heartwarming"
@@ -1124,13 +1125,14 @@
         },
         "sets_flag": "answered_the_pulses",
         "time_cost": "low",
-        "hidden_find": {"id":"unknown_yes","kind":"blueprint","chance":0.5,"found":{"body":"Under the chord there is a second, quieter signal, repeating. Your computer takes it for an echo until the fabricator asks, politely, whether anybody minds if it keeps a copy.\n\nThey have sent you a drawing."},"instead":{"body":"Under the chord there is a second, quieter signal, repeating. The fabricator knows it at once: the drawing it already has. It keeps the part of the signal that turned out to be solid."}},
+        "hidden_find": {"id":"unknown_yes","kind":"blueprint","chance":0.75,"found":{"body":"Under the chord there is a second, quieter signal, repeating. Your computer takes it for an echo until the fabricator asks, politely, whether anybody minds if it keeps a copy.\n\nThey have sent you a drawing."},"instead":{"body":"Under the chord there is a second, quieter signal, repeating. The fabricator knows it at once: the drawing it already has. It keeps the part of the signal that turned out to be solid."}},
         "narrative": "Answered an unknown vessel's two pulses with one. It answered back with a long warm chord."
       },
       "unknown_scan": {
         "title": "DATA",
         "body": "The spectrometer chokes on most of it but holds onto fragments, among them what looks like their navigation plot laid over your own route ahead.",
         "item_grant": "star_chart_fragment",
+        "sets_flag": "scanned_the_pulses",
         "time_cost": "low",
         "hidden_find": {"id":"unknown_scan","kind":"blueprint","chance":1,"found":{"body":"The spectrometer saves one last reading before it shuts itself down.\n\nYour fabricator recognizes the underlying geometry. It suggests several promising agricultural applications.","ai":{"aria":"ARIA has a suggestion too! It is not agricultural at all!","marv":"MARV has read ahead to the other applications. He recommends not reading ahead.","rex":"REX has another suggestion.","chip":"CHIP notes that the other application is not covered by the warranty. Nothing is.","ajoy":"AJOY has another suggestion. She suspects you were already having it."}},"instead":{"body":"The spectrometer saves one last reading before it shuts itself down. The fabricator already has that geometry on file. The sample the reading came with is new."}},
         "narrative": "Scanned an unknown vessel. The spectrometer kept a fragment of their navigation plot."
