@@ -645,7 +645,6 @@
     if (!guns) return null;
     const { ship } = guns, n = ship.tracks.length, fire = ship.fire, fx = GUN_EFFECTS[fire.effect];
     const turn = COMBAT.gunTurn || 0;
-    COMBAT.gunTurn = turn + 1;
     // Gun order is the file's order: never sorted.
     const plan = (fire.pattern === 'alternate' || n === 1)
       ? [{ g: turn % n, delay: 0 }]
@@ -655,6 +654,7 @@
       if (!muzzlePoint(shot)) return null; // nothing was queued: the first shot decides
       FX.shots.push(shot);
     }
+    COMBAT.gunTurn = turn + 1; // a volley was fired: an alternating ship moves on to its next gun
     return plan[plan.length - 1].delay + Math.round(fx.ms * fx.hit);
   }
   function clearEnemyShots() { FX.shots.length = 0; }
