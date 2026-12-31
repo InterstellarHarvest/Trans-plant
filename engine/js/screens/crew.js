@@ -681,7 +681,7 @@
   }
 
   // ── USE ────────────────────────────────────────────────────────
-  function useActive() {
+  function useActive(sure) {
     if (departing || cur === 'captain') return;
     const m = memberData(cur);
     if (!m.active) return;
@@ -692,6 +692,9 @@
     if (uses <= 0) return;
     const fx = SKILL_EFFECTS[cur];
     if (!fx) return;
+    // Push Engines flies past a stop: a warrant's target there is said first (ruling 155).
+    const by = cur === 'pilot' && sure !== true && [...nextAvailableNodes()], lost = by && by.length === 1 && Bounty.warning(by[0], { skip: true });
+    if (lost) { Bounty.ask(lost).then(yes => { if (yes) useActive(true); }); return; }
     const res = fx();
     if (res.log) res.log = liveNames(res.log);
     if (!res.ok) { setAiText(liveNames(res.refusal), true); return; }

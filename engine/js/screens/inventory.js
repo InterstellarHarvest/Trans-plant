@@ -973,4 +973,5 @@ function closeInventory() {
   document.getElementById('inv-sort').classList.remove('open');
   hideOverlay('overlay-inventory');
   saveRun();
+  Pirates.holdChanged(); // opened from a find with no room: look again
 }

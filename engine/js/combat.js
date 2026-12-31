@@ -209,6 +209,13 @@
     if (species === 'unknown') return COMBAT_CONFIG.pirate_species_hp.unknown * (1 + (Math.random() - 0.5) * 0.4);
     return COMBAT_CONFIG.pirate_species_hp[species] || 1.0;
   }
+  /* The hull an ordinary pirate of this species has on this trail (ruling
+     155: a warrant's scan and its fight read the same number). u: the draw
+     that varies the unknown's, 0–1. */
+  function enemyBaseHull(species, u) {
+    const cfg = COMBAT_CONFIG, mul = (cfg.pirate_species_hp[species] || 1) * (species === 'unknown' ? 1 + (u - 0.5) * 0.4 : 1);
+    return cfg.base_hp * mul * (cfg.trail_scaling[STATE.trail] || cfg.trail_scaling.mars).hp;
+  }
   function bonus(key) {
     let total = 0;
     for (const role of Object.keys(COMBAT.crew)) {
@@ -326,7 +333,17 @@
     const wrap = document.getElementById('enc-choices');
     if (wrap) wrap.classList.toggle('combat-locked', !!locked);
   }
-  function showYourTurn()  { setTurnIndicator('YOUR TURN', 'your-turn'); setActionsLocked(false); }
+  function showYourTurn()  { const w = tacticWarning(); setTurnIndicator(w || 'YOUR TURN', w ? 'enemy-turn' : 'your-turn'); setActionsLocked(false); }
+  /* A warrant's quarry fights its own way (ruling 155; the warrant and a scan
+     say how): a heavy volley every third turn, armor that halves the first
+     shot, a run for it after the fourth turn. f.open: that is countered. */
+  const tactic = name => { const f = Pirates.fight(); return !!(f && f.contract && f.profile === name && !f.open); };
+  const tacticRules = () => Pirates.rules().bounty.tactics;
+  function tacticWarning() {
+    if (tactic('heavy') && COMBAT.turn % tacticRules().heavy_every === 0) return 'HEAVY VOLLEY INCOMING';
+    if (tactic('run') && COMBAT.turn === tacticRules().run_turn) return 'TARGET ABOUT TO FLEE';
+    return null;
+  }
   function showEnemyTurn() { setTurnIndicator("ENEMY'S TURN", 'enemy-turn'); setActionsLocked(COMBAT.state !== 'FTL_CHARGING'); }
   function showMutinyTurn() { setTurnIndicator('CREW MUTINY', 'enemy-turn'); setActionsLocked(false); }
 
@@ -393,6 +410,9 @@
     return s;
   }
 
+  // What the warrant on this captain pays, or null (ruling 155).
+  function warrant() { const f = Pirates.fight(); return f && f.contract ? Bounty.surrenderTerms(f) : null; }
+
   function renderCombatActions() {
     const wrap = document.getElementById('enc-choices');
     if (!COMBAT.active) { wrap.innerHTML = ''; return; }
@@ -434,6 +454,18 @@
     }
     if (COMBAT.state === 'SURRENDER_DECISION') {
       const crewMo = COMBAT.player.morale != null; // no crew aboard: no morale to promise
+      const w = warrant();
+      if (w) {
+        wrap.appendChild(makeActionBtn({ verb: 'ACCEPT SURRENDER', sub: w.alive + ' gold' + (crewMo ? ' · morale +5' : '') + ' · ' + daysText('victory_surrendered'),
+          tip: 'Authority drones take them into custody: ' + w.alive + ' gold' + (crewMo ? ', crew morale +5' : '') + '. Takes ' + daysText('victory_surrendered') + '.',
+          spec: actionSpec({ days: 'victory_surrendered', gains: [{ t: '+' + w.alive + ' GOLD', c: w.alive ? 'g' : 'n' }].concat(crewMo ? [{ t: '+5 MORALE', c: 'g' }] : []), notes: ['Authority drones take them into custody.'] }),
+          cls: 'combat-tribute', onClick: acceptSurrender }));
+        wrap.appendChild(makeActionBtn({ verb: 'FINISH THEM', sub: w.dead + ' gold + ' + w.salvage + ' salvage' + (crewMo ? ' · morale -10' : '') + ' · ' + daysText('victory_executed'),
+          tip: 'Destroy the surrendered ship: ' + w.dead + ' gold and ' + w.salvage + ' more from the wreck' + (crewMo ? ', crew morale −10' : '') + '. Takes ' + daysText('victory_executed') + '.',
+          spec: actionSpec({ days: 'victory_executed', risky: true, gains: [{ t: '+' + (w.dead + w.salvage) + ' GOLD', c: 'g' }], costs: crewMo ? [{ t: '−10 MORALE', c: 'b' }] : [], notes: ['The deed is remembered: later events know.'] }),
+          tipTone: 'danger', cls: 'combat-danger', onClick: finishSurrendered }));
+        return;
+      }
       wrap.appendChild(makeActionBtn({ verb: 'ACCEPT SURRENDER', sub: '40% loot' + (crewMo ? ' · morale +5' : '') + ' · ' + daysText('victory_surrendered'),
         tip: 'Strip their ship and let them go: about 40% of the loot' + (crewMo ? ', crew morale +5' : '') + '. Takes ' + daysText('victory_surrendered') + '.',
         spec: actionSpec({ days: 'victory_surrendered', gains: [{ t: 'ABOUT 40% OF THE LOOT', c: 'g' }].concat(crewMo ? [{ t: '+5 MORALE', c: 'g' }] : []), notes: ['Strip their ship and let them go.'] }),
@@ -1179,6 +1211,8 @@
   function resolveFire(tx, ty) {
     if (!COMBAT.active || COMBAT.state !== 'TARGETING' || COMBAT._firing) return;
     COMBAT._firing = true;
+    const opener = !COMBAT.shotsFired;
+    COMBAT.shotsFired = (COMBAT.shotsFired || 0) + 1;
     // The gun this shot is fired with, whatever becomes of the hold after.
     const shot = { gun: equippedWeapon(), settled: false };
     // The shot commits the turn — no second Enter/click can fire again
@@ -1224,6 +1258,10 @@
       dmg = Math.round(dmg * dmgMul);
       const isCrit = Math.random() < critChance();
       if (isCrit) dmg = Math.round(dmg * COMBAT_CONFIG.crit_damage_mul);
+      // The quarry's opening armor, and the lock a scan gave: the fight's first shot.
+      const armored = opener && tactic('armor');
+      if (opener && Pirates.fight() && Pirates.fight().lock) dmg = Math.round(dmg * tacticRules().lock);
+      if (armored) dmg = Math.max(1, Math.round(dmg * tacticRules().armor));
       shot.crit = isCrit;
       // The blow lands where it was aimed: on the hull pixel under the aim
       // point, or the nearest one to it (combat_fx.js: impact, scorch mark).
@@ -1236,7 +1274,7 @@
       if (blow) spawnDamageFloater(dmg, blow.x, blow.y - 11 * blow.scale - 16, isCrit ? 'crit' : 'normal');
       else spawnDamageFloater(dmg, fc.x, fc.y - 28, isCrit ? 'crit' : 'normal');
       setNarrCombat('COMBAT LOG', combatLine('player_fires'),
-        `${isCrit ? 'CRITICAL HIT — e' : 'E'}nemy hull -${dmg}. Theirs: ${Math.max(0, COMBAT.enemy.hull)}/${COMBAT.enemy.hullMax}.`); // their hull, never read as ours
+        `${armored ? 'Armor absorbed half. ' : ''}${isCrit ? 'CRITICAL HIT — e' : 'E'}nemy hull -${dmg}. Theirs: ${Math.max(0, COMBAT.enemy.hull)}/${COMBAT.enemy.hullMax}.`); // their hull, never read as ours
       // The shot is settled: now, and only now, a black-market gun may go.
       // Before the kill is recorded, so the save that records it has the hold right.
       afterDischarge(shot);
@@ -1410,8 +1448,13 @@
       }
     }
 
+    if (tactic('run') && COMBAT.enemy.alive && COMBAT.turn >= tacticRules().run_turn) { enemyRetreats(); return; }
+
     setAiCombat(combatLine('enemy_fires'));
     let dmg = irand(COMBAT_CONFIG.enemy_damage.min, COMBAT_CONFIG.enemy_damage.max) * COMBAT.enemy.dmgMod;
+    const heavyVolley = tactic('heavy') && COMBAT.turn % tacticRules().heavy_every === 0;
+    if (heavyVolley) dmg *= tacticRules().heavy;
+    if (COMBAT.turn === 1 && Pirates.fight() && Pirates.fight().weakened) dmg *= tacticRules().weakened;
 
     if (COMBAT.turn === 1) dmg *= (1 - openingCut());
 
@@ -1509,7 +1552,7 @@
       } else {
         const dealt = Math.max(1, Math.round(dmg));
         applyPlayerDamage(dealt);
-        setNarrCombat('COMBAT LOG', pfx + combatLine('enemy_fires'), `Our hull -${dealt}. Ours: ${Math.max(0, COMBAT.player.hull)}/${COMBAT.player.hullMax}.`);
+        setNarrCombat('COMBAT LOG', pfx + combatLine('enemy_fires'), `${heavyVolley ? 'Heavy volley. ' : ''}Our hull -${dealt}. Ours: ${Math.max(0, COMBAT.player.hull)}/${COMBAT.player.hullMax}.`);
         COMBAT._narrPrefix = null;
         const heavyHit = dealt > COMBAT.player.hullMax * 0.15;
         bumpMorale(heavyHit ? -2 : -1);
@@ -1654,6 +1697,18 @@
     setActionsLocked(false);
     const wrap = document.getElementById('enc-choices');
     wrap.innerHTML = '';
+    const w = warrant();
+    if (w) { // the fee either way; what the wreck is worth only if someone stops for it
+      wrap.appendChild(makeActionBtn({ verb: 'SALVAGE WRECKAGE', sub: w.dead + ' gold + ' + w.salvage + ' salvage · ' + daysText('salvaged'), cls: 'combat-special',
+        tip: 'The warrant pays ' + w.dead + ' gold, and the wreck ' + w.salvage + ' more. Takes ' + daysText('salvaged') + '.',
+        spec: actionSpec({ days: 'salvaged', gains: [{ t: '+' + (w.dead + w.salvage) + ' GOLD', c: 'g' }] }),
+        onClick: () => resolveVictoryChoice({ outcome: 'victory_destroyed', salvaged: true }) }));
+      wrap.appendChild(makeActionBtn({ verb: 'LEAVE IT', sub: w.dead + ' gold · back sooner · ' + daysText('departed'),
+        tip: 'The warrant pays ' + w.dead + ' gold; the wreck stays where it is. Takes ' + daysText('departed') + '.',
+        spec: actionSpec({ days: 'departed', gains: [{ t: '+' + w.dead + ' GOLD', c: 'g' }], notes: ['No salvage; back on course sooner.'] }),
+        onClick: () => resolveVictoryChoice({ outcome: 'victory_destroyed', salvaged: false }) }));
+      return;
+    }
     wrap.appendChild(makeActionBtn({
       verb: 'SALVAGE WRECKAGE', sub: 'Full loot · bonus crate roll · ' + daysText('salvaged'), cls: 'combat-special',
       tip: 'Crack the wreck open: the full loot and a bonus crate roll. Takes ' + daysText('salvaged') + '.',
@@ -1673,8 +1728,8 @@
     decided(result);
     document.getElementById('enc-choices').innerHTML = '';
     setNarrCombat('TARGET DESTROYED',
-      result.salvaged ? 'Wreckage cracked open. Loot pool drawn.' : 'You leave the wreck behind.',
-      result.salvaged ? 'Bonus crate roll incoming…' : 'Drifting through your wake.');
+      result.salvaged ? (warrant() ? 'Wreckage cracked open.' : 'Wreckage cracked open. Loot pool drawn.') : 'You leave the wreck behind.',
+      result.salvaged ? (warrant() ? 'Wreck signature on its way to the Authority…' : 'Bonus crate roll incoming…') : 'Drifting through your wake.');
     later(() => endCombatToOutcome(result), 900);
   }
   function acceptSurrender() {
@@ -1686,7 +1741,7 @@
     hideTurnIndicator();
     fxScreen().classList.add('combat-ended');
     setAiCombat(combatLine('surrender_accepted'));
-    setNarrCombat('SURRENDER ACCEPTED', combatLine('surrender_accepted'), '40% of the loot' + (crewMo ? ' · morale +5' : ''));
+    setNarrCombat('SURRENDER ACCEPTED', combatLine('surrender_accepted'), (warrant() ? 'Remote custody confirmed' : '40% of the loot') + (crewMo ? ' · morale +5' : ''));
     endCombatToOutcome({ outcome: 'victory_surrendered' });
   }
   // FINISH THEM — the surrendered ship is destroyed on screen like any
@@ -1703,7 +1758,7 @@
     fxScreen().classList.add('combat-ended');
     renderCombatActions();
     setAiCombat(combatLine('surrender_refused'));
-    setNarrCombat('SURRENDER REFUSED', combatLine('surrender_refused'), crewMo ? 'Full loot recovered. Morale -10. The crew witnessed it.' : 'Full loot recovered. Nobody aboard to witness it but you.');
+    setNarrCombat('SURRENDER REFUSED', combatLine('surrender_refused'), (warrant() ? '' : 'Full loot recovered. ') + (crewMo ? 'Morale -10. The crew witnessed it.' : 'Nobody aboard to witness it but you.'));
     renderCombatHud();
     COMBAT._blow = null; // no shot: the ship simply comes apart
     // The break-up is watched through (as after a kill shot) before the card.
@@ -1881,10 +1936,11 @@
       const line = window.settleCombatDefeat({ cargoLoss: planCargoLoss(irand(30, 50)), crewDied: cas.died, crewInjured: cas.injured, morale });
       return 'LIMP AWAY — the fight broke off when the logs did, and the escape didn\'t make it. ' + under + line;
     }
-    const outcome = { resources: { fuel: -15, hull: hull - STATE.resources.hull }, time_cost: END_TIME.escape, combat_net: true };
+    const outcome = Object.assign({ resources: { fuel: -15, hull: hull - STATE.resources.hull }, combat_net: true }, endTime('escape'));
     if (morale) outcome.resources.morale = morale;
     applyOutcomeEffects(outcome);
     STATE.postCombatLegs = 2;
+    Pirates.fightClosed('escape');
     return 'The fight broke off when the logs did. The ship ran for it: ' + under + '−15 fuel, hull ' + Math.round(hull) + '.';
   }
   /* A reload after the fight's result was decided (its beat still
@@ -1925,7 +1981,7 @@
      The fight's own end card is gone, so it returns the line for the log. */
   function settleCombatDefeat(d) {
     const result = { outcome: 'defeated', cargoLoss: d.cargoLoss || { pct: 0, items: [], materials: {} }, crewDied: !!d.crewDied, crewInjured: d.crewInjured || 0 };
-    const outcome = { resources: { hull: 1 - STATE.resources.hull }, combat_net: true, time_cost: END_TIME.defeated };
+    const outcome = Object.assign({ resources: { hull: 1 - STATE.resources.hull }, combat_net: true }, endTime('defeated'));
     if (Number.isFinite(d.morale) && d.morale) outcome.resources.morale = d.morale;
     const kill = defeatDeath(result);
     if (kill) outcome.crew_effect = kill;
@@ -1937,6 +1993,7 @@
     const crewLine = defeatInjuries(result, crewBefore, namesBefore, lethalSaved);
     applyCargoLoss(result.cargoLoss);
     STATE.postCombatLegs = 2;
+    Pirates.fightClosed('defeated');
     return `Hull at 1. ${cargoLossText(result.cargoLoss)}. ${crewLine}`;
   }
 
@@ -2069,9 +2126,12 @@
   // The days applyOutcomeEffects passes for that tier (its own formula:
   // the choice's effort scale, plus a short-of-effort setback's days).
   function endDays(key) {
+    const own = Pirates.fightDays(key); // in sight of the destination (ruling 155)
+    if (own != null) return own;
     const base = outcomeBaseDays({ time_cost: END_TIME[key] });
     return Math.max(1, Math.round(base * (STATE.effortScale || 1))) + (STATE.effortCon ? (STATE.effortCon.days || 2) : 0);
   }
+  const endTime = key => { const d = Pirates.fightDays(key); return d == null ? { time_cost: END_TIME[key] } : d ? { time_days: d } : { time_cost: 'none' }; };
   function daysText(key) { const n = endDays(key); return n + (n === 1 ? ' day' : ' days'); }
 
   /* What each ending is: the outcome to apply, the loot rolled, the card's
@@ -2079,7 +2139,7 @@
      end and a reload that lands a decided result (settleCombatWon). */
   function endOutcome(result, species) {
     // The ending's days (END_TIME): leaving the wreck is the quick way out.
-    const outcome = { resources: {}, time_cost: END_TIME[endTimeKey(result)] };
+    const outcome = Object.assign({ resources: {} }, endTime(endTimeKey(result)));
     let lootItems = null;
     let title, body, tone;
     let scene = null; // outcome backdrop override (scene_bg), when the result takes you somewhere
@@ -2138,7 +2198,8 @@
       }
     }
 
-    return { outcome, lootItems, title, body, tone, scene };
+    // Ruling 155: a known captain's own words, haul and file (pirates.js).
+    return Pirates.endOutcome(result, { outcome, lootItems, title, body, tone, scene, crateBonus: bonus('salvage_bonus_rolls') * 0.10 });
   }
   // Loot isn't part of the standard outcome schema (applyOutcomeEffects
   // only knows resources/item_grant/crew_effect/sets_flag): what fits
@@ -2303,6 +2364,7 @@
   function resolveToOutcome(choice, opts) {
     const ev = STATE.currentEvent;
     const outcome = ev.outcomes[choice.outcome];
+    Pirates.settled(choice);
     const slog = ShipLog.begin(); // Ship's Log: choice + outcome + real effects
     applyOutcomeEffects(outcome);
     if (slog) ShipLog.resolved(slog, ev, choice, outcome, { line: outcome && (outcome.body || outcome.narrative) });
@@ -2419,8 +2481,11 @@
 
     const speciesMul = speciesHpMod(COMBAT.species);
     const trailMul = COMBAT_CONFIG.trail_scaling[COMBAT.trail] || COMBAT_CONFIG.trail_scaling.mars;
-    COMBAT.enemy.dmgMod = trailMul.dmg;
-    COMBAT.enemy.hullMax = Math.floor(COMBAT_CONFIG.base_hp * speciesMul * trailMul.hp);
+    // Ruling 155: who this is and how hard they come (their class, or the
+    // warrant's own terms) — one profile, never two multiplied together.
+    const foe = Pirates.fightStart() || { hull: 1, damage: 1 };
+    COMBAT.enemy.dmgMod = trailMul.dmg * foe.damage;
+    COMBAT.enemy.hullMax = foe.hullMax || Math.floor(COMBAT_CONFIG.base_hp * speciesMul * trailMul.hp * foe.hull);
     COMBAT.enemy.hull = COMBAT.enemy.hullMax;
     COMBAT.enemy.alive = true;
     COMBAT.enemy.surrendered = false;
@@ -2428,6 +2493,7 @@
     COMBAT._won = null;
 
     COMBAT.turn = 1;
+    COMBAT.shotsFired = 0;
     COMBAT.gunTurn = 0; // an alternating ship opens every fight with its first gun
     COMBAT.ftlCharge = -1;
     COMBAT.ftlTurnsRolled = 0;
@@ -2525,6 +2591,6 @@
     // engine API
     settleCombatBreakOff, settleCombatDefeat, settleCombatWon, hideCombatEndCard: hideEndCard,
     triggerFleeResolve, RAM_FAIL_CHANCE, triggerRamResolve, abortCombat,
-    triggerCombat, loadPirateGuns,
+    triggerCombat, loadPirateGuns, enemyBaseHull,
   });
 })();

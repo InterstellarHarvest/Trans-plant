@@ -207,6 +207,7 @@
       L.choices = (layer.choices || []).map(c => c.station === 'dock' ? dockChoice(c) : c);
     } else if (id === 'docked') {
       L.npc = null;
+      if (v.berthLine) L.body = v.berthLine + '\n\n' + L.body; // back from a local pursuit (ruling 155)
       const spBody = speciesText('docked_body');
       if (!(STATE._layerVisits && STATE._layerVisits.docked)) {
         if (spBody) L.body = spBody;
@@ -292,7 +293,7 @@
       }
       case 'room': {
         if (STATE.currentEvent && STATE.currentEvent.id !== APPROACH_ID && settleShopping()) return true;
-        v.phase = 'docked'; v.inRoom = choice.target;
+        v.phase = 'docked'; v.inRoom = choice.target; v.berthLine = null;
         enterEvent(here(), EVENTS[choice.target]);
         return true;
       }
@@ -379,7 +380,7 @@
     return w;
   }
 
-  const StationVisit = { pooled, available, arrive, approachLayer, wrap, act, afterEvent, afterQuit, waveOff, servicesClosed, roomOf, kindOf, rooms };
+  const StationVisit = { pooled, available, arrive, approachLayer, wrap, act, afterEvent, afterQuit, waveOff, servicesClosed, roomOf, kindOf, rooms, settleShopping, returnToDock };
 
   Object.assign(window, {
     // engine API
