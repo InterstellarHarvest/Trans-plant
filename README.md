@@ -2,6 +2,8 @@
 
 Review material for draft PR #13 (`integration/player-weapons-20261230`): the Twin Laser Array and the Xenoplasma Cannon in the game. This branch holds pictures only. It is not part of the game and is never merged.
 
+The captures show the retuned prices of ruling 154: black-market array 40 gold, genuine array 75, black-market cannon 65, genuine cannon 150, and a cannon recipe that takes one exotic matter. The effects did not change.
+
 All captures are from the integration branch's game at 960 × 640 in Chromium, on a held clock, so each frame is an exact instant. The reference column is the approved `review/Player-Weapon-FX.html` (commit `4e6aaac`) at the same instant.
 
 ## The effects, beside the approved reference
@@ -14,7 +16,7 @@ All captures are from the integration branch's game at 960 × 640 in Chromium, o
 | [04 Cannon shot](sheets/04_cannon_shot.jpg) | The 0.3 s charge, the bolt, contact, a critical, and a black-market cannon's unsteady charge. |
 | [05 Cannon burnout](sheets/05_cannon_burnout.jpg) | The black-market cannon destabilizing, and the genuine array taking over. |
 
-One thing differs from the reference on purpose, and is a decision for Nate to confirm. The reference moved its stand-in HUD down 44 px to show the emitters on the window's sill. The game's HULL / ENEMY / MOR band stays where it is, so the emitters stand 44 px higher instead. Their tops clear the band by the same 18 px as in the reference, and every effect is placed from them exactly as the reference places it. The burnout notice sits under the AI's line, between the captain's feed and the actions, because the reference's place for it is where the game has the AI's line and the FIRE button.
+One thing differs from the reference on purpose, and Nate has approved it. The reference moved its stand-in HUD down 44 px to show the emitters on the window's sill. The game's HULL / ENEMY / MOR band stays where it is, so the emitters stand 44 px higher instead. Their tops clear the band by the same 18 px as in the reference, and every effect is placed from them exactly as the reference places it. The burnout notice sits under the AI's line, between the captain's feed and the actions, because the reference's place for it is where the game has the AI's line and the FIRE button.
 
 ## The game's own screens
 
