@@ -163,7 +163,8 @@
   function legsTo(id) { return id === STATE.currentId ? 0 : ahead(STATE.currentId)[id]; }
   function place(k) {
     const label = id => { const n = STATE.byId[id]; return n.short || n.name; }; // as the map prints it
-    const at = id => { const d = legsTo(id), n = STATE.byId[id].name + (label(id) !== STATE.byId[id].name ? ' (' + label(id) + ')' : ''); return d === 0 ? n + ', here' : d ? n + ', ' + jumps(d) + ' out' : n; };
+    // One line on the warrant and on the map: a very long name gives way to the map's own label.
+    const at = id => { const d = legsTo(id), own = STATE.byId[id].name, both = own + (label(id) !== own ? ' (' + label(id) + ')' : ''), n = both.length > 34 ? label(id) : both; return d === 0 ? n + ', here' : d ? n + ', ' + jumps(d) + ' out' : n; };
     if (k.hunt === 'local') return P.captain(k.target).where || 'Station perimeter';
     if (k.hunt === 'intercept') return at(k.node);
     const left = siteLeft(k);

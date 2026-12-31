@@ -1229,11 +1229,13 @@
      opts.pose — layer pose class (hostile/listening/pleased). */
   let _ctx = null; // {ev, node, npcCtx} of the event on screen — outcome tokens resolve against it
 
+  // The hull a known pirate captain flies (ruling 155), in the pirate pool only: a scene that brings
+  // its own ship (a mystery encounter's) keeps it, whoever is on the channel.
+  function ownHull(ctx, spec) { return ctx && ctx.shipVariant && spec && /ship_exterior\/pirate\//.test(spec.bgSprite || '') ? ctx.shipVariant : null; }
+
   function render(ev, node, layer, npcCtx, line, opts) {
     opts = opts || {};
     const evKey = ev.id || 'anon';
-    const pin = npcCtx && npcCtx.shipVariant;
-    const instKey = instanceKey(ev, node) + (pin ? '|' + npcCtx.pirateId : '');
     _ctx = { ev, node, npcCtx };
     const commMode = (layer && layer.comm_mode) || ev.comm_mode || 'in_person';
     const subjCtx = opts.subjectCtx || npcCtx;
@@ -1265,6 +1267,8 @@
     // transition on .enc-backdrop, as in the demo). Same spec → no-op,
     // so re-renders (market close, revisits) don't flicker.
     const spec = layerSpecFor(ev, node, layer, npcCtx);
+    const pin = ownHull(npcCtx, spec);
+    const instKey = instanceKey(ev, node) + (pin ? '|' + npcCtx.pirateId : '');
     // A silent vessel can return without bringing its captain on screen.
     const recalled = ev.ship_recall && STATE.npcCache && STATE.npcCache['flag:' + ev.ship_recall];
     const artKey = (recalled && recalled.artKey) || (npcCtx && npcCtx.artKey);
@@ -1318,7 +1322,7 @@
     if (spec) {
       // Same instance key as the layers: an outcome naming the path a
       // layer already showed keeps that very image.
-      const pin = c.npcCtx && c.npcCtx.shipVariant;
+      const pin = ownHull(c.npcCtx, spec);
       const instKey = instanceKey(c.ev, c.node) + (pin ? '|' + c.npcCtx.pirateId : '');
       if (specKeyOf(spec, instKey) !== _paintedKey) applyBackdropSpec(spec, instKey, c.node, c.npcCtx && c.npcCtx.artKey, null, pin);
     }
