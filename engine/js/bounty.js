@@ -354,8 +354,9 @@
     }
     // On the channel.
     ev.title = cap.ship;
-    layer.body = c.tip || 'The ' + cap.ship + ' drops the farm tender act and opens a channel.' + (c.before ? ' You have met before.' : '');
-    layer.line = c.tip ? null : [c.said && c.said.replace(/[“”]/g, '').replace(/\n/g, ' '), cap.hail].filter(Boolean).join(' ');
+    const told = P.tell('The ' + cap.ship + ' drops the farm tender act and opens a channel.' + (c.before ? ' You have met before.' : ''), c.said);
+    layer.body = c.tip || told.body;
+    layer.line = c.tip ? null : [told.line, cap.hail].filter(Boolean).join(' ');
     if (!c.attempt) rows.push({ text: cap.choice, sub: c.id && cap.restitution && (c.scanned || crewOr('diplomat') || crewOr('xenobiologist')) ? 'They may come quietly' : 'A tactical opening', pirate: { hunt: 'parley' } });
     scanRow();
     if (cap.surrender && !c.demanded) {

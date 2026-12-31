@@ -600,11 +600,13 @@
     return ev;
   }
   const trophies = a => a.choose.filter(it => STATE.items.filter(x => x === it).length > ((a.duplicate || []).includes(it) ? 1 : 0));
+  // A captain's line as it is told: plain words are all speech; a line with quotes of its own is speech and telling.
+  const spoken = said => (!said ? [] : /“/.test(said) ? said.split('\n') : ['“' + said + '”']);
   // The line goes in just before the captain starts on the demand.
   function withRecognition(text, said) {
     if (!said) return text;
-    const ps = text.split('\n'), q = '“' + said + '”', at = ps.findIndex(p => p.startsWith('“'));
-    ps.splice(at < 0 ? ps.length : at, 0, q);
+    const ps = text.split('\n'), at = ps.findIndex(p => p.startsWith('“'));
+    ps.splice(at < 0 ? ps.length : at, 0, ...spoken(said));
     return ps.join('\n');
   }
   function effectsOf(e, final) {
@@ -628,12 +630,12 @@
 
   // They thought better of it.
   function buildWithdraw(c) {
-    const cap = captain(c.id), sc = scene(c.scene), first = fill(sc.opening, c).split('\n')[0];
+    const cap = captain(c.id), sc = scene(c.scene), o = splitLine(paras(fill(sc.opening, c).split('\n')[0], ...spoken(c.said)));
     return {
       id: c.ev, title: 'Second Thoughts', active: false, pirates: true, pirate_scene: true, difficulty: ['easy'],
       scene_type: 'ship_exterior', comm_mode: 'screen', npc: { disposition: 'pirate', species: cap.species, pirate_id: c.id },
       entryLayer: 'main', outcomes: { gone: { title: 'SECOND THOUGHTS', body: L().enemyRetreat[cap.species] + '\n' + c.peace, time_cost: 'none', tone: 'success' } },
-      layers: { main: { leaveHidden: true, body: first, line: c.said,
+      layers: { main: { leaveHidden: true, body: o.body, line: o.line,
         choices: [{ text: 'Let them go', sub: 'No time', outcome: 'gone', pirate: { leave: 'wary' } }, fightRow(c, 'Open fire')] } },
     };
   }
@@ -879,7 +881,7 @@
   function reset() { STATE.pirates = null; }
 
   const Pirates = {
-    S, peek, reset, captain, scene, ready, tr, rules: R, lines: L, once, trace, hist, alive, setRel, retire, weigh, between, nextLine, contact, recognition, castScene, start, open, repaint,
+    S, peek, reset, captain, scene, ready, tr, rules: R, lines: L, once, trace, hist, alive, tell: (text, said) => splitLine(paras(text, ...spoken(said))), setRel, retire, weigh, between, nextLine, contact, recognition, castScene, start, open, repaint,
     arrive, scoutPirate, finale, afterEvent, act, settled, restore, resume, identify, speciesFor, livingSpecies, met, laneOf, isProtected, critical, canFight, dress, noteHarvest, holdChanged,
     fightStart, fight, fightDays, fightClosed, endOutcome, activeContact, checkOdds, demand, build, survives, splitLine, crewHas, half,
   };

@@ -476,6 +476,9 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
 .map-branch-flavor.flavor-agricultural   { --flavor-color: #cb9c5d; } /* earthy amber */
 .map-node.br-alpha .map-branch-flavor { top: auto; bottom: calc(100% + 26px); } /* outer side of the row */
 .map-node.br-beta  .map-branch-flavor { bottom: auto; top: calc(100% + 26px); }
+/* a scan's tag on the badge's side of the stop: the badge stands clear of it */
+.map-node.br-alpha.is-scanned:not(.label-above) .map-branch-flavor { bottom: calc(100% + 36px); }
+.map-node.br-beta.is-scanned.label-above .map-branch-flavor { top: calc(100% + 36px); }
 
 /* ── Encounter screen ───────────────────────────────────────────── */
 #screen-encounter { background: var(--bg-empty); }
@@ -4344,6 +4347,7 @@ function renderMapOverlay() {
       const diff = ev ? String(Array.isArray(ev.difficulty) ? ev.difficulty[0] : ev.difficulty || '').toUpperCase() : '';
       const tag = document.createElement('div');
       tag.className = 'map-scanned' + (diff ? ' d-' + diff.toLowerCase() : '');
+      el.classList.add('is-scanned');
       tag.textContent = ev ? diff : 'QUIET'; // short: neighbours' tags alternate sides like the labels
       el.appendChild(tag);
       el.title = n.name + ' — scanned: ' + (ev ? (ev.title || 'contact') + ' [' + diff + ']' : 'quiet');
@@ -4419,7 +4423,7 @@ function drawLanes(nodesEl, svg) {
       for (const n of lane) { const el = mark(n.id); el.classList.add('lane-stop'); el.style.setProperty('--halo', ink); }
       const sc = STATE.scouted && STATE.scouted[first.id], tag = mark(first.id).querySelector('.map-scanned');
       const next = sc && tag ? 'Next stop: ' + tag.textContent + (sc.pirate ? ' + ARMED' : '') + ' · ' : '';
-      if (next) tag.remove(); // said on the card, clear of the badge
+      if (next) { tag.remove(); mark(first.id).classList.remove('is-scanned'); } // said on the card, clear of the badge
       const [name, risk, a, b] = type === 'hostile' ? ['HOSTILE', 'HIGH RISK', 'Pirate contact expected. You can negotiate.', next ? 'Contraband possible.' : 'Extra salvage possible, including contraband.']
         : type === 'safe' ? ['SAFE', 'LOW RISK', 'Pirates are less likely to intercept you.', 'Standard salvage.']
         : type === 'unknown' ? ['???', 'RISK UNKNOWN', 'No reliable report for this route.', 'Scan to identify the lane.']
