@@ -7433,7 +7433,7 @@ function resolveNpc(ev) {
   const twin = !ev.npc.species && !ev.npc.displayName && !met && stationCrewHere(ev.npc.disposition, ev.npc.job);
   if (twin) { STATE.npcCache[npcKey] = twin; return twin; }
   let species = ev.npc.species || (met && met.species) || rollNpcSpecies(ev.npc.disposition);
-  if (ev.npc.disposition === 'pirate') species = Pirates.speciesFor(ev.npc, ev.id) || (ev.npc.species || met ? species : Pirates.livingSpecies(species));
+  if (ev.npc.disposition === 'pirate' && ev.npc.roster !== false) species = Pirates.speciesFor(ev.npc, ev.id) || (ev.npc.species || met ? species : Pirates.livingSpecies(species));
   const disposition = ev.npc.disposition;
   const coloring = MOD.flavor && MOD.flavor.npc_species_coloring && MOD.flavor.npc_species_coloring[species];
   const quirkPool = coloring && Array.isArray(coloring.quirks) && coloring.quirks.length ? coloring.quirks : null;
@@ -7806,6 +7806,9 @@ function healReach(ce) {
    somebody else (combat.js triggerCombat asks pirateEncounter). Rocks and
    mishaps never did. */
 function pirateEvent(ev) { return !!ev && (ev.pirates === true || !!(ev.npc && ev.npc.disposition === 'pirate')); }
+// …with one of the 35 captains (ruling 155). npc.roster: false is somebody else: Eleven Seconds Unattended's claims
+// officer sets met_pirates as ever, and is nothing to the scheduler, the lanes, the warrants or Most Wanted.
+function captainEvent(ev) { return pirateEvent(ev) && !(ev.npc && ev.npc.roster === false); }
 // The encounter on screen is with pirates: the event's own word, or who is speaking now.
 function pirateEncounter(ev) { return pirateEvent(ev || STATE.currentEvent) || !!(STATE.npcCtx && STATE.npcCtx.disposition === 'pirate'); }
 const XENO_CANNON = 'xenoplasma_cannon';

@@ -386,7 +386,7 @@
       if (i >= k.site || !rest.length) {
         P.trace('search found', c.node);
         const own = s.queue.find(q => q.kind === 'stop'); // never a second pirate at this stop
-        if (own && own.ev && pirateEvent(EVENTS[own.ev])) { const ev = selectEvent(here(), null, e => pirateEvent(e)); if (ev) noteEventDrawn(ev); own.ev = ev ? ev.id : null; }
+        if (own && own.ev && captainEvent(EVENTS[own.ev])) { const ev = selectEvent(here(), null, e => captainEvent(e)); if (ev) noteEventDrawn(ev); own.ev = ev ? ev.id : null; }
         const hunt = huntContact(k, here(), { n: c.n, tip: 'Drive signature confirmed. The ' + cap.ship + ' is tucked behind a drifting cargo rack.' });
         openHunt(here(), hunt);
         return true;

@@ -204,7 +204,7 @@
     return ctx;
   }
   function identify(ctx, spec, known, evId) {
-    if (!ready() || !ctx || ctx.disposition !== 'pirate') return ctx;
+    if (!ready() || !ctx || ctx.disposition !== 'pirate' || (spec && spec.roster === false)) return ctx;
     const f = S().force;
     let id = (spec && spec.pirate_id) || (f && f.ev === evId ? f.id : null);
     if (!id && known && known.pirateId && alive(known.pirateId)) id = known.pirateId;
@@ -234,7 +234,7 @@
   function premiseOf(evId) {
     if (/toll|encounter_pirate/.test(evId)) return 'racket';
     if (/robot_004/.test(evId)) return 'billing';
-    if (/robot_007|mystery_012/.test(evId)) return 'salvage';
+    if (/robot_007/.test(evId)) return 'salvage';
     return 'robbery';
   }
   const _canFight = new Map();
@@ -306,14 +306,14 @@
     // 1–3: a warrant's quarry is here (its own marker, or a search site).
     const due = window.Bounty && Bounty.due(node);
     if (due) {
-      if (due.kind === 'hunt' && ev && pirateEvent(ev)) {
+      if (due.kind === 'hunt' && ev && captainEvent(ev)) {
         const target = captain(due.id), pinned = ev.npc && ev.npc.species;
         if (!guarded && canFight(ev) && ev.npc && !ev.npc.recall && !ev.npc.recall_event && (!pinned || pinned === target.species)) {
           s.force = { ev: ev.id, id: due.id }; // it's them: one meeting, the warrant attached
           trace('warrant met in ' + ev.id);
           return false;
         }
-        ev = selectEvent(node, null, e => pirateEvent(e)); // never a second pirate at the stop
+        ev = selectEvent(node, null, e => captainEvent(e)); // never a second pirate at the stop
         if (ev) noteEventDrawn(ev);
         stop.ev = ev ? ev.id : null;
       }
@@ -321,7 +321,7 @@
       return lead(due, !(o.crisis || isProtected(ev)));
     }
     // 4: the stop's own pirates.
-    if (ev && pirateEvent(ev)) { trace('own event ' + ev.id); return false; }
+    if (ev && captainEvent(ev)) { trace('own event ' + ev.id); return false; }
     // 5: what a HOSTILE lane owes: one real chance of a fight.
     const l = laneOf(node);
     if (l && l.flavor === 'hostile' && lane(l).status === 'owed') {
@@ -347,7 +347,7 @@
   // SCAN: is somebody armed waiting at a stop `leg` legs in? (Locked in, as the event is.)
   function scoutPirate(node, leg, ev) {
     if (!ready()) return undefined;
-    if (ev && (pirateEvent(ev) || isProtected(ev))) return false;
+    if (ev && (captainEvent(ev) || isProtected(ev))) return false;
     return !suppEligible(node, leg) && !critical() && suppRoll(node);
   }
 
