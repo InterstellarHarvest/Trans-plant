@@ -14,7 +14,9 @@
      shipGone()          their ship left (their retreat, our escape)
      volley(o)           they fire: returns where each shot is headed
      landed(kind, o)     that volley resolved — once, however many guns
-     frame / contact / finish   one drawn frame of the effect loop
+     fire(o)             we fire a fitted gun (ruling 153): returns when it lands
+     fired(o)            that shot is settled — once; its gun may have burned out
+     frame / guns / contact / finish   one drawn frame of the effect loop
      clear()             the fight is torn down, or a new event begins
    No draw here calls Math.random: the cosmetic dice are this file's own
    (rng below), seeded from the ship and the count of hits and volleys,
@@ -129,7 +131,7 @@
   /* ══ State of the fight's effects ═══════════════════════════════ */
   function blank() {
     return { fight: 0, now: 0, d: null, scars: [], events: [], hits: 0, kill: null, parts: null, anchor: null, gone: false,
-      enemyPct: 100, ourPct: 100, A: null, drawn: { hull: false, cockpit: false, over: false, shake: false, recoil: false } };
+      enemyPct: 100, ourPct: 100, A: null, shot: null, drawn: { hull: false, cockpit: false, over: false, shake: false, recoil: false } };
   }
   let fx = blank();
   let view = null, c = null;    // the native-pixel canvas hull effects are drawn in, and its context
@@ -539,6 +541,188 @@
     }
   }
 
+  /* ══ Our guns (ruling 153) ══════════════════════════════════════
+     The approved Player Weapon FX reference's own drawing (mount, bolt,
+     flare, embers, discharge), in the window layer: the Twin Laser Array's
+     two emitters and two beams 95 ms apart, the Xenoplasma Cannon's 300 ms
+     charge and its twisting bolt, a black-market gun's stray arcing while
+     it fires, and the two burnouts. The pulse laser has no emitter and
+     keeps combat.js's own beam. One shot is one attack (combat.js): the
+     two beams, the rings and the sparks are how it looks, nothing more.
+     Where the emitters stand: on the sill at the foot of the window,
+     their tops clear of the HULL / ENEMY / MOR band by the 18 px they
+     clear the reference's by. The reference moved its stand-in band down
+     44 px to show them; the game's band stays where it is, so the
+     emitters are 44 px higher instead (GUN_Y). Everything else is placed
+     from them, as the reference places it. */
+  const blue = ['#193582', '#236df5', '#64ceff', '#efffff'], violet = ['#52238e', '#b143f4', '#ff87ee', '#fffaff'];
+  const GUN_Y = 440, GUN_L = 248, GUN_R = 712, GUN_C = 480;
+  const GUN_LANDS = { twin: .235, xeno: .535 }; // s from the trigger to the shot being settled (the twin's second beam arriving; the cannon's charge and flight)
+  const BURN_AFTER = .29;   // s after a shot is settled that its gun's burnout begins
+  const NOTICE_FOR = 1.82;  // s the burnout notice stays up
+  function bolt(x, y, X, Y, a, u, p) {
+    const dx = X - x, dy = Y - y, n = max(3, F(H(dx, dy) / 13));
+    let xx = x, yy = y;
+    for (let j = 1; j <= n; j++) {
+      const q = j / n, b = j === n ? 0 : a * (u() - .5), v = x + dx * q + b, w = y + dy * q + (j === n ? 0 : a * (u() - .5));
+      lineB(xx, yy, v, w, p[1], 5); lineB(xx + 1, yy + 1, v + 1, w + 1, p[2], 2); xx = v; yy = w;
+    }
+  }
+  function flare(x, y, r, p) {
+    if (r < 1) return;
+    flashB(x, y, r, p[1]); flashB(x, y, .66 * r, p[2]);
+    boxB(x - r * 1.6, y, 3.2 * r, 3, p[2]); boxB(x, y - r * 1.4, 3, 2.8 * r, p[2]); flashB(x, y, .39 * r, p[3]);
+  }
+  function embers(x, y, t, seed, p, count) {
+    if (t < 0 || t > .7) return;
+    const u = rng(seed);
+    for (let j = 0; j < (count || 22); j++) {
+      const dx = (u() - .5) * 360, dy = -50 - u() * 240, life = .22 + u() * .46;
+      if (t > life) continue;
+      const X = x + dx * t, Y = y + dy * t + 320 * t * t;
+      lineB(X, Y, X - dx * .026, Y - (dy + 640 * t) * .026, p[t < life * .34 ? 3 : t < life * .66 ? 2 : 1], 3);
+    }
+  }
+  // One emitter: a twin's is the narrow one. off: burned out, its lights dead.
+  function mount(x, y, p, twin, off) {
+    const w = twin ? 14 : 24;
+    for (const h of [-1, 1]) {
+      boxB(x + h * w - 6, y + 4, 13, 26, '#101a27'); boxB(x + h * w - 4, y + 4, 9, 19, '#536877');
+      boxB(x + h * w - 4, y + 7, 9, 4, off ? '#33272c' : p[2]);
+    }
+    boxB(x - w, y, 2 * w, 36, '#0b121e'); boxB(x - w + 3, y + 3, 2 * w - 6, 24, '#253948');
+    for (let j = 0; j < 3; j++) boxB(x - w + 5, y + 4 + 7 * j, 2 * w - 10, 3, off ? '#130f19' : p[2 - j]);
+  }
+  /* The emitters of gun `kind` and, while shot e plays, everything it shows. t: s since the trigger,
+     z: since it was settled, b: since its burnout began (a black-market gun that failed). */
+  function discharge(e, kind, gray) {
+    const twin = kind === 'twin';
+    if (!twin && kind !== 'xeno') return;
+    const p = twin ? blue : violet, t = e ? fx.now - e.begin : 9, z = e ? fx.now - e.land : 9, b = e && e.fail ? fx.now - e.burn : -1;
+    const Y = GUN_Y, L = GUN_L, U = GUN_R;
+    if (twin) { mount(L, Y, p, true, b > .06); mount(U, Y, p, true, b > .28); }
+    else mount(GUN_C, Y, p, false, b > .44);
+    if (!e || z > 1.25) return;
+    const x = e.x, y = e.y, u = rng(e.seed + F(t * 30)), white = '#ffffff';
+    if (gray && z < 0) {
+      // A black-market gun arcs and spits while it fires. It fires all the same.
+      const X = twin ? (u() > .5 ? L : U) : GUN_C;
+      if (u() > .22) bolt(X, Y, X + u() * 72 - 36, Y - u() * 42, 17, u, p);
+      embers(X, Y, t, e.seed + 72, p, 6);
+    }
+    if (twin) {
+      for (let j = 0; j < 2; j++) {
+        const X = j ? U : L, a = t - j * .095, q = min(1, a / .14), v = a - .14;
+        if (a < 0) continue;
+        if (a < .355) {
+          const g = max(0, (a - .25) / .105), A = X + (x - X) * g, B = Y + (y - Y) * g, C = X + (x - X) * q, D = Y + (y - Y) * q;
+          for (let i = 0; i < 3; i++) { const r = [10, 6, 3][i]; lineB(A - r / 2, B - r / 2, C - r / 2, D - r / 2, [p[0] + 'aa', p[1], p[3]][i], r); }
+          flare(X, Y, (1 - a / .295) * 17, p);
+          if (q < 1) flashB(C, D, 6, p[2]);
+        }
+        if (!e.miss && v >= 0 && v < .34) {
+          flare(x, y, 16 * (1 - v / .34), p); ringB(x, y, 5 + v * 91, p[v < .16 ? 2 : 1]);
+          embers(x, y, v, e.seed + 19 * j, p, 12);
+        }
+      }
+      if (b >= 0 && b < 1.08) {
+        // Burnout: one emitter shorts, the arc jumps to the other, both go, sparks.
+        if (b < .32) { flare(L, Y, 9 + u() * 9, p); bolt(L, Y, U, Y, 28, u, p); bolt(L, Y, GUN_C, Y - 46, 34, u, p); bolt(GUN_C, Y - 46, U, Y, 31, u, p); }
+        for (const X of [L, U]) {
+          if (b > .23 && b < .4) flare(X, Y, (.4 - b) * 112, ['', '#f15c21', '#ffc659', white]);
+          embers(X, Y, b - .24, e.seed + X, ['', '#df4521', '#ffac2c', white], 40);
+        }
+      }
+    } else {
+      const power = min(1, t / .30), q = min(1, max(0, (t - .30) / .235)), a = GUN_C + (x - GUN_C) * q, v = Y + (y - Y) * q;
+      if (t < .30) {
+        // The charge: filaments drawn in to the emitter.
+        for (let j = 0; j < 8; j++) {
+          const phi = j * PI / 4 + t * 13, r = (1 - power) * 60 + 18, X = GUN_C + cos(phi) * r, B = Y - 15 + sin(phi) * r * .62;
+          if (j % 2 === 0) bolt(X, B, GUN_C, Y - 9, 14, u, p);
+          flashB(X, B, 4, p[2]);
+        }
+        ringB(GUN_C, Y - 9, 12 + 35 * (1 - power), p[1]); flare(GUN_C, Y - 9, 4 + 18 * power + (gray ? u() * 6 : 0), p);
+      } else if (z < .105) {
+        // The bolt: two strands twisting about its path, a white core at its head.
+        const head = (t - .30) / .235;
+        for (const j of [-1, 1]) {
+          let prev = null;
+          for (let i = 0; i <= 42; i++) {
+            const f = head - i * .014; if (f < 0 || f > 1) continue;
+            const r = j * sin(f * 17 - t * 31) * sin(f * PI) * 18, A = GUN_C + (x - GUN_C) * f + r, B = Y + (y - Y) * f + .38 * r;
+            if (prev) lineB(prev[0], prev[1], A, B, i < 20 ? p[2] : p[1], i < 20 ? 5 : 3);
+            prev = [A, B];
+          }
+        }
+        if (z < 0) { bolt(a, v, a + u() * 38 - 19, v + 30, 18, u, p); flare(a, v, 15 + u() * 5, p); flashB(a, v, 10, white); }
+        flare(GUN_C, Y, max(0, 12 - q * 17), p);
+      }
+      if (z >= 0 && !e.miss && z < .63) {
+        // Where it lands: rings opening out, wider and arcing on a critical.
+        const m = e.crit ? 1.56 : 1;
+        for (let j = 0; j < 3; j++) {
+          const f = z - j * .09; if (f < 0 || f > .42) continue;
+          const r = 6 + f * 164 * m;
+          ringB(x, y, r, p[f < .12 ? 3 : f < .26 ? 2 : 1]);
+          if (e.crit && j === 0) for (let l = 0; l < 8; l++) { const phi = l * PI / 4 + .5; bolt(x + r * .7 * cos(phi), y + r * .7 * sin(phi), x + r * 1.23 * cos(phi), y + r * 1.23 * sin(phi), 14, u, p); }
+        }
+        flare(x, y, (.25 - z) * 105 * m, p);
+      }
+      if (b >= 0 && b < .82) {
+        // Burnout: what is left in it runs wild about the emitter, then falls in on itself.
+        const r = b < .22 ? 12 + 137 * b : max(0, 42 * (1 - (b - .22) / .25));
+        if (r > 0) for (let j = 0; j < 6; j++) {
+          const phi = j * PI / 3 + b * 16;
+          bolt(GUN_C, Y - 10, GUN_C + r * cos(phi), Y - 10 + r * sin(phi), 15, u, p);
+        }
+        if (r > 0) { ringB(GUN_C, Y - 10, r, p[2]); flare(GUN_C, Y - 10, .46 * r, p); }
+        if (b > .44 && b < .59) { const m = (.59 - b) * 300; boxB(GUN_C - m, Y - 10, 2 * m, 4, white); }
+        if (b > .53) for (let j = 0; j < 9; j++) flashB(GUN_C + sin(j * 11) * j * 3, Y - (b - .53) * j * 22, 3, p[0]);
+      }
+    }
+  }
+  // The burnout notice: amber, above the window, between their captain's feed and the actions (under the AI's
+  // line, which it leaves alone; over the turn indicator, for as long as it is up).
+  const NOTICE = { x: 206, y: 45, w: 414, h: 52 };
+  function notice(e) {
+    const n = NOTICE, cx = n.x + n.w / 2;
+    boxB(n.x, n.y, n.w, n.h, '#0a1021f5'); boxB(n.x, n.y, n.w, 3, '#ffb568');
+    labelB(e.notice[0], cx, n.y + 25, '#ffb568', "12px 'Press Start 2P', monospace", 'center');
+    labelB(e.notice[1], cx, n.y + 44, '#82eddd', "20px 'VT323', monospace", 'center');
+  }
+  const shotNow = () => (fx.shot && fx.shot.fight === fx.fight ? fx.shot : null);
+  const noticeOn = () => { const e = shotNow(); return !!e && e.fail && fx.now >= e.burn && fx.now < e.burn + NOTICE_FOR; };
+  /* We fire. o: kind ('twin' | 'xeno'; the pulse laser's beam is combat.js's own), gray (a black-market gun),
+     x, y (the aim point, in the screen's 960 × 640), miss (it will go wide: no contact is shown where it ends).
+     Returns the ms until the shot is settled, or null for a gun with no effect here. */
+  function fire(o) {
+    const lands = GUN_LANDS[o.kind];
+    if (!lands) return null;
+    const el = $('enc-approach-sprite'), k = shipKeyOf(el && el.dataset.ship);
+    const index = k ? max(0, SPECIES.indexOf(k.species)) * 5 + k.id - 1 : 0;
+    fx.shot = { fight: fx.fight, kind: o.kind, gray: !!o.gray, x: o.x, y: o.y, miss: !!o.miss, crit: false, fail: false, settled: false, notice: null,
+      seed: 133 + index * 831 + fx.hits * 13, begin: fx.now, land: fx.now + lands, burn: Infinity, finish: fx.now + lands + .69 };
+    return lands * 1000;
+  }
+  /* That shot is settled (once). o.crit; o.burnout { title, sub }: its gun has burned out (combat.js has
+     already taken it out of the hold) — the burnout plays from the gun that fired, then the notice. */
+  function fired(o) {
+    const e = shotNow();
+    if (!e || e.settled) return;
+    e.settled = true; e.land = fx.now; e.crit = !!(o && o.crit); e.finish = e.land + .69;
+    if (o && o.burnout) { e.fail = true; e.burn = e.land + BURN_AFTER; e.finish = e.land + 1.14; e.notice = [o.burnout.title, o.burnout.sub]; }
+  }
+  /* One frame of our guns, over their hull's effects: the emitters of the gun fitted (kind, gray: combat.js's
+     answer on this frame; null once the fight's own panels are gone) and the shot in flight. A gun that burned
+     out stays the one shown until its burnout has played, whatever has taken over since. */
+  function guns(ctx, kind, gray) {
+    if (!kind) return;
+    const e = shotNow();
+    bc = ctx;
+    if (e && fx.now < e.finish) discharge(e, e.kind, e.gray); else discharge(null, kind, gray);
+  }
+
   /* ══ What combat.js reports ═════════════════════════════════════ */
   function begin(fight) {
     clear();
@@ -639,23 +823,25 @@
       if (fx.drawn.cockpit !== live) cockpit.classList.toggle('on', live);
       fx.drawn.cockpit = live;
     }
-    const lit = !!A && A.k === 'hit' && z >= 0 && (z < .7 || A.bad);
-    if (over && (lit || fx.drawn.over)) {
+    const lit = !!A && A.k === 'hit' && z >= 0 && (z < .7 || A.bad), note = noticeOn(), shown = lit || note;
+    if (over && (shown || fx.drawn.over)) {
       bc = over.getContext('2d'); bc.clearRect(0, 0, 960, 640);
       if (lit) feedback(A, z);
-      if (fx.drawn.over !== lit) over.classList.toggle('on', lit);
-      fx.drawn.over = lit;
+      if (note) notice(fx.shot); // a gun of ours burned out (ruling 153)
+      if (fx.drawn.over !== shown) over.classList.toggle('on', shown);
+      fx.drawn.over = shown;
     }
   }
   // Is anything still playing that needs the loop (a wreck drifting, a bridge still dark)?
   function busy() {
     const scr = $('screen-encounter');
     if (!scr || !scr.offsetParent || !(scr.classList.contains('combat-mode') || scr.classList.contains('combat-ended'))) return false;
-    return !!(fx.kill || fx.scars.length || (fx.A && (fx.A.bad || zLand(fx.A) < 2.2)) || fx.ourPct <= 35);
+    const e = shotNow();
+    return !!(fx.kill || fx.scars.length || (fx.A && (fx.A.bad || zLand(fx.A) < 2.2)) || fx.ourPct <= 35 || (e && fx.now < (e.fail ? e.burn + NOTICE_FOR : e.finish)));
   }
 
   Object.assign(window, {
     // engine API
-    CombatFX: { load, begin, clear, hullHit, kill, shipGone, volley, landed, carded, frame, contact, finish, busy, CONTACT_TAIL },
+    CombatFX: { load, begin, clear, hullHit, kill, shipGone, volley, landed, carded, fire, fired, guns, frame, contact, finish, busy, CONTACT_TAIL },
   });
 })();

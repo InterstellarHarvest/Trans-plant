@@ -612,6 +612,12 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
 }
 .enc-choice:hover { border-color: var(--gold); filter: brightness(1.12); }
 .enc-choice:active { transform: translateY(1px); }
+/* A hidden find (ruling 153): what came aboard, over the outcome's Continue. */
+.enc-find { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: rgba(10,16,33,0.96); border: 2px solid rgba(255,181,104,0.55); border-top: 3px solid #ffb568; border-radius: 2px; }
+.enc-find img { width: 64px; height: 64px; flex: none; image-rendering: pixelated; }
+.enc-find-title { font-family: 'Press Start 2P', monospace; font-size: 8px; line-height: 1.5; color: #ffb568; letter-spacing: 0.5px; }
+.enc-find-line { font-family: 'VT323', monospace; font-size: 17px; line-height: 1.1; color: #82eddd; }
+.enc-find-line:first-of-type { color: #fff4d8; }
 .enc-choice .ch-text {
   font-size: 15px; letter-spacing: 1px;
   text-transform: uppercase;
@@ -1985,6 +1991,7 @@ const SAVED_FIELDS = [
   'traderAt', 'forcedEvent', // cruise.js: the trader-presence roll per stop; a during-wait event waiting on the player (a reload can't dodge either)
   'tradersMet', // cruise.js: the trader already met at a stop (a second TRADE skips the first-meeting pitch)
   'pendingMishap', 'mishapLastLeg', 'mishapCount', // ruling 142: a reload shows the same popup, applies nothing twice
+  'weaponDeals', // ruling 153: the guns bought at each black market this run (market.js: a vendor sells its gun once)
 ];
 // The Stop-menu and event jobs a save may not land in the middle of. The
 // fabricator is not one: its craft is saved state, resumed on a reload.
@@ -2093,7 +2100,7 @@ function loadRun(key) {
   for (const k of SAVED_FIELDS) if (k in snap) STATE[k] = snap[k];
   // A save from before a field existed must not inherit the run that was
   // in memory (Continue after a finished run kept its callbacks/carry).
-  const FRESH = { pendingMishap: () => null, mishapLastLeg: () => null, mishapCount: () => 0, tradersMet: () => ({}), flagFirstSeen: () => ({}), calledBack: () => [], lastCallbackLeg: () => null, dayCarry: () => 0, soilSurveys: () => 0, researchReady: () => true, researchKey: () => null, crisisPatient: () => null, scanIntelEvent: () => null, itemValues: () => ({}), itemPickups: () => ({}), crafted: () => ({}), plaidLegs: () => 0, engineStrain: () => false, tipsShown: () => [], pendingArrival: () => null, waitInProgress: () => null, eventDraws: () => ({}), itemSeq: () => 0, materialPickups: () => ({}), artSeed: rollArtSeed, traderAt: () => ({}), forcedEvent: () => null, alertedNode: () => null, passengers: () => [], stationVisit: () => null, eventLastStop: () => ({}), captainHP: () => 100, moraleWhy: () => ({}), shipModel: () => SHIP_DEFAULT, spareJarUsed: () => false }; // traderAt/forcedEvent: cruise.js; captainHP: pre-ruling-29 saves start the captain at full HP
+  const FRESH = { weaponDeals: () => ({}), pendingMishap: () => null, mishapLastLeg: () => null, mishapCount: () => 0, tradersMet: () => ({}), flagFirstSeen: () => ({}), calledBack: () => [], lastCallbackLeg: () => null, dayCarry: () => 0, soilSurveys: () => 0, researchReady: () => true, researchKey: () => null, crisisPatient: () => null, scanIntelEvent: () => null, itemValues: () => ({}), itemPickups: () => ({}), crafted: () => ({}), plaidLegs: () => 0, engineStrain: () => false, tipsShown: () => [], pendingArrival: () => null, waitInProgress: () => null, eventDraws: () => ({}), itemSeq: () => 0, materialPickups: () => ({}), artSeed: rollArtSeed, traderAt: () => ({}), forcedEvent: () => null, alertedNode: () => null, passengers: () => [], stationVisit: () => null, eventLastStop: () => ({}), captainHP: () => 100, moraleWhy: () => ({}), shipModel: () => SHIP_DEFAULT, spareJarUsed: () => false }; // traderAt/forcedEvent: cruise.js; captainHP: pre-ruling-29 saves start the captain at full HP
   for (const [k, mk] of Object.entries(FRESH)) if (!(k in snap)) STATE[k] = mk();
   // Older saves had one face per folder. Keep that shared identity for
   // existing acquaintances, while allowing new people to draw independently.
@@ -2103,6 +2110,9 @@ function loadRun(key) {
   STATE.visited = new Set(snap.visited || []);
   STATE.flags = new Set(snap.flags || []);
   STATE.seenEventIds = new Set(snap.seenEventIds || []);
+  // A voyage saved before ruling 153 that has already met pirates: any event
+  // it has seen whose own NPC is one (the flag is set at the meeting now).
+  if (!STATE.flags.has('met_pirates') && [...STATE.seenEventIds].some(id => pirateEvent(EVENTS[id]))) STATE.flags.add('met_pirates');
   STATE.byId = {};
   for (const n of STATE.nodes) {
     // Pre-resident saves use the same mixed fallback for art, crew and stories.
@@ -2120,7 +2130,7 @@ function loadRun(key) {
   STATE._marketTaxPaid = false; STATE._resumableEnd = false;
   STATE.lastPick = null; STATE._shownChoices = null; STATE.halfEffect = false; STATE.lethalSaved = null;
   STATE.effortScale = 1; STATE.effortCon = null; STATE.goneNames = null;
-  STATE.eventSpeaker = null; STATE.joinNote = null; STATE.lastSpeaker = null;
+  STATE.eventSpeaker = null; STATE.joinNote = null; STATE.findNote = null; STATE.lastSpeaker = null;
   STATE._layerVisits = {}; STATE._lastDraw = null; STATE.variantIndex = 0; STATE.bodyPick = 0;
   ensureOrders(); // pre-orders saves get the defaults (seeded from cropGrowth.waterPlant)
   syncItemValues(); // pre-trade-value saves: the goods aboard are valued now, once, and saved with it
@@ -2326,7 +2336,8 @@ function applySetupToState(sel) {
   STATE.researchReady = true; STATE.researchKey = null; STATE.lastPick = null; STATE.halfEffect = false; STATE.lethalSaved = null; STATE.goneNames = null;
   STATE.scouted = {}; STATE.scanIntelEvent = null; STATE.soilSurveys = 0; STATE.dayCarry = 0; STATE.eventLastStop = {};
   STATE.traderAt = {}; STATE.tradersMet = {}; STATE.forcedEvent = null; // cruise.js: trader-presence rolls, during-wait event
-  STATE.passengers = []; STATE.eventSpeaker = null; STATE.joinNote = null; STATE.stationVisit = null;
+  STATE.weaponDeals = {}; // ruling 153: no black market has sold this run a gun yet
+  STATE.passengers = []; STATE.eventSpeaker = null; STATE.joinNote = null; STATE.findNote = null; STATE.stationVisit = null;
   STATE.flagFirstSeen = {}; STATE.calledBack = []; STATE.lastCallbackLeg = null;
   STATE.variantIndex = 0; STATE.layerStack = null; STATE.currentNode = null; STATE.deprived = {}; STATE.crewIdentity = {};
   STATE.currentOutcomeId = null; STATE.npcCtx = null;
@@ -3791,7 +3802,9 @@ function eventEligible(ev, node, triggers) {
     // Event-level flag gate — consequence events (choices made earlier
     // affecting what appears later, per CLAUDE.md's Flags section)
     // only enter the pool once their flag is set.
-    if (ev.requires_flag && !STATE.flags.has(ev.requires_flag)) return false;
+    // requires_flag_or: a second way into the same follow-up (The Third Pulse
+    // follows a ship that answered the pulses, or one that scanned them).
+    if (ev.requires_flag && !STATE.flags.has(ev.requires_flag) && !(ev.requires_flag_or && STATE.flags.has(ev.requires_flag_or))) return false;
     // Event-level item gate — delivery/payoff events (Next of Kin, The
     // Handoff) only fire while the story object is actually in cargo
     // (jettisoning it un-schedules the payoff, as it should).
@@ -3947,6 +3960,11 @@ function drawWeightedEvent(candidates, triggers, baseWeights, branch) {
     // type (event_planet_006 — habitable planets only, ~1 in 6) is scaled
     // back up so it still turns up; 1 when unauthored.
     if (Number.isFinite(ev.draw_weight) && ev.draw_weight > 0) w *= ev.draw_weight;
+    // draw_weight_before { flag, weight }: drawn this much more often until the
+    // run holds the flag, and at its ordinary weight after (ruling 154: the
+    // six encounters that can reveal the cannon's blueprint, while it is unknown).
+    const wb = ev.draw_weight_before;
+    if (wb && wb.flag && Number.isFinite(wb.weight) && wb.weight > 0 && !STATE.flags.has(wb.flag)) w *= wb.weight;
     w *= familyShareMult(ev); // ruling 136: the members left keep the family's odds
     // A consequence the run has earned should arrive: an event gated on a
     // flag or an item it holds is not one more face in a growing pool.
@@ -4359,7 +4377,7 @@ function returnToHub() {
   STATE.lastPick = null; STATE.halfEffect = false; STATE.lethalSaved = null; STATE.effortScale = 1; STATE.effortCon = null;
   STATE.goneNames = null;
   STATE.researchKey = null; // a Research preview lasts for its encounter only
-  STATE.eventSpeaker = null; STATE.joinNote = null;
+  STATE.eventSpeaker = null; STATE.joinNote = null; STATE.findNote = null;
   STATE._shoppedThisEvent = false;
   STATE.scanIntelEvent = null;
   renderHUD();
@@ -5331,6 +5349,8 @@ function enterEvent(node, ev, opts) {
   if (!ev.requires_flag && (ev.trigger || []).includes('journey_mid')) STATE.flags.add('midpoint_marked'); // ruling 90: one halfway scene
   STATE.npcCtx = ev.npc ? resolveNpc(ev) : null;
   STATE.lastSpeaker = null;
+  // Ruling 153: the voyage has met pirates (The Third Pulse asks after it).
+  if (pirateEncounter(ev)) STATE.flags.add('met_pirates');
 
   // Educational tie-in (Bible §18's reserved link schema): events can
   // author science_link {url, label, text} — filed in the cruise AI log
@@ -5863,6 +5883,7 @@ function renderEncounterState(opts) {
   // crew_id (layer or event) puts one of our OWN crew in the frame
   // (demo's growbay_visit archetype — CREW_SHEETS talking head).
   let layerNpcCtx = (layer && layer.npc) ? resolveLayerNpc(layer.npc, ev.id, layerId) : null;
+  if (layerNpcCtx && layerNpcCtx.disposition === 'pirate') STATE.flags.add('met_pirates'); // a pirate met partway through an encounter (ruling 154)
   const crewId = (layer && layer.crew_id) || ev.crew_id || null;
   const crewRole = crewId && ROLE_OF_CREWID[crewId];
   // Only when that very crew member is aboard (no Dr. Osei on a ship with
@@ -6062,7 +6083,11 @@ function renderOutcomeView(outcome, src) {
   _renderGen++;
   // An untitled outcome takes the event's own title (ruling 37).
   document.getElementById('enc-narr-title').textContent = outcome.title || eventOutcomeTitle();
-  let bodyText = interpolateCostTokens(interpolateStowawayTokens(interpolateNpcTokens(outcome.body || outcome.narrative || '...', STATE.npcCtx)), src || outcome);
+  // A hidden find that happened (ruling 153; applyOutcomeEffects → landHiddenFind):
+  // its telling in place of the outcome's, or after it; its line; its card.
+  const find = STATE.findNote;
+  let bodyText = interpolateGunTokens(interpolateCostTokens(interpolateStowawayTokens(interpolateNpcTokens((find && find.replace) || outcome.body || outcome.narrative || '...', STATE.npcCtx)), src || outcome), find && find.armed);
+  if (find && find.add) bodyText += '\n\n' + find.add;
   // A lethal outcome the medic/medkit turned into an injury still reads
   // as a death in authored text — say what actually happened.
   if (STATE.lethalSaved) bodyText += '\n\n' + STATE.lethalSaved;
@@ -6085,10 +6110,11 @@ function renderOutcomeView(outcome, src) {
   const dialogEl = document.getElementById('enc-dialog');
   dialogEl.classList.toggle('corrupted', corrupted);
   let lineText = null;
-  if (outcome.line) {
+  const spoken = (find && find.line) || outcome.line;
+  if (spoken) {
     const who = STATE.lastSpeaker || STATE.npcCtx;
     document.getElementById('enc-dialog-name').textContent = who ? who.displayName : '';
-    lineText = interpolateCostTokens(interpolateStowawayTokens(interpolateNpcTokens(outcome.line, who)), src || outcome);
+    lineText = interpolateCostTokens(interpolateStowawayTokens(interpolateNpcTokens(spoken, who)), src || outcome);
     beats.push({ el: document.getElementById('enc-dialog-line'), text: quoteLine(lineText), ms: TYPE_MS.spoken,
                  onStart: () => { SceneArt.talk(lineText); },
                  onStop: () => { SceneArt.stopTalking(); } });
@@ -6097,17 +6123,39 @@ function renderOutcomeView(outcome, src) {
     dialogEl.classList.add('hidden');
   }
   const delivery = prepareDelivery(beats);
-  if (outcome.line) fitEncDialog();
+  if (spoken) fitEncDialog();
 
-  SceneArt.renderOutcome(outcome, (outcome.line && STATE.lastSpeaker) || STATE.npcCtx, { deferTalk: true });
+  SceneArt.renderOutcome(spoken && !outcome.line ? Object.assign({}, outcome, { line: spoken }) : outcome, (spoken && STATE.lastSpeaker) || STATE.npcCtx, { deferTalk: true });
   flashEncPanels();
 
   const col = document.getElementById('enc-choices');
   col.innerHTML = '';
+  if (find && find.card) col.appendChild(makeFindCard(find.card));
   col.appendChild(makeAdvanceButton('Continue'));
   placeBelowAiBar(); // AJOY's hindsight can rewrap the bar
   fitEncounterColumns();
   delivery.run();
+}
+// What was found (ruling 153): the item's own art, what it is, what it does.
+function makeFindCard(card) {
+  const el = document.createElement('div');
+  el.className = 'enc-find';
+  if (card.icon) { const im = document.createElement('img'); im.src = card.icon; im.alt = ''; el.appendChild(im); }
+  const txt = document.createElement('div');
+  txt.className = 'enc-find-text';
+  const t = document.createElement('div'); t.className = 'enc-find-title'; t.textContent = card.title; txt.appendChild(t);
+  for (const l of card.lines) { const d = document.createElement('div'); d.className = 'enc-find-line'; d.textContent = l; txt.appendChild(d); }
+  el.appendChild(txt);
+  return el;
+}
+// {our.guns}: what the ship is armed with, as a stranger would put it
+// (ruling 153: The Third Pulse). Only outcome bodies carry it.
+function interpolateGunTokens(text, armed) {
+  if (!text || !text.includes('{our.guns}')) return text;
+  const w = armed || equippedWeapon();
+  return text.replaceAll('{our.guns}', w.kind === 'pulse' ? 'only a small agricultural laser'
+    : w.kind === 'twin' ? 'only a pair of small agricultural lasers'
+    : 'a copy of one of their own tools that somebody built from a description');
 }
 /* Flat events' outcomes carry no title of their own: they read under the
    event's title (ruling 37), not a generic "OUTCOME". */
@@ -6130,7 +6178,9 @@ function hindsightWords(t) {
 function showHindsight() {
   if (STATE.activeAI !== 'ajoy' || !STATE.lastPick) return null;
   const { picked, shown } = STATE.lastPick;
-  const alt = shown.filter(ch => ch !== picked && choiceOutcome(ch));
+  // A choice whose only result is a hidden find (ruling 153) is left out: with nothing she may name,
+  // she would say it changed nothing.
+  const alt = shown.filter(ch => { const o = ch !== picked && choiceOutcome(ch); return o && !(o.hidden_find && !outcomeFacts(o, choiceTax(ch)).length); });
   if (!alt.length) return null;
   const ch = alt[Math.floor(Math.random() * alt.length)];
   const facts = outcomeFacts(choiceOutcome(ch), choiceTax(ch));
@@ -7408,6 +7458,7 @@ function handleChoiceClick(choice) {
   const ev = STATE.currentEvent;
   STATE.lethalSaved = null;
   STATE.joinNote = null;
+  STATE.findNote = null;
   STATE.goneNames = null;
   STATE.halfEffect = choiceStandIn(choice);
   const eff = choiceEffort(choice);
@@ -7496,7 +7547,7 @@ function handleChoiceClick(choice) {
     const before = holdNow();
     // Back on the same layer → paint it whole; the sinister close walks
     // you back to the entry layer, which is new text again.
-    window.openMarket({ sinister: !!choice.market_sinister, vendor: choice.market_vendor || null, barter: !!choice.market_barter, greeting: choice.market_greeting, farewell: choice.market_farewell, stock: choice.market_stock },
+    window.openMarket({ sinister: !!choice.market_sinister, vendor: choice.market_vendor || null, barter: !!choice.market_barter, greeting: choice.market_greeting, farewell: choice.market_farewell, stock: choice.market_stock, weapons: choice.market_weapons, cannonGreeting: choice.market_cannon_greeting },
                       () => { if (holdNow() !== before) { STATE._shoppedThisEvent = true; ShipLog.shopped(ev); } renderEncounterState({ instant: !choice.market_sinister }); });
     return;
   }
@@ -7551,10 +7602,94 @@ function healReach(ce) {
 /* Applies an outcome object's effects to STATE — shared by the flat
    schema's inline choice.outcome and the layered schema's
    ev.outcomes[id]. Both shapes carry the same effect fields. */
+/* ────────────────────────────────────────────────────────────────
+   HIDDEN FINDS (ruling 153). An outcome can carry something the player
+   is never told about beforehand — the Xenoplasma blueprint, or a
+   complete cannon:
+     hidden_find: { id, kind: "blueprint" | "cannon", chance,
+                    found:   { body | replace_body, line, ai: { <ai id>: … } },
+                    instead: { body | replace_body, line },
+                    swaps_out: [resource, …] }
+   chance: how often the outcome holds it (1 = always). It is read here
+   and nowhere else: no preview, tooltip, Research line or AJOY's
+   hindsight is built from this field, so the odds and the find itself
+   stay out of sight until it happens.
+   The roll is this run's own (seededRoll: the run's seed, the event and
+   the find's id), so it comes out the same however often it is asked:
+   a reload at the event's opening cannot throw it again, and nothing
+   that redraws the screen can either. A find that does not happen
+   leaves the outcome exactly as written.
+   found: what the outcome adds when it happens — body (more text, after
+   the outcome's own), or replace_body (the whole text), a spoken line,
+   and one closing sentence in the voice of the AI installed.
+   instead: the same, for a find the ship already has — a blueprint
+   already known gives one exotic matter, a cannon already aboard two
+   (a black-market cannon does not count: the genuine one is still found).
+   swaps_out: gains of the outcome a REAL find takes the place of (the
+   crate that holds a cannon does not also hold the supplies).
+   ──────────────────────────────────────────────────────────────── */
+// The flags (literal where they are set, for the registry): xenoplasma_blueprint
+// — the design is known (fabricator.js lists the recipe); met_pirates — the
+// voyage has met pirates (below).
+/* Met pirates (ruling 154) means a pirate encounter, friendly or not: an
+   event whose own speaker is a pirate, one that says its unseen opponents
+   are (pirates: true — Vessel Approaching has no face on the screen), or a
+   pirate who turns up in a later layer (renderEncounterState). It is set at
+   the meeting, so paying the toll or talking them round counts as much as a
+   fight does. A fight is NOT what sets it: the duel with a sun-warden, an
+   examiner's escort or a failed ram on a museum tender is a fight with
+   somebody else (combat.js triggerCombat asks pirateEncounter). Rocks and
+   mishaps never did. */
+function pirateEvent(ev) { return !!ev && (ev.pirates === true || !!(ev.npc && ev.npc.disposition === 'pirate')); }
+// The encounter on screen is with pirates: the event's own word, or who is speaking now.
+function pirateEncounter(ev) { return pirateEvent(ev || STATE.currentEvent) || !!(STATE.npcCtx && STATE.npcCtx.disposition === 'pirate'); }
+const XENO_CANNON = 'xenoplasma_cannon';
+const FIND_INSTEAD = { blueprint: { exotic: 1 }, cannon: { exotic: 2 } };
+// A number in [0, 1) that is always the same for the same text in the same run.
+function seededRoll(text) {
+  const t = String(STATE.artSeed || '') + '|' + text;
+  let h = 2166136261;
+  for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619);
+  h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+// Does this outcome's find happen, and is it new to the ship? null: no find.
+function settleHiddenFind(f) {
+  if (!f || !FIND_INSTEAD[f.kind] || !(f.chance > 0)) return null;
+  const ev = STATE.currentEvent;
+  if (f.chance < 1 && seededRoll('find|' + ((ev && ev.id) || '') + '|' + (f.id || f.kind)) >= f.chance) return null;
+  const have = f.kind === 'blueprint' ? STATE.flags.has('xenoplasma_blueprint') : STATE.items.includes(XENO_CANNON);
+  return { f, real: !have, text: (have ? f.instead : f.found) || {}, swaps: !have && Array.isArray(f.swaps_out) ? f.swaps_out : [] };
+}
+// It lands: the flag or the gun (or what the ship gets instead), the log,
+// and what the outcome view will add (STATE.findNote: text, line, card).
+function landHiddenFind(find) {
+  const f = find.f, t = find.text;
+  const armed = equippedWeapon(); // before anything is given: what the ship was carrying when it asked
+  let card = null;
+  if (!find.real) {
+    const got = grantMaterials(FIND_INSTEAD[f.kind]).got.exotic || 0;
+    if (got) window.pushCruiseLog('◆ ' + (f.kind === 'blueprint' ? 'The fabricator already has that design.' : 'The ship already mounts one of those.') + ' What came with it is worth keeping: +' + got + ' exotic matter.');
+  } else if (f.kind === 'blueprint') {
+    STATE.flags.add('xenoplasma_blueprint');
+    card = { icon: itemSpritePath(XENO_CANNON), title: 'ALIEN BLUEPRINT RECOVERED', lines: [itemNameOf(XENO_CANNON), 'New recipe available in the Fabricator.'] };
+  } else {
+    grantItem(XENO_CANNON); // an installed upgrade: no cargo slot to be short of
+    card = { icon: itemSpritePath(XENO_CANNON), title: 'ALIEN WEAPON RECOVERED', lines: [itemNameOf(XENO_CANNON) + ' installed.', weaponRange(weaponOf(XENO_CANNON)) + ' damage · Genuine equipment.'] };
+  }
+  if (card) window.pushCruiseLog('◆ ' + card.title + ': ' + card.lines.map(l => l.replace(/\.$/, '')).join('. ') + '.');
+  const ai = t.ai && t.ai[STATE.activeAI];
+  STATE.findNote = { replace: t.replace_body || null, add: [t.body, ai].filter(Boolean).join('\n\n') || null, line: t.line || null, card, armed };
+}
+
 function applyOutcomeEffects(o) {
   o = o || {};
   concernScaleHold = null;
   concernScaleHold = concernScale(); // released before the days pass (below)
+  // A hidden find (ruling 153) is settled before anything lands: a real
+  // one can take the place of part of the outcome's usual haul.
+  const find = settleHiddenFind(o.hidden_find);
+  if (find && find.swaps.length && o.resources) o = Object.assign({}, o, { resources: Object.fromEntries(Object.entries(o.resources).filter(([k]) => !find.swaps.includes(k))) });
   // set_orders: an outcome that changes standing orders ("cut to half
   // rations, effective immediately") — {pace, rations, waterSplit}.
   if (o.set_orders && typeof o.set_orders === 'object') {
@@ -7645,6 +7780,7 @@ function applyOutcomeEffects(o) {
     matsGot = grantMaterials(Object.fromEntries(Object.entries(o.materials).map(([mat, qty]) => [mat, STATE.halfEffect && qty > 0 ? Math.floor(qty / 2) : qty]))).got;
   }
   applyAlienFind(matsGot, granted);
+  if (find) landHiddenFind(find);
 
   // Stowaway resolution (outcome field on reveal-event choices):
   //   welcome         — they join. If their identity carries a crew

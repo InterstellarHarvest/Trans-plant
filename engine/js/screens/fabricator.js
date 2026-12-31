@@ -77,6 +77,7 @@
     recipe_fuel_cell:      { icon: '🔋', sprite: 'sprites/cargo/items/fuel_cell.png' },
     recipe_water_canister: { icon: '💧', sprite: 'sprites/cargo/items/water_canister.png' },
     recipe_medkit:         { icon: '💊', sprite: 'sprites/cargo/items/medkit.png' },
+    recipe_xenoplasma_cannon: { icon: '🔮', sprite: 'sprites/cargo/upgrades/xenoplasma_cannon.png' },
   };
   // items.json gameplay_effect is player-facing text only (authoring
   // notes live in design_note) — shown as written.
@@ -109,7 +110,11 @@
         wear: raw.wear_cost,
         desc: raw.description,
         unlock,
-        unlock_note: raw.unlocked_by_default ? undefined : ('Requires ' + itemNameOf(raw.requires_item)),
+        unlock_note: raw.unlocked_by_default ? undefined : (raw.requires_note || ('Requires ' + itemNameOf(raw.requires_item))),
+        // Ruling 153 (all optional; a recipe without them is as it always was):
+        flag: raw.requires_flag || null,   // a discovery: the recipe is not in the book until the flag is set
+        lockTip: raw.requires_tip || null, // the locked row's hover: what the part is, in full
+        oneAboard: !!raw.one_aboard,       // an installed part the ship mounts one of: no second print while one is aboard
       };
     });
   }
@@ -202,6 +207,13 @@
   //   'available'    — fully unlocked (default OR satisfied)
   //   'locked-purchase' — needs a part aboard (recipes.json requires_item;
   //                       the engine's only lock — no crew-gated recipe exists)
+  // The recipe book as this ship knows it: a recipe behind a discovery
+  // (recipes.json requires_flag — the Xenoplasma blueprint, ruling 153) is
+  // not listed at all until the discovery is made, and from then on shows
+  // what else it still needs like any other.
+  function knownRecipes() { return RECIPES.filter(r => !r.flag || STATE.flags.has(r.flag)); }
+  // An installed part the ship can mount only one of, already aboard.
+  function alreadyFitted(recipe) { return recipe.oneAboard && STATE.items.includes(recipe.output.item); }
   function recipeLockState(recipe) {
     if (recipe.unlock === 'default') return 'available';
     // fuel_cell / o2_canister need the Field Repair Fabricator (loot, or
@@ -293,6 +305,7 @@
   }
   function canCraft(recipe) {
     if (recipeLockState(recipe) !== 'available') return false;
+    if (alreadyFitted(recipe)) return false;
     if (!hasMaterials(recipe)) return false;
     if (!fabFunctional()) return false;
     if (FSTATE.craft) return false;       // one craft at a time
@@ -363,7 +376,7 @@
   function renderRecipeList() {
     const scroll = $('fb-recipe-scroll');
     scroll.innerHTML = '';
-    const shown = filterRecipes(sortRecipes(RECIPES));
+    const shown = filterRecipes(sortRecipes(knownRecipes()));
     if (shown.length === 0) {
       const empty = document.createElement('div');
       empty.style.cssText = 'padding: 16px; text-align: center; font-family: VT323, monospace; font-size: 14px; color: #7a8898; font-style: italic;';
@@ -390,6 +403,7 @@
       days.className = 'fb-recipe-days';
       if (lock === 'locked-purchase') {
         days.textContent = r.unlock_note;
+        if (r.lockTip) { row.dataset.tipTitle = 'LOCKED'; row.dataset.tipDescription = r.lockTip; }
       } else {
         days.textContent = r.days + 'd';
       }
@@ -548,7 +562,9 @@
       const need = r.unlock.slice(5);
       const d = itemDef(need);
       label = 'LOCKED · ' + (d && (d.item_behavior || []).includes('upgrade') ? 'NEEDS UPGRADE' : 'NEEDS PART');
-      why = 'Needs a ' + itemNameOf(need) + ' aboard.';
+      why = r.lockTip || 'Needs a ' + itemNameOf(need) + ' aboard.';
+    } else if (alreadyFitted(r)) {
+      label = 'ALREADY FITTED'; why = 'One ' + r.output.name + ' is all the ship can mount.';
     } else if (!fabFunctional() && !jobRuns()) {
       label = 'FAB BROKEN'; why = 'FAB SERVICE at a station fixes it.';
     } else if (!hasMaterials(r)) {
@@ -1187,7 +1203,7 @@
     if (e.key === 'Escape') { closeFabricator(); return; }
 
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      const selectable = filterRecipes(sortRecipes(RECIPES))
+      const selectable = filterRecipes(sortRecipes(knownRecipes()))
         .filter(r => recipeLockState(r) === 'available');
       if (selectable.length === 0) return;
       const curIdx = selectable.findIndex(r => r.id === FSTATE.selectedId);

@@ -36,7 +36,8 @@
 // Item art lives in two folders: upgrades in sprites/cargo/upgrades
 // (insulated_cargo_bay's file is extra_cargo.png), everything else in
 // sprites/cargo/items. null when no art exists yet (emoji fallback).
-const UPGRADE_SPRITES = { expanded_fuel_tank: 'expanded_fuel_tank', hull_plating: 'hull_plating', insulated_cargo_bay: 'extra_cargo', drive_coil: 'drive_coil', o2_recycler: 'o2_recycler', repair_fabricator: 'repair_fabricator', atmospheric_condenser: 'atmospheric_condenser', shield_module_upgrade: 'shield_module_upgrade' };
+const UPGRADE_SPRITES = { expanded_fuel_tank: 'expanded_fuel_tank', hull_plating: 'hull_plating', insulated_cargo_bay: 'extra_cargo', drive_coil: 'drive_coil', o2_recycler: 'o2_recycler', repair_fabricator: 'repair_fabricator', atmospheric_condenser: 'atmospheric_condenser', shield_module_upgrade: 'shield_module_upgrade',
+  twin_laser_array: 'twin_laser_array', twin_laser_array_black_market: 'twin_laser_array_black_market', xenoplasma_cannon: 'xenoplasma_cannon', xenoplasma_cannon_black_market: 'xenoplasma_cannon_black_market' };
 const NO_ITEM_ART = {}; // ids awaiting art (resources/ART_REQUESTS.md) — emoji until it lands
 function itemSpritePath(id) {
   if (UPGRADE_SPRITES[id]) return 'sprites/cargo/upgrades/' + UPGRADE_SPRITES[id] + '.png';
@@ -53,6 +54,7 @@ const INV_EMOJI = {
   pressure_suit: '🧑‍🚀', solar_array: '🔆', emergency_beacon: '🚨', atmospheric_condenser: '🌫️', shield_module_upgrade: '🔰',
   alien_seed_pod: '🌰', suspicious_fungus: '🍄', fab_surplus: '🎁', sealed_vinyl: '💿', mystery_provisions: '🥡',
   unidentified_bone: '🦴', star_chart_fragment: '🗺️', distress_beacon_tag: '🏷️', crop_treatment: '🧴', o2_canister: '🫧', hull_patch: '🩹',
+  twin_laser_array: '🔫', twin_laser_array_black_market: '🔫', xenoplasma_cannon: '🔮', xenoplasma_cannon_black_market: '🔮',
 };
 const invEmojiOf = id => NO_ITEM_ART[id] || INV_EMOJI[id] || '📦';
 function invIconHtml(id, isMaterial) {
@@ -100,7 +102,13 @@ function invCropTreatGain() {
 // Black-market goods (ruling 124): a bigger refill that sometimes backfires —
 // `odds` of landing only `bad`, plus the backfire's own harm. The tooltip
 // says it can go wrong, never the odds.
-const GRAY_BACKFIRE = { bulk_o2_tank: 0.25, hot_fuel_cell: 0.2, gray_medkit: 0.2, hull_foam: 0.25, unlabeled_rations: 0.2 };
+// The two black-market guns are on the same table (ruling 153): theirs is
+// the chance, after each completed shot, of burning out for good.
+const GRAY_BACKFIRE = { bulk_o2_tank: 0.25, hot_fuel_cell: 0.2, gray_medkit: 0.2, hull_foam: 0.25, unlabeled_rations: 0.2,
+  twin_laser_array_black_market: 0.05, xenoplasma_cannon_black_market: 0.07 };
+// The one roll: does this use of a black-market thing go wrong? Anything
+// not on the table never does, and costs no roll.
+function grayBackfires(id) { const p = GRAY_BACKFIRE[id]; return p > 0 && Math.random() < p; }
 // What can go wrong, as the tooltip warns it: the harm too, where there is one.
 const GRAY_WARN = { hot_fuel_cell: 'it may not all go in, and a bad one cooks off against the hull.', unlabeled_rations: 'some of it may have turned, and the crew will taste it.' };
 function grayRefill(id, k, n, bad, tag, item, full, goodLine, badLine, harm) {
@@ -110,7 +118,7 @@ function grayRefill(id, k, n, bad, tag, item, full, goodLine, badLine, harm) {
     tip: () => base.tip() + ' Black-market goods: ' + (GRAY_WARN[id] || 'it may not all go in.'),
     can: base.can,
     use: () => {
-      if (Math.random() >= GRAY_BACKFIRE[id]) return base.use();
+      if (!grayBackfires(id)) return base.use();
       const g = invAddRes(k, bad);
       return badLine(g, harm ? harm() : '');
     },
@@ -143,7 +151,7 @@ const ITEM_USE = {
     can: () => worstHurtCrew() ? null : 'Nobody is hurt',
     use: () => {
       const r = worstHurtCrew();
-      if (Math.random() >= GRAY_BACKFIRE.gray_medkit) { setHP(r, 100); delete crewPendingOf()[r]; return 'Gray-market medkit opened. ' + PersonName(r) + ' is patched up and back on their feet.'; }
+      if (!grayBackfires('gray_medkit')) { setHP(r, 100); delete crewPendingOf()[r]; return 'Gray-market medkit opened. ' + PersonName(r) + ' is patched up and back on their feet.'; }
       setHP(r, Math.min(100, hpOf(r) + Math.ceil((100 - hpOf(r)) / 2)));
       const watched = STATE.crew.length > 0; // no crew aboard, nobody's morale to lose
       if (watched) addCrewMorale(-3);
@@ -177,6 +185,31 @@ const ITEM_USE = {
     use: () => { const r = scoutAhead(1, false); return 'Star chart fragment matched to the route. ' + (r.length ? r.join(' · ') : 'Nothing ahead but the destination.'); },
   },
 };
+
+/* ── The ship's guns (ruling 153) ─────────────────────────────────
+   Strongest first: the first one aboard is the gun FIRE uses, and the
+   rest stay fitted as backup. Nothing records which is fitted — it is
+   read off the hold every time (equippedWeapon), so a gun bought, built,
+   found, sold, jettisoned, lost or burned out changes the answer at once
+   and a save needs nothing new. The pulse laser is the ship's own: no
+   item, always there, last in the list. A black-market gun (gray) hits
+   exactly as hard as the genuine one; its odds of burning out after a
+   shot are GRAY_BACKFIRE's. kind: which effect it fires (combat_fx.js). */
+const WEAPONS = [
+  { id: 'xenoplasma_cannon',              kind: 'xeno',  name: 'Xenoplasma Cannon', verb: 'FIRE XENOPLASMA',  min: 13, max: 18 },
+  { id: 'xenoplasma_cannon_black_market', kind: 'xeno',  name: 'Xenoplasma Cannon', verb: 'FIRE XENOPLASMA',  min: 13, max: 18, gray: true },
+  { id: 'twin_laser_array',               kind: 'twin',  name: 'Twin Laser Array',  verb: 'FIRE TWIN LASERS', min: 12, max: 17 },
+  { id: 'twin_laser_array_black_market',  kind: 'twin',  name: 'Twin Laser Array',  verb: 'FIRE TWIN LASERS', min: 12, max: 17, gray: true },
+  { id: null,                             kind: 'pulse', name: 'Pulse Laser',       verb: 'FIRE LASER',       min: 10, max: 15 },
+];
+// The gun in use: the strongest aboard (items: a hold other than the ship's own).
+function equippedWeapon(items) { const hold = items || STATE.items; return WEAPONS.find(w => !w.id || hold.includes(w.id)); }
+const weaponOf = id => WEAPONS.find(w => w.id === id) || null;
+// "black-market Twin Laser Array" — a gun named with what it is.
+const weaponTitle = w => (w.gray ? 'black-market ' : '') + w.name;
+const weaponRange = w => w.min + '–' + w.max;
+// How a black-market gun of each kind goes, in the three forms the game says it.
+const WEAPON_FAILS = { twin: { may: 'burn out', did: 'burned out', word: 'BURNED OUT' }, xeno: { may: 'destabilize', did: 'destabilized', word: 'DESTABILIZED' } };
 
 /* ── View state ─────────────────────────────────────────────── */
 let _invTab = 'gear';            // 'gear' | 'materials' | 'upgrades'
@@ -442,6 +475,14 @@ function renderInvDetail(en) {
   const notes = [];
   if (INV_CLASSIFIED.has(en.id)) notes.push(['⚠', 'Classified: off the manifest. No trader will buy it; the contact waiting for it will.', 'classified']);
   else if (story) notes.push(['⇄', 'Not for sale: no trader buys it. Its worth is in what it unlocks.', '']);
+  // A gun says whether it is the one FIRE uses (ruling 153: the strongest aboard).
+  const gun = !en.material && weaponOf(en.id);
+  if (gun) {
+    const fitted = equippedWeapon();
+    notes.push(fitted === gun ? ['◆', 'In use: FIRE does ' + weaponRange(gun) + ' with this.', '']
+      : ['◇', 'Backup: the ' + weaponTitle(fitted) + ' fires first. This takes over if that one goes.', '']);
+    if (gun.gray) notes.push(['⚠', 'Black-market goods: it may ' + WEAPON_FAILS[gun.kind].may + ' after a shot, never before one.', 'classified']);
+  }
   invSetBlock('inv-detail-notes', notes.length ? '<div class="detail-label">NOTES</div>' + notes.map(([i, t, c]) =>
     '<div class="detail-marker-row"><span class="detail-marker-icon' + (c ? ' ' + c : '') + '">' + i + '</span>' + t + '</div>').join('') : '');
   invRenderAiLine('item:' + invKey(en), ['category', cat.toLowerCase()]);

@@ -169,13 +169,26 @@ const MIXED_FAR_SHARE = 0.4; // a far station that stays mixed
 // on the route it must fly (a detour's station can be skipped; the spine's
 // cannot). The Stop menu shows BACK ROOM there; the map does not say which.
 const BACK_ROOM_SHARE = 0.5;
+// Ruling 154: the last station run by one species that the route must pass
+// keeps a back room more often (map_rules trails.*.final_alien_back_room:
+// Mars and Interstellar; a Lunar run has no such station). The share is of
+// having a back room at all: what it stocks is the market's affair.
+function finalAlienStation(open) {
+  const alien = open.filter(n => NPC_ALIENS.includes(n.residents));
+  const spine = alien.filter(n => !/^node_branch_/.test(n.id));
+  return (spine.length ? spine : alien).reduce((a, n) => (!a || n.position > a.position ? n : a), null);
+}
 function assignBackRooms(nodes, lastStop, rules) {
   const open = nodes.filter(n => n.node_type === 'station' && n.connects_to && (Array.isArray(n.connects_to) ? n.connects_to.length : true)
     && speciesZone(n, rules) && speciesZone(n, rules) !== 'human');
-  for (const n of open) n.back_room = Math.random() < BACK_ROOM_SHARE;
+  const last = rules.final_alien_back_room > 0 ? finalAlienStation(open) : null;
+  for (const n of open) n.back_room = Math.random() < (n === last ? rules.final_alien_back_room : BACK_ROOM_SHARE);
   const spine = open.filter(n => !/^node_branch_/.test(n.id));
   if (!spine.some(n => n.back_room)) {
-    const pick = spine.length ? spine : (open.length && lastStop) ? [lastStop] : []; // the last stop: every path passes it
+    // The one every run must have goes to another station on the route when there
+    // is one: the final alien station's share stays its own roll (ruling 154).
+    const rest = spine.filter(n => n !== last);
+    const pick = rest.length ? rest : spine.length ? spine : (open.length && lastStop) ? [lastStop] : []; // the last stop: every path passes it
     if (pick.length) pick[Math.floor(Math.random() * pick.length)].back_room = true;
   }
 }
