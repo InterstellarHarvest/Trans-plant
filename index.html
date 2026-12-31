@@ -6563,7 +6563,7 @@ function renderChoicesInner(choices) {
     }
     // Ruling 129: a big water or food cost goes on the row for everyone,
     // unless the preview already says it.
-    const bigCost = !locked && bigSupplyCost(ch);
+    const bigCost = !locked && !ch.terms && bigSupplyCost(ch);
     // What the cost pushes along the row may end in "…": the tooltip keeps it whole.
     let pushedOn = null;
     if (bigCost && !(subText || '').includes(bigCost)) { pushedOn = subText || null; subText = subText ? bigCost + ' · ' + subText : bigCost; } // first, so a long line never clips it
@@ -6915,7 +6915,7 @@ function fitPreview(prefix, facts) {
 }
 function choicePreviews(choices) {
   const out = new Map();
-  const cands = choices.filter(ch => !lockReason(ch) && choiceOutcome(ch));
+  const cands = choices.filter(ch => !ch.terms && !lockReason(ch) && choiceOutcome(ch)); // terms: the row already says all of it (ruling 155)
   if (!cands.length) return out;
   // Posted terms (choice field preview: true — the station botanist's
   // counter): the choice always shows exactly what it does, gold aside
@@ -7576,7 +7576,7 @@ function colorNpcLine(line, species) {
    nothing for that slot. */
 function interpolateNpcTokens(text, npc) {
   if (!text || !npc) return text;
-  return text
+  return Pirates.words(text, npc.pirateId) // {he asks|they ask}: this captain's own pronoun (ruling 155)
     .replace(/\{npc\.species\}/g, npc.species)
     .replace(/\{npc\.disposition\}/g, npc.disposition)
     .replace(/\{npc\.quirk\}/g, npc.quirk)

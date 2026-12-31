@@ -456,11 +456,11 @@
       const crewMo = COMBAT.player.morale != null; // no crew aboard: no morale to promise
       const w = warrant();
       if (w) {
-        wrap.appendChild(makeActionBtn({ verb: 'ACCEPT SURRENDER', sub: w.alive + ' gold' + (crewMo ? ' · morale +5' : '') + ' · ' + daysText('victory_surrendered'),
+        wrap.appendChild(makeActionBtn({ verb: 'ACCEPT SURRENDER', sub: w.alive + ' gold' + (crewMo ? ' · +5 morale' : '') + ' · ' + daysText('victory_surrendered'),
           tip: 'Authority drones take them into custody: ' + w.alive + ' gold' + (crewMo ? ', crew morale +5' : '') + '. Takes ' + daysText('victory_surrendered') + '.',
           spec: actionSpec({ days: 'victory_surrendered', gains: [{ t: '+' + w.alive + ' GOLD', c: w.alive ? 'g' : 'n' }].concat(crewMo ? [{ t: '+5 MORALE', c: 'g' }] : []), notes: ['Authority drones take them into custody.'] }),
           cls: 'combat-tribute', onClick: acceptSurrender }));
-        wrap.appendChild(makeActionBtn({ verb: 'FINISH THEM', sub: w.dead + ' gold + ' + w.salvage + ' salvage' + (crewMo ? ' · morale -10' : '') + ' · ' + daysText('victory_executed'),
+        wrap.appendChild(makeActionBtn({ verb: 'FINISH THEM', sub: w.dead + ' gold + ' + w.salvage + ' salvage' + (crewMo ? ' · −10 morale' : '') + ' · ' + daysText('victory_executed'),
           tip: 'Destroy the surrendered ship: ' + w.dead + ' gold and ' + w.salvage + ' more from the wreck' + (crewMo ? ', crew morale −10' : '') + '. Takes ' + daysText('victory_executed') + '.',
           spec: actionSpec({ days: 'victory_executed', risky: true, gains: [{ t: '+' + (w.dead + w.salvage) + ' GOLD', c: 'g' }], costs: crewMo ? [{ t: '−10 MORALE', c: 'b' }] : [], notes: ['The deed is remembered: later events know.'] }),
           tipTone: 'danger', cls: 'combat-danger', onClick: finishSurrendered }));
@@ -2102,10 +2102,10 @@
   // ASCII "-", as the demo writes them.
   function costNotes(d) {
     const sgn = (n, label, pre) => n ? (pre ? `${label} ${n > 0 ? '+' : '-'}${Math.abs(n)}` : `${n > 0 ? '+' : '-'}${Math.abs(n)} ${label}`) : null;
-    // Each role concern on its own (one per role: "Engineer -3").
+    // Each role concern on its own (one per role: "Engineer -3 morale"): their morale, never their health.
     const byRole = {};
     for (const c of d.concerns || []) byRole[c.role] = (byRole[c.role] || 0) + c.v;
-    const concerns = Object.entries(byRole).map(([r, v]) => sgn(Math.round(v), r.charAt(0).toUpperCase() + r.slice(1), true));
+    const concerns = Object.entries(byRole).map(([r, v]) => sgn(Math.round(v), r.charAt(0).toUpperCase() + r.slice(1), true)).map(t => t && t + ' morale');
     return [sgn(d.hull, 'Hull', true), sgn(d.morale, 'Morale', true), ...concerns, sgn(d.fuel, 'fuel'), sgn(d.food, 'food'),
       sgn(d.gold, 'gold'), d.cargoLost || null, d.gunLost || null,
       d.leftBehind || null, d.days ? d.days + (d.days === 1 ? ' day' : ' days') : null].filter(Boolean).join(' · ');

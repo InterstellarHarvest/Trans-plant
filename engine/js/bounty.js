@@ -299,15 +299,15 @@
   function build(c) { return c.kind === 'search' ? buildSearch(c) : buildHunt(c); }
   function buildSearch(c) {
     const k = contractById(c.contract), cap = P.captain(c.id), last = siteLeft(k).filter(id => id !== c.node).length === 0, rows = [];
-    if (!c.tip) rows.push({ text: 'Scan the sector', sub: 'Free', detail: 'Warrant BW-' + cap.id.slice(3) + ': ' + cap.name + ', ' + cap.ship + '.', pirate: { hunt: 'sweep' } });
+    if (!c.tip) rows.push({ text: 'Scan the sector', sub: 'Free · no time', detail: 'Warrant BW-' + cap.id.slice(3) + ': ' + cap.name + ', ' + cap.ship + '.', pirate: { hunt: 'sweep' } });
     const ev = { id: c.ev, title: 'Search Area', active: false, bounty: true, difficulty: ['medium'], scene_type: 'deep_void', entryLayer: 'main', layers: { main: { choices: rows, leaveHidden: !!c.tip,
       body: c.tip || 'A transponder blinks between the freight markers. Run the scanner to isolate the drive signature.' } }, outcomes: {} };
-    if (c.tip) rows.push({ text: 'Follow the markers', sub: 'Back on course', pirate: { hunt: 'on' } });
+    if (c.tip) rows.push({ text: 'Follow the markers', sub: 'Back on course · no time', pirate: { hunt: 'on' } });
     else if (last) {
       ev.outcomes.expired = { title: 'WARRANT EXPIRED', body: receipts().expired, time_cost: 'none' };
-      ev.leave_label = 'LEAVE THE AREA'; ev.leave_sub = 'The warrant expires';
+      ev.leave_label = 'LEAVE THE AREA'; ev.leave_sub = 'The warrant expires · no time';
       ev.leave_as = { text: 'Leave the area', outcome: 'expired', pirate: { end: 'EXPIRED' } };
-    } else { ev.leave_label = 'CONTINUE JOURNEY'; ev.leave_sub = 'Unscanned'; ev.leave_as = { text: 'Continue journey', pirate: { hunt: 'on' } }; }
+    } else { ev.leave_label = 'CONTINUE JOURNEY'; ev.leave_sub = 'Unscanned · no time'; ev.leave_as = { text: 'Continue journey', pirate: { hunt: 'on' } }; }
     return ev;
   }
   // The enemy's hull in this fight, the same number wherever it is shown.
@@ -318,7 +318,7 @@
     const none = (title, body) => ({ title, body, time_cost: 'none' });
     const ev = { id: c.ev, title: cap.ship, active: false, bounty: true, pirate_scene: true, difficulty: [['easy', 'medium', 'hard'][cap.threat - 1]], scene_type: 'ship_exterior', comm_mode: 'screen',
       npc: { disposition: 'pirate', species: cap.species, pirate_id: c.id }, entryLayer: 'main', layers: { main: layer }, outcomes: outs };
-    const scanRow = () => { if (!c.scanned) rows.push({ text: 'Scan the target', sub: 'Free · target lock +20%', pirate: { hunt: 'scan' } }); };
+    const scanRow = () => { if (!c.scanned) rows.push({ text: 'Scan the target', sub: 'Free · no time · target lock +20%', pirate: { hunt: 'scan' } }); };
     if (c.stage === 'detect') {
       const n = parseInt(cap.guns, 10) || 1;
       ev.precontact = true; ev.title = 'Bounty Target Detected';
@@ -327,17 +327,17 @@
       rows.push({ text: 'Intercept', sub: cap.name + ' · ' + cap.tier, pirate: { hunt: 'intercept' } });
       scanRow();
       outs.declined = none('WARRANT EXPIRED', isLocal(k) ? r.returnUnpaid : r.expired);
-      ev.leave_label = isLocal(k) ? 'RETURN TO BERTH' : 'LET THEM PASS'; ev.leave_sub = 'The warrant expires';
+      ev.leave_label = isLocal(k) ? 'RETURN TO BERTH' : 'LET THEM PASS'; ev.leave_sub = 'The warrant expires · no time';
       ev.leave_as = { text: isLocal(k) ? 'Return to the berth' : 'Let them pass', outcome: 'declined', pirate: { end: 'EXPIRED' } };
       return ev;
     }
-    const fire = { text: 'Open fire', sub: feeText(k), detail: feeDetail(k), risky: true, triggerCombat: true, pirate: { fight: true } };
+    const fire = { text: 'Open fire', sub: feeText(k) + P.fightMinds(' · '), detail: feeDetail(k), risky: true, triggerCombat: true, pirate: { fight: true } };
     if (c.stage === 'deal') {
       const half = restitutionOf(c.id);
       ev.title = 'Offer of Restitution';
       layer.body = cap.reply + ' The Authority offers half pay to close the file under escort.'; layer.leaveHidden = true;
       outs.special = { title: 'RESTITUTION ACCEPTED', body: r.restitution + '\nRestitution ' + half + 'g.', resources: { gold: half }, time_days: 1, tone: 'success' };
-      rows.push({ text: 'Accept restitution', sub: half + ' gold · 1 day', outcome: 'special', pirate: { end: 'SPECIAL' } }, { text: 'Refuse', sub: 'Back to the hail', pirate: { hunt: 'hail' } });
+      rows.push({ text: 'Accept restitution', sub: P.rowTerms(outs.special), terms: true, outcome: 'special', pirate: { end: 'SPECIAL' } }, { text: 'Refuse', sub: 'Back to the hail · no time', pirate: { hunt: 'hail' } });
       return ev;
     }
     if (c.stage === 'yield') {
@@ -347,8 +347,8 @@
       outs.custody = { title: 'CUSTODY CONFIRMED', body: receiptFor(k, 'custody') + '\nBounty ' + alive + 'g.', resources: Object.assign({ gold: alive }, crew ? { morale: rules().custody_morale } : {}), time_cost: 'medium', tone: 'success' };
       outs.destroy = { title: 'TARGET DESTROYED', body: receiptFor(k, 'destroy') + '\nBounty ' + dead + 'g, salvage ' + scrap + 'g.', resources: Object.assign({ gold: dead + scrap }, crew ? { morale: -10 } : {}), time_cost: 'high', sets_flag: 'executed_surrendered_pirate', tone: 'danger' };
       outs.release = none('RELEASED', r.release);
-      rows.push({ text: 'Accept surrender', sub: alive + ' gold' + (crew ? ' · +' + rules().custody_morale + ' morale' : '') + ' · 4 days', outcome: 'custody', pirate: { end: 'CAPTURED' } },
-        { text: 'Finish them', sub: dead + ' gold + ' + scrap + ' salvage · 8 days', risky: true, outcome: 'destroy', triggerFleeResolve: true, pirate: { end: 'DESTROYED' } },
+      rows.push({ text: 'Accept surrender', sub: P.rowTerms(outs.custody), terms: true, outcome: 'custody', pirate: { end: 'CAPTURED' } },
+        { text: 'Finish them', sub: dead + ' gold + ' + scrap + ' salvage · ' + P.rowTerms(Object.assign({}, outs.destroy, { resources: { morale: -10 } })), terms: true, risky: true, outcome: 'destroy', triggerFleeResolve: true, pirate: { end: 'DESTROYED' } },
         { text: 'Let them go', sub: 'No payment · no time', outcome: 'release', pirate: { end: 'RELEASED' } });
       return ev;
     }
@@ -357,15 +357,15 @@
     const told = P.tell('The ' + cap.ship + ' drops the farm tender act and opens a channel.' + (c.before ? ' You have met before.' : ''), c.said);
     layer.body = c.tip || told.body;
     layer.line = c.tip ? null : [told.line, cap.hail].filter(Boolean).join(' ');
-    if (!c.attempt) rows.push({ text: cap.choice, sub: c.id && cap.restitution && (c.scanned || crewOr('diplomat') || crewOr('xenobiologist')) ? 'They may come quietly' : 'A tactical opening', pirate: { hunt: 'parley' } });
+    if (!c.attempt) rows.push({ text: cap.choice, sub: c.id && cap.restitution && (c.scanned || crewOr('diplomat') || crewOr('xenobiologist')) ? 'They may come quietly · no time' : 'A tactical opening · no time', pirate: { hunt: 'parley' } });
     scanRow();
     if (cap.surrender && !c.demanded) {
       const p = demandOdds(c);
-      rows.push({ text: 'Demand surrender', sub: p + '% · one try', detail: ['Starts at ' + Math.round(rules().demand.base[cap.threat - 1] * 100) + '%.', crewOr('diplomat') ? 'Diplomat +' + diplomatPoints() + '.' : 'Would help: diplomat.', c.scanned ? 'Scanned +' + Math.round(rules().demand.scanned * 100) + '.' : ''].filter(Boolean).join(' '), pirate: { hunt: 'demand' } });
+      rows.push({ text: 'Demand surrender', sub: p + '% · no time · one try', detail: ['Starts at ' + Math.round(rules().demand.base[cap.threat - 1] * 100) + '%.', crewOr('diplomat') ? 'Diplomat +' + diplomatPoints() + '.' : 'Would help: diplomat.', c.scanned ? 'Scanned +' + Math.round(rules().demand.scanned * 100) + '.' : ''].filter(Boolean).join(' '), pirate: { hunt: 'demand' } });
     }
     rows.push(fire);
     outs.broke = none('PURSUIT TERMINATED', r.abandon);
-    ev.leave_label = 'BREAK OFF'; ev.leave_sub = 'The warrant closes unpaid';
+    ev.leave_label = 'BREAK OFF'; ev.leave_sub = 'The warrant closes unpaid · no time';
     ev.leave_as = { text: 'Break off', outcome: 'broke', pirate: { end: 'ABANDONED' } };
     return ev;
   }

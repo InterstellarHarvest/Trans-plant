@@ -84,16 +84,17 @@
   }
 
   /* ── Words that depend on the captain ───────────────────────────── */
-  const PRO = { he: { he: 'he', him: 'him', his: 'his', man: 'man' }, she: { he: 'she', him: 'her', his: 'her', man: 'woman' } };
-  function fill(text, c) {
-    if (!text) return text;
-    const cap = captain(c.id), sc = scene(c.scene);
-    const p = PRO[(cap && cap.pronoun) || (sc && sc.pronoun) || 'he'];
-    return text.replace(/\{([Hh]e|[Hh]im|[Hh]is|man)\}/g, (_, w) => {
-      const v = p[w.toLowerCase()];
-      return w[0] === 'H' ? v[0].toUpperCase() + v.slice(1) : v;
-    });
+  /* {he checks|they check}: the first half for the 14 captains whose file gives
+     a pronoun (written as "he"), the second for everyone else. A captain is the
+     same person in every scene, whoever wrote it. */
+  const HER = { he: 'she', him: 'her', his: 'her', himself: 'herself', man: 'woman' };
+  function words(text, id) {
+    if (!text || !text.includes('|')) return text;
+    const cap = captain(id), pro = cap && cap.pronoun;
+    return text.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, (_, known, open) => (cap && !pro ? open
+      : pro !== 'she' ? known : known.replace(/\b(himself|him|his|he|man)\b/gi, w => { const v = HER[w.toLowerCase()]; return w[0] === w[0].toUpperCase() ? Cap(v) : v; })));
   }
+  const fill = (text, c) => words(text, c.id);
   // “…” at the end of a telling is the captain talking: it goes to the comms line.
   const QUOTED = /^“[^“”]*”$/;
   function splitLine(text) {
@@ -173,9 +174,9 @@
   /* A pirate in an event the game already had (resolveNpc / a layer's own
      speaker): the species is rolled as it always was, and one of that
      species' captains is who turns up. */
-  function castFor(species, key) {
+  function castFor(species, key, not) {
     const m = R().memory;
-    const all = MOD.pirate_captains.filter(c => c.species === species && alive(c.id));
+    const all = MOD.pirate_captains.filter(c => c.species === species && alive(c.id) && !(not || []).includes(c.id));
     if (!all.length) return null;
     const free = all.filter(c => c.id !== lastId());
     const pool = free.length ? free : all;
@@ -208,7 +209,7 @@
     const f = S().force;
     let id = (spec && spec.pirate_id) || (f && f.ev === evId ? f.id : null);
     if (!id && known && known.pirateId && alive(known.pirateId)) id = known.pirateId;
-    if (!id) id = castFor(ctx.species, 'npc|' + evId + '|' + STATE.currentId);
+    if (!id) id = castFor(ctx.species, 'npc|' + evId + '|' + STATE.currentId, spec && spec.not_cast);
     return id ? wear(ctx, id, spec) : ctx;
   }
 
@@ -308,7 +309,7 @@
     if (due) {
       if (due.kind === 'hunt' && ev && captainEvent(ev)) {
         const target = captain(due.id), pinned = ev.npc && ev.npc.species;
-        if (!guarded && canFight(ev) && ev.npc && !ev.npc.recall && !ev.npc.recall_event && (!pinned || pinned === target.species)) {
+        if (!guarded && canFight(ev) && ev.npc && !ev.npc.recall && !ev.npc.recall_event && (!pinned || pinned === target.species) && !(ev.npc.not_cast || []).includes(due.id)) {
           s.force = { ev: ev.id, id: due.id }; // it's them: one meeting, the warrant attached
           trace('warrant met in ' + ev.id);
           return false;
@@ -443,6 +444,33 @@
     const cut = crewHas('pilot') ? q.pilot : STATE.captain === 'pilot' ? q.captain : 0;
     return { fuel: Math.max(q.fuel_floor, f.fuel - cut), hull: Math.max(0, f.hull - cut), days: f.days, morale: q.morale };
   }
+  /* What an ending costs or gives, as it will land: the numbers applyOutcomeEffects
+     uses, for the row that leads there. Row = the guaranteed part, then the days. */
+  const signed = v => (v > 0 ? '+' : '−') + Math.abs(v);
+  const dayText = o => { const d = outcomeDays(o); return d ? plural(d, 'day') : 'no time'; };
+  function terms(o, fail) {
+    const res = o.resources || {}, out = [];
+    const say = (n, unit) => { if (n) out.push((fail ? signed(n) : Math.abs(n)) + ' ' + unit); };
+    if (res.gold) say(res.gold, 'gold');
+    for (const k of ['fuel', 'food', 'water', 'hull']) {
+      const v = res[k] ? effectiveResDelta(k, res[k], o) : 0;
+      if (k === 'hull' && v < 0 && STATE.flags.has('emergency_patch_armed')) out.push('patch stops ' + -v + ' hull'); else say(v, k);
+    }
+    for (const [m, q] of Object.entries(o.materials || {})) say(q, m);
+    if (o.item_consume) out.push('1 ' + itemNameOf(o.item_consume));
+    // Morale has its sign either way; what one role minds on top follows it.
+    const own = outcomeConcerns(o).filter(q => !q.maybe).map(q => q.label.toLowerCase() + ' ' + signed(q.v)).join(', ');
+    if (res.morale && STATE.crew.length) out.push(signed(res.morale) + ' morale' + (own ? ', ' + own : '')); else if (own) out.push(own + ' morale');
+    return out;
+  }
+  const rowTerms = o => terms(o).concat(dayText(o)).join(' · ');
+  // What any fight costs before a shot lands: the diplomat minds it.
+  const fightMinds = sep => { const o = outcomeConcerns({ combat_net: true })[0]; return o ? sep + o.label.toLowerCase() + ' ' + signed(o.v) + ' morale' : ''; };
+  // A talk that goes wrong: only what is different from one that works.
+  function failTerms(list, days) {
+    const all = list.map(o => (outcomeDays(o) !== days ? [dayText(o)] : []).concat(terms(o, true), o.demand ? 'price +' + o.demand + ' gold' : []).join(', ')).filter(Boolean);
+    return all.length ? ' · fails: ' + all.join(' or ') : '';
+  }
   /* Would the ship live through it? (The supplies' own rules: passDays.) */
   function survives(d) {
     const r = STATE.resources, draw = dailyDraw();
@@ -472,12 +500,11 @@
       const t = splitLine(say(text));
       return Object.assign({ title: sc.title.toUpperCase(), body: paras(t.body, '') + '\n' + (final ? L().finalClose[0] : c.peace), line: t.line, _by: c.id }, o);
     };
-    const mid = final ? '' : ' · 1 day';
     let peaceful = false; // some way out that costs no more than the ship can stand
 
     // Paying.
     outs.pay = end(sc.payment.result, Object.assign({ resources: Object.assign({ gold: -price }, final ? { morale: R().finale.payment_morale } : {}), tone: 'success' }, day));
-    rows.push({ text: sc.payment.label, sub: price + ' gold' + mid, gate: { gold: price }, outcome: 'pay', pirate: { leave: 'customer', pay: true } });
+    rows.push({ text: sc.payment.label, sub: rowTerms(outs.pay), terms: true, gate: { gold: price }, outcome: 'pay', pirate: { leave: 'customer', pay: true } });
     const canPay = STATE.goldAmount >= price;
     if (canPay && survives({ days: final ? 0 : 1 })) peaceful = true;
 
@@ -485,45 +512,43 @@
     const a = sc.alternative;
     let canAlt = false;
     if (a) {
-      const o = Object.assign({ tone: 'success' }, day), row = { text: a.label, outcome: 'alt', pirate: { leave: 'customer' } };
+      const o = Object.assign({ tone: 'success' }, day), row = { text: a.label, terms: true, outcome: 'alt', pirate: { leave: 'customer' } };
       if (a.food || a.water || a.fuel) {
         const k = a.food ? 'food' : a.water ? 'water' : 'fuel', base = a[k], n = k === 'fuel' ? base : scaled(k, base);
         o.resources = { [k]: -base };
-        row.sub = n + ' ' + (k === 'food' ? 'food' : k) + mid;
         if (a.needs === 'harvest' && !s.harvest) row.pirate_lock = 'Need: a harvest first';
         else if (STATE.resources[k] < n) row.pirate_lock = 'Need: ' + n + ' ' + k;
         canAlt = !row.pirate_lock && survives({ days: 1, [k]: n });
       } else if (a.materials) {
         o.materials = Object.fromEntries(Object.entries(a.materials).map(([m, q]) => [m, -q]));
         const txt = Object.entries(a.materials).map(([m, q]) => q + ' ' + m).join(' + ');
-        row.sub = txt + mid;
         if (Object.entries(a.materials).some(([m, q]) => ((STATE.materials || {})[m] || 0) < q)) row.pirate_lock = 'Need: ' + txt;
         canAlt = !row.pirate_lock && survives({ days: 1 });
       } else if (a.item) {
         o.item_consume = a.item;
-        row.sub = '1 ' + itemNameOf(a.item) + mid; row.requires_item = a.item;
+        row.requires_item = a.item;
         canAlt = STATE.items.includes(a.item) && survives({ days: 1 });
       } else if (a.choose) {
         const have = trophies(a);
-        row.sub = have.length ? 'Your pick of the hold' + mid : '';
         if (have.length) { row.next = 'pick'; delete row.outcome; delete row.pirate; } else row.pirate_lock = 'Nothing aboard worth a wall';
         canAlt = have.length > 0 && survives({ days: 1 });
         for (const it of have) outs['alt_' + it] = end(a.result, Object.assign({}, o, { item_consume: it }));
       }
       outs.alt = end(a.result, o);
+      row.sub = row.next ? '1 item, your pick · ' + dayText(o) : a.choose ? '' : rowTerms(o);
       rows.push(row);
     }
     if (canAlt) peaceful = true;
 
     // Talking.
     sc.checks.forEach((k, i) => {
-      const odds = checkOdds(c, k), row = { text: k.label, sub: odds.p + '% · 1 day', pirate: { check: i }, roll: [] };
-      if (final) row.sub = odds.p + '%';
+      const odds = checkOdds(c, k), row = { text: k.label, terms: true, pirate: { check: i }, roll: [] }, lost = [];
       const lead = k.lead ? k.lead + '\n' : '';
       const add = (key, share, eff, text, good) => {
         outs[key] = end(lead + text, Object.assign(effectsOf(eff, final), { title: null, tip_title: good ? 'IT WORKS' : 'THEY AREN’T CONVINCED', tone: good ? 'success' : 'danger', _by: c.id }));
         outs[key].title = sc.title.toUpperCase();
         if (!good) outs[key].body = splitLine(say(lead + text)).body; // back to the table: no goodbye
+        if (!good) lost.push(outs[key]);
         row.roll.push({ weight: share, outcome: key });
       };
       if (k.branches) k.branches.forEach((b, j) => add('c' + i + '_' + j, (b.on === 'success' ? odds.p : 100 - odds.p) * b.share / 100, b.effects, b.text, b.on === 'success'));
@@ -532,6 +557,7 @@
         add('c' + i + '_win', odds.p, k.reward, without ? k.success_without.text : k.success, true);
         add('c' + i + '_fail', 100 - odds.p, k.fail, k.failure, false);
       }
+      row.sub = odds.p + '% · ' + dayText(day) + failTerms(lost, outcomeDays(day));
       row.detail = ['Starts at ' + k.base + '%.'].concat(odds.why.length ? odds.why.join('. ') + '.' : [], checkWants(k).length && !odds.why.some(w => / \+30$/.test(w)) ? 'Would help: ' + checkWants(k).join(' or ') + '.' : []).join(' ');
       if (c.tried.includes(i)) { row.pirate_lock = 'They’ve heard it'; }
       rows.push(row);
@@ -556,7 +582,7 @@
       const e = R().emergency, gold = Math.floor(STATE.goldAmount * e.share);
       outs.emergency = end(L().emergency[cap.species], { time_days: e.days, resources: { gold: -gold, morale: e.morale }, tone: 'danger' });
       const ok = survives({ days: e.days, morale: e.morale });
-      rows.push(Object.assign({ text: 'Surrender what you can', sub: (gold ? gold + ' gold · ' : 'Empty pockets · ') + e.days + ' days', outcome: 'emergency', pirate: { leave: 'familiar' } }));
+      rows.push(Object.assign({ text: 'Surrender what you can', sub: (gold ? '' : 'Empty pockets · ') + rowTerms(outs.emergency), terms: true, outcome: 'emergency', pirate: { leave: 'familiar' } }));
       if (ok) peaceful = true;
     }
     if (!final && !peaceful && !canFly && c.source !== 'hunt') {
@@ -570,7 +596,7 @@
     const layer = { choices: rows };
     if (c.note) Object.assign(layer, { body: c.note.body, line: c.note.line });
     else {
-      const o = splitLine(withRecognition(paras(final ? L().final_lead : '', say(sc.opening)), c.said));
+      const o = splitLine(withRecognition(paras(final ? L().final_lead : '', final && !sc.own_arrival ? L().final_arrival : '', say(sc.opening)), c.said));
       Object.assign(layer, { body: o.body, line: o.line, ai: Object.fromEntries(Object.entries(sc.ai).map(([k, v]) => [k, say(v).replace(/\s*\/\/\s*/, ' \u2063')])) });
     }
     const ev = {
@@ -581,7 +607,7 @@
     };
     if (a && a.choose && trophies(a).length) {
       ev.layers.pick = { title: a.label.toUpperCase(), body: 'Which one goes on the wall?', leaveHidden: true,
-        choices: trophies(a).map(it => ({ text: itemNameOf(it), sub: 'Gone for good · 1 day', gate: { item: it }, outcome: 'alt_' + it, pirate: { leave: 'customer' } }))
+        choices: trophies(a).map(it => ({ text: itemNameOf(it), sub: 'Gone for good · 1 day', terms: true, gate: { item: it }, outcome: 'alt_' + it, pirate: { leave: 'customer' } }))
           .concat([{ text: 'Keep them all', sub: 'Back to the captain', back: true }]) };
     }
     if (final) {
@@ -589,11 +615,11 @@
       outs.free = end(sc.free_exit.result, { time_cost: 'none', tone: 'success' });
       rows.push({ text: sc.free_exit.label, sub: 'No charge · no time', outcome: 'free', pirate: { leave: 'familiar' } });
     } else {
-      outs.flee = Object.assign(end(sc.flight.result, { time_days: f.days, resources: { fuel: -f.fuel, morale: f.morale } }), f.hull ? {} : {});
+      outs.flee = end(sc.flight.result, { time_days: f.days, resources: { fuel: -f.fuel, morale: f.morale } });
       if (f.hull) outs.flee.resources.hull = -f.hull;
       ev.leave_label = sc.flight.label.toUpperCase();
       if (STATE.resources.fuel >= f.fuel) {
-        ev.leave_sub = f.fuel + ' fuel' + (f.hull ? ' · ' + f.hull + ' hull' : '') + ' · ' + plural(f.days, 'day');
+        ev.leave_sub = rowTerms(outs.flee);
         ev.leave_as = { text: sc.flight.label, outcome: 'flee', pirate: { leave: 'prey' } };
       } else ev.leave_label = 'NEED ' + f.fuel + ' FUEL TO RUN', ev.leave_disabled = true;
     }
@@ -619,11 +645,11 @@
   }
   function fightRow(c, label) {
     const row = { text: label, risky: true, triggerCombat: true, pirate: { fight: true } }, k = c.contract && Bounty.contractById(c.contract);
-    if (k) { row.sub = Bounty.feeText(k); row.detail = 'Your warrant on ' + captain(c.id).name + '. ' + Bounty.feeDetail(k); return row; }
+    if (k) { row.sub = Bounty.feeText(k) + fightMinds(' · '); row.detail = 'Your warrant on ' + captain(c.id).name + '. ' + Bounty.feeDetail(k); return row; }
     const t = T()[c.tier], pct = (x, w) => (x === 1 ? null : w + ' ' + (x > 1 ? '+' : '−') + Math.round(Math.abs(x - 1) * 100) + '%');
     const mods = [pct(t.hull, 'hull'), pct(t.damage, 'guns')].filter(Boolean).join(' · ');
-    row.sub = t.label + (mods ? ' · ' + mods : '');
-    if (betrays(c)) { row.sub = 'Betrays their goodwill · ' + R().memory.betrayal_morale + ' morale'; row.detail = t.label + (mods ? ' · ' + mods : ''); }
+    row.sub = t.label + (mods ? ' · ' + mods : '') + fightMinds(' · ');
+    if (betrays(c)) { row.sub = 'Betrays their goodwill' + (STATE.crew.length ? ' · ' + signed(R().memory.betrayal_morale) + ' morale' : '') + fightMinds(', ').replace(' morale', ''); row.detail = t.label + (mods ? ' · ' + mods : ''); }
     return row;
   }
   const betrays = c => !c.contract && ['indebted', 'grateful', 'settled'].includes(c.rel);
@@ -728,6 +754,9 @@
     if (q.kind === 'find') { s.contact = q; open(node, q); return true; }
     if (q.kind === 'arrival') { triggerArrival(node); return true; }
     if (q.kind === 'berth') return Bounty.berth(q);
+    // The protected scene (or the crisis) that went first may have left the ship in no state for what
+    // the lane still owes. This is the lane's last stop: it is let go, and never follows the ship out.
+    if (q.source === 'hostile' && critical()) { const l = laneOf(node); if (l) meetLane(l, 'waived', 'the ship was in no state for it'); return playNext(); }
     return start(node, q);
   }
   /* After a load: the scene's event exists again before anything looks it up. */
@@ -792,7 +821,7 @@
     const L0 = L(), hunt = f.source === 'hunt', cap = captain(f.id);
     if (how === 'victory_destroyed') {
       end.body = sc ? fill(sc.destroyed, { id: f.id, scene: f.scene }) + '\n' + (fin ? '' : (c && c.cheer) || '') : hunt ? (c && c.cheer) || end.body : end.body;
-    } else if (how === 'victory_surrendered') end.body = (fin && L0.finalSurrender[sp]) || L0.surrender[sp] || end.body;
+    } else if (how === 'victory_surrendered') end.body = words((fin && L0.finalSurrender[sp]) || L0.surrender[sp], f.id) || end.body;
     else if (how === 'victory_executed') end.body = L0.execution[sp] || end.body;
     else if (how === 'enemy_retreat') end.body = hunt ? '“' + cap.escape + '”' : (fin ? L0.finalEnemyRetreat : L0.enemyRetreat)[sp];
     else if (how === 'escape') end.body = (fin ? L0.finalPlayerRetreat : L0.playerRetreat)[sp];
@@ -881,7 +910,7 @@
   function reset() { STATE.pirates = null; }
 
   const Pirates = {
-    S, peek, reset, captain, scene, ready, tr, rules: R, lines: L, once, trace, hist, alive, tell: (text, said) => splitLine(paras(text, ...spoken(said))), setRel, retire, weigh, between, nextLine, contact, recognition, castScene, start, open, repaint,
+    S, peek, reset, captain, scene, words, rowTerms, fightMinds, ready, tr, rules: R, lines: L, once, trace, hist, alive, tell: (text, said) => splitLine(paras(text, ...spoken(said))), setRel, retire, weigh, between, nextLine, contact, recognition, castScene, start, open, repaint,
     arrive, scoutPirate, finale, afterEvent, act, settled, restore, resume, identify, speciesFor, livingSpecies, met, laneOf, isProtected, critical, canFight, dress, noteHarvest, holdChanged,
     fightStart, fight, fightDays, fightClosed, endOutcome, activeContact, checkOdds, demand, build, survives, splitLine, crewHas, half,
   };
