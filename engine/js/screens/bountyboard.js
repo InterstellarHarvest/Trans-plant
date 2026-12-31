@@ -154,6 +154,7 @@
   // Back to the control that opened this, or its twin if the screen was drawn again.
   function refocus(el) {
     if (el && el.isConnected && el.offsetParent !== null) { el.focus({ preventScroll: true }); return; }
+    if (isOpen('overlay-shipslog')) { $('slog-bounties').focus({ preventScroll: true }); return; }
     const row = [...document.querySelectorAll('#enc-choices .enc-choice')].find(b => /BOUNTY BOARD/i.test(b.textContent));
     if (row) row.focus({ preventScroll: true });
   }

@@ -307,7 +307,7 @@
 
   /* ── Input: poster / skip intro / skip departure ─────────────── */
   function onSceneInput(e) {
-    if (e.target && e.target.closest && e.target.closest('#overlay-records, #title-buttons .title-btn')) return;
+    if (e.target && e.target.closest && e.target.closest('#overlay-records, #overlay-wanted, #title-buttons .title-btn')) return;
     if (e.type === 'keydown' && (e.key === 'Tab' || e.key === 'Shift' || e.metaKey || e.ctrlKey || e.altKey)) return;
     // Every skipping key is consumed: the menu focuses NEW GAME, and an
     // Enter left to run its default would press it.
