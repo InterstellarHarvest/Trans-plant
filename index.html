@@ -5072,6 +5072,28 @@ function projectedArrivalDay(paceIdx) {
   if (paceIdx == null) paceIdx = ORDERS_PACE.findIndex(p => p.id === ordersPace().id);
   return STATE.daysElapsed + Math.max(1, Math.round(remainingLegs() * projectedLegDays(paceIdx)));
 }
+/* Ruling 156: what a hunt or a fight's ending does to the delivery, in the
+   same estimate Orders shows (every lane of a fork is as long as the next, so
+   the legs left are the same whichever is picked). left: days to the
+   deadline; travel: days still to fly, a typical stop included; spare: what
+   that leaves. At the destination nothing is left to fly. */
+function deliveryOutlook() {
+  const here = STATE.byId && STATE.byId[STATE.currentId], left = STATE.baseDays - STATE.daysElapsed;
+  const travel = here && !connectionsOf(here).length ? 0 : projectedArrivalDay() - STATE.daysElapsed;
+  return { left, travel, spare: left - travel };
+}
+const dayCount = n => n + (n === 1 ? ' day' : ' days');
+/* What taking lo to hi more days risks, or null. Advice only: nothing is
+   refused, and a late ship still delivers. */
+function deadlineRisk(lo, hi) {
+  if (!(hi > 0) || !(STATE.baseDays > 0)) return null;
+  const { left, travel, spare } = deliveryOutlook(), about = travel ? 'about ' : '';
+  if (left < 0) return 'The deadline passed ' + dayCount(-left) + ' ago. This adds ' + (lo === hi ? '' : 'up to ') + dayCount(hi) + '.';
+  if (spare < 0) return 'Already on course to arrive ' + about + dayCount(-spare) + ' late. This adds ' + (lo === hi ? '' : 'up to ') + dayCount(hi) + '.';
+  if (lo > spare) return (travel ? 'Likely to make' : 'Makes') + ' the delivery late, by ' + about + dayCount(lo - spare) + (lo === hi ? '' : ' or more') + '.';
+  if (hi > spare) return 'Could make the delivery late: ' + about + dayCount(spare) + ' to spare, and this can take ' + hi + '.';
+  return null;
+}
 
 /* THE one day-advancement helper — every site that passes days routes
    through here (event time_cost, travel legs, minigame/verb/growbay/
@@ -7257,6 +7279,9 @@ function choiceTipSpec(ch, x) {
     const w = supplyWarnings(s.time.hi, so && so.resources);
     if (w.length) s.warn = w;
   }
+  // Ruling 156: with pirates, the days are weighed against the deadline too.
+  const ev = STATE.currentEvent, span = ch.pirate_days || (s.time && ev && (ev.pirate_scene || ev.bounty) ? [s.time.lo, s.time.hi] : null), late = span && deadlineRisk(span[0], span[1]);
+  if (late) s.warn = (s.warn || []).concat(late);
   // A risky step with nothing else to show (it opens another layer): the tag, said.
   if (s.risky && !s.time && !s.effort && !s.costs.length && !s.notes.length && !s.odds && !s.preview) s.notes.push('It can go badly.');
   return s;

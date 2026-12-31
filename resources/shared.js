@@ -837,6 +837,7 @@ function tpConfirm(opts) {
       '</div>';
     ov.querySelector('h2').textContent = opts.title || 'ARE YOU SURE?';
     ov.querySelector('.tp-confirm-msg').textContent = opts.message || '';
+    if (opts.warn) { const w = document.createElement('p'); w.className = 'tp-confirm-msg tp-confirm-warn'; w.textContent = opts.warn; ov.querySelector('.tp-confirm-msg').after(w); }
     ov.querySelector('[data-act="yes"]').textContent = opts.yes || 'CONFIRM';
     ov.querySelector('[data-act="no"]').textContent = opts.no || 'CANCEL';
     const done = v => { document.removeEventListener('keydown', onKey, true); ov.remove(); resolve(v); };

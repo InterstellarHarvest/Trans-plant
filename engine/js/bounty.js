@@ -92,10 +92,13 @@
   /* ── The board at a station ─────────────────────────────────────── */
   // Market Row is open to this ship: at the dock, or from the bridge after leaving it.
   const visit = () => { const v = STATE.stationVisit, n = here(); return n && n.node_type === 'station' && v && v.node === n.id && ['docked', 'left'].includes(v.phase) ? v : null; };
+  /* Ruling 156: a station with no visit of its own (a crisis took the stop, or the voyage starts here) trades from the
+     bridge all the same: TRADE opens its Market Row, so its board is open too. Not before the crisis is dealt with. */
+  const fromBridge = () => { const v = STATE.stationVisit, n = here(), ev = STATE.currentEvent; return !!n && n.node_type === 'station' && connectionsOf(n).length > 0 && !(v && v.node === n.id) && !STATE.pendingArrival && (!ev || ev.id === 'event_station_013'); };
   const docked = () => { const v = visit(); return !!(v && v.phase === 'docked' && !v.wavedOff); };
   // The last station's desk still answers by radio when its services are closed to you.
   const remote = () => { const v = visit(); return !!(v && v.wavedOff && isLast(here())); };
-  const reachable = () => { const v = visit(); return P.ready() && !STATE.ended && !!v && (!v.wavedOff || isLast(here())); };
+  const reachable = () => { const v = visit(); return P.ready() && !STATE.ended && (v ? !v.wavedOff || isLast(here()) : fromBridge()); };
 
   function pickTarget(node, taken, key) {
     const b = desk(), seen = S().hist, odds = rules().tier_odds[P.tr()];
@@ -299,7 +302,7 @@
   function build(c) { return c.kind === 'search' ? buildSearch(c) : buildHunt(c); }
   function buildSearch(c) {
     const k = contractById(c.contract), cap = P.captain(c.id), last = siteLeft(k).filter(id => id !== c.node).length === 0, rows = [];
-    if (!c.tip) rows.push({ text: 'Scan the sector', sub: 'Free · no time', detail: 'Warrant BW-' + cap.id.slice(3) + ': ' + cap.name + ', ' + cap.ship + '.', pirate: { hunt: 'sweep' } });
+    if (!c.tip) rows.push({ text: 'Scan the sector', sub: 'Free · no time', detail: 'Warrant BW-' + cap.id.slice(3) + ': ' + cap.name + ', ' + cap.ship + '. The search is on your course: only a fight takes days. ' + spareText(), pirate: { hunt: 'sweep' } });
     const ev = { id: c.ev, title: 'Search Area', active: false, bounty: true, difficulty: ['medium'], scene_type: 'deep_void', entryLayer: 'main', layers: { main: { choices: rows, leaveHidden: !!c.tip,
       body: c.tip || 'A transponder blinks between the freight markers. Run the scanner to isolate the drive signature.' } }, outcomes: {} };
     if (c.tip) rows.push({ text: 'Follow the markers', sub: 'Back on course · no time', pirate: { hunt: 'on' } });
@@ -310,6 +313,16 @@
     } else { ev.leave_label = 'CONTINUE JOURNEY'; ev.leave_sub = 'Unscanned · no time'; ev.leave_as = { text: 'Continue journey', pirate: { hunt: 'on' } }; }
     return ev;
   }
+  /* ── Days (ruling 156): the game's own estimate, and the fight's own clock ── */
+  const span = ([lo, hi]) => (lo === hi ? dayCount(lo) : lo + '–' + hi + ' days');
+  const fightSpan = () => { const [leave, , scrap] = fightDays(); return [leave, scrap]; };
+  // What taking this contract costs in days: a local one is flown out of the berth first; the others are on the ship's course.
+  const huntSpan = o => { const [lo, hi] = fightSpan(), out = o.hunt === 'local' ? launchCost().days : 0; return [lo + out, hi + out]; };
+  function spareText() {
+    const { left, travel, spare } = deliveryOutlook();
+    return left < 0 ? 'The deadline passed ' + dayCount(-left) + ' ago.' : spare < 0 ? 'On course to arrive about ' + dayCount(-spare) + ' late.' : 'About ' + dayCount(spare) + ' to spare, with about ' + travel + ' still to fly.';
+  }
+  function daysDetail(cap) { const [leave, take, scrap] = fightDays(); return 'Leaving the wreck takes ' + dayCount(leave) + (cap.surrender ? ', custody ' + take : '') + ', salvage ' + scrap + '. ' + spareText(); }
   // The enemy's hull in this fight, the same number wherever it is shown.
   const hullOf = (k) => Math.floor(window.enemyBaseHull(P.captain(k.target).species, seededRoll('hull|' + k.id)) * rules().tiers[k.tier].hull);
   const isLocal = k => k.hunt === 'local';
@@ -324,14 +337,14 @@
       ev.precontact = true; ev.title = 'Bounty Target Detected';
       layer.transmission = 'CIVILIAN HAIL';
       layer.body = c.tip || 'The ' + cap.ship + ' answers a civilian hail. The registry lists a farm tender. Your optics count ' + n + ' weapon mount' + (n === 1 ? '' : 's') + '.';
-      rows.push({ text: 'Intercept', sub: cap.name + ' · ' + cap.tier, pirate: { hunt: 'intercept' } });
+      rows.push({ text: 'Intercept', sub: cap.name + ' · fight ' + span(fightSpan()) + (deliveryOutlook().spare >= 0 && deadlineRisk(...fightSpan()) ? ', may be late' : ''), detail: cap.tier + '. ' + daysDetail(cap), pirate_days: fightSpan(), pirate: { hunt: 'intercept' } });
       scanRow();
       outs.declined = none('WARRANT EXPIRED', isLocal(k) ? r.returnUnpaid : r.expired);
       ev.leave_label = isLocal(k) ? 'RETURN TO BERTH' : 'LET THEM PASS'; ev.leave_sub = 'The warrant expires · no time';
       ev.leave_as = { text: isLocal(k) ? 'Return to the berth' : 'Let them pass', outcome: 'declined', pirate: { end: 'EXPIRED' } };
       return ev;
     }
-    const fire = { text: 'Open fire', sub: feeText(k) + P.fightMinds(' · '), detail: feeDetail(k), risky: true, triggerCombat: true, pirate: { fight: true } };
+    const fire = { text: 'Open fire', sub: feeText(k) + P.fightMinds(' · '), detail: feeDetail(k) + ' ' + daysDetail(cap), risky: true, triggerCombat: true, pirate_days: fightSpan(), pirate: { fight: true } };
     if (c.stage === 'deal') {
       const half = restitutionOf(c.id);
       ev.title = 'Offer of Restitution';
@@ -536,7 +549,7 @@
 
   const Bounty = {
     KIND, desk, active, contractById, contractFor, files, pay, salvageOf, restitutionOf, feeText, feeDetail, receiptFor, place, markers, board, refusal, accept, abandon, isLast, docked, remote, reachable,
-    canLaunch, launch, launchCost, berth, gone, sweep, due, openSearch, openHunt, build, act, settled, beforeLeaving, warning, ask, laneChosen, fightTerms, surrenderTerms, endFight, closeAfterFight,
+    canLaunch, launch, launchCost, huntSpan, span, berth, gone, sweep, due, openSearch, openHunt, build, act, settled, beforeLeaving, warning, ask, laneChosen, fightTerms, surrenderTerms, endFight, closeAfterFight,
     record, lifetime, marksOf, totals, hasFiles, clearFiles, blocked: () => blocked, recordingOff: off, demandOdds, hullOf,
   };
   Object.assign(window, {

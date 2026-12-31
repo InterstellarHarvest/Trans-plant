@@ -405,7 +405,7 @@
   // A combat action's drawn hover: the days its ending takes, chips, notes.
   function actionSpec(o) {
     const s = { desc: [], risky: !!o.risky, gains: o.gains || [], costs: o.costs || [], notes: o.notes || [] };
-    if (o.days) { const n = endDays(o.days); s.time = { lo: n, hi: n }; }
+    if (o.days) { const n = endDays(o.days), late = deadlineRisk(n, n); s.time = { lo: n, hi: n }; if (late) s.warn = [late]; }
     if (o.odds) s.odds = o.odds;
     return s;
   }
@@ -456,21 +456,21 @@
       const crewMo = COMBAT.player.morale != null; // no crew aboard: no morale to promise
       const w = warrant();
       if (w) {
-        wrap.appendChild(makeActionBtn({ verb: 'ACCEPT SURRENDER', sub: w.alive + ' gold' + (crewMo ? ' · +5 morale' : '') + ' · ' + daysText('victory_surrendered'),
+        wrap.appendChild(makeActionBtn({ verb: 'ACCEPT SURRENDER', sub: w.alive + ' gold' + (crewMo ? ' · +5 morale' : '') + ' · ' + daysAndRisk('victory_surrendered'),
           tip: 'Authority drones take them into custody: ' + w.alive + ' gold' + (crewMo ? ', crew morale +5' : '') + '. Takes ' + daysText('victory_surrendered') + '.',
           spec: actionSpec({ days: 'victory_surrendered', gains: [{ t: '+' + w.alive + ' GOLD', c: w.alive ? 'g' : 'n' }].concat(crewMo ? [{ t: '+5 MORALE', c: 'g' }] : []), notes: ['Authority drones take them into custody.'] }),
           cls: 'combat-tribute', onClick: acceptSurrender }));
-        wrap.appendChild(makeActionBtn({ verb: 'FINISH THEM', sub: w.dead + ' gold + ' + w.salvage + ' salvage' + (crewMo ? ' · −10 morale' : '') + ' · ' + daysText('victory_executed'),
+        wrap.appendChild(makeActionBtn({ verb: 'FINISH THEM', sub: w.dead + ' gold + ' + w.salvage + ' salvage' + (crewMo ? ' · −10 morale' : '') + ' · ' + daysAndRisk('victory_executed'),
           tip: 'Destroy the surrendered ship: ' + w.dead + ' gold and ' + w.salvage + ' more from the wreck' + (crewMo ? ', crew morale −10' : '') + '. Takes ' + daysText('victory_executed') + '.',
           spec: actionSpec({ days: 'victory_executed', risky: true, gains: [{ t: '+' + (w.dead + w.salvage) + ' GOLD', c: 'g' }], costs: crewMo ? [{ t: '−10 MORALE', c: 'b' }] : [], notes: ['The deed is remembered: later events know.'] }),
           tipTone: 'danger', cls: 'combat-danger', onClick: finishSurrendered }));
         return;
       }
-      wrap.appendChild(makeActionBtn({ verb: 'ACCEPT SURRENDER', sub: '40% loot' + (crewMo ? ' · morale +5' : '') + ' · ' + daysText('victory_surrendered'),
+      wrap.appendChild(makeActionBtn({ verb: 'ACCEPT SURRENDER', sub: '40% loot' + (crewMo ? ' · morale +5' : '') + ' · ' + daysAndRisk('victory_surrendered'),
         tip: 'Strip their ship and let them go: about 40% of the loot' + (crewMo ? ', crew morale +5' : '') + '. Takes ' + daysText('victory_surrendered') + '.',
         spec: actionSpec({ days: 'victory_surrendered', gains: [{ t: 'ABOUT 40% OF THE LOOT', c: 'g' }].concat(crewMo ? [{ t: '+5 MORALE', c: 'g' }] : []), notes: ['Strip their ship and let them go.'] }),
         cls: 'combat-tribute', onClick: acceptSurrender }));
-      wrap.appendChild(makeActionBtn({ verb: 'FINISH THEM', sub: 'Full loot' + (crewMo ? ' · morale -10' : '') + ' · ' + daysText('victory_executed'),
+      wrap.appendChild(makeActionBtn({ verb: 'FINISH THEM', sub: 'Full loot' + (crewMo ? ' · morale -10' : '') + ' · ' + daysAndRisk('victory_executed'),
         tip: 'Destroy the surrendered ship: the full loot' + (crewMo ? ', crew morale −10' : '') + ', and the deed is remembered (later events know). Takes ' + daysText('victory_executed') + '.',
         spec: actionSpec({ days: 'victory_executed', risky: true, gains: [{ t: 'FULL LOOT', c: 'g' }], costs: crewMo ? [{ t: '−10 MORALE', c: 'b' }] : [], notes: ['The deed is remembered: later events know.'] }),
         tipTone: 'danger', cls: 'combat-danger', onClick: finishSurrendered }));
@@ -1699,24 +1699,24 @@
     wrap.innerHTML = '';
     const w = warrant();
     if (w) { // the fee either way; what the wreck is worth only if someone stops for it
-      wrap.appendChild(makeActionBtn({ verb: 'SALVAGE WRECKAGE', sub: w.dead + ' gold + ' + w.salvage + ' salvage · ' + daysText('salvaged'), cls: 'combat-special',
+      wrap.appendChild(makeActionBtn({ verb: 'SALVAGE WRECKAGE', sub: w.dead + ' gold + ' + w.salvage + ' salvage · ' + daysAndRisk('salvaged'), cls: 'combat-special',
         tip: 'The warrant pays ' + w.dead + ' gold, and the wreck ' + w.salvage + ' more. Takes ' + daysText('salvaged') + '.',
         spec: actionSpec({ days: 'salvaged', gains: [{ t: '+' + (w.dead + w.salvage) + ' GOLD', c: 'g' }] }),
         onClick: () => resolveVictoryChoice({ outcome: 'victory_destroyed', salvaged: true }) }));
-      wrap.appendChild(makeActionBtn({ verb: 'LEAVE IT', sub: w.dead + ' gold · back sooner · ' + daysText('departed'),
+      wrap.appendChild(makeActionBtn({ verb: 'LEAVE IT', sub: w.dead + ' gold · back sooner · ' + daysAndRisk('departed'),
         tip: 'The warrant pays ' + w.dead + ' gold; the wreck stays where it is. Takes ' + daysText('departed') + '.',
         spec: actionSpec({ days: 'departed', gains: [{ t: '+' + w.dead + ' GOLD', c: 'g' }], notes: ['No salvage; back on course sooner.'] }),
         onClick: () => resolveVictoryChoice({ outcome: 'victory_destroyed', salvaged: false }) }));
       return;
     }
     wrap.appendChild(makeActionBtn({
-      verb: 'SALVAGE WRECKAGE', sub: 'Full loot · bonus crate roll · ' + daysText('salvaged'), cls: 'combat-special',
+      verb: 'SALVAGE WRECKAGE', sub: 'Full loot · bonus crate roll · ' + daysAndRisk('salvaged'), cls: 'combat-special',
       tip: 'Crack the wreck open: the full loot and a bonus crate roll. Takes ' + daysText('salvaged') + '.',
       spec: actionSpec({ days: 'salvaged', gains: [{ t: 'FULL LOOT', c: 'g' }, { t: 'BONUS CRATE ROLL', c: 'g' }] }),
       onClick: () => resolveVictoryChoice({ outcome: 'victory_destroyed', salvaged: true })
     }));
     wrap.appendChild(makeActionBtn({
-      verb: 'LEAVE IT', sub: 'Partial loot · back sooner · ' + daysText('departed'),
+      verb: 'LEAVE IT', sub: 'Partial loot · back sooner · ' + daysAndRisk('departed'),
       tip: 'Take what floats free and go: partial loot, back on course sooner. Takes ' + daysText('departed') + '.',
       spec: actionSpec({ days: 'departed', gains: [{ t: 'PARTIAL LOOT', c: 'g' }], notes: ['Take what floats free; back on course sooner.'] }),
       onClick: () => resolveVictoryChoice({ outcome: 'victory_destroyed', salvaged: false })
@@ -2132,7 +2132,11 @@
     return Math.max(1, Math.round(base * (STATE.effortScale || 1))) + (STATE.effortCon ? (STATE.effortCon.days || 2) : 0);
   }
   const endTime = key => { const d = Pirates.fightDays(key); return d == null ? { time_cost: END_TIME[key] } : d ? { time_days: d } : { time_cost: 'none' }; };
-  function daysText(key) { const n = endDays(key); return n + (n === 1 ? ' day' : ' days'); }
+  function daysText(key) { return dayCount(endDays(key)); }
+  // Ruling 156: the same, and whether it would cost the schedule (only while there is one to keep).
+  function daysAndRisk(key) { const o = deliveryOutlook(); return daysText(key) + (o.spare >= 0 && endDays(key) > o.spare ? (o.travel ? ', may be late' : ', late') : ''); }
+  // What a fight can take once it is over, before there is one: [leave the wreck, custody, salvage].
+  const fightDays = () => ['departed', 'victory_surrendered', 'salvaged'].map(k => outcomeBaseDays({ time_cost: END_TIME[k] }));
 
   /* What each ending is: the outcome to apply, the loot rolled, the card's
      title/body/tone, a backdrop it takes you to. Shared by the fight's own
@@ -2591,6 +2595,6 @@
     // engine API
     settleCombatBreakOff, settleCombatDefeat, settleCombatWon, hideCombatEndCard: hideEndCard,
     triggerFleeResolve, RAM_FAIL_CHANCE, triggerRamResolve, abortCombat,
-    triggerCombat, loadPirateGuns, enemyBaseHull,
+    triggerCombat, loadPirateGuns, enemyBaseHull, fightDays,
   });
 })();

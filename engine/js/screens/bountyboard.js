@@ -205,10 +205,10 @@
       <div class="bb-monitor"><canvas width="488" height="135" data-live="ship"></canvas><label>${closed ? 'ARCHIVE' : 'LIVE FEED'}</label></div>
       <h2>${esc(closed ? (total ? 'BOUNTY CONFIRMED' : c.result === 'SPECIAL' ? 'SETTLED' : c.result) : t.charge)}</h2>
       <div>${esc(closed ? c.note : t.story)}</div>
-      <div class="bb-intel">${closed ? esc(t.name + ' / ' + t.ship) : `<b>LOCATION</b>${esc(Bounty.place(when))}<br><b>WEAPONS</b>${esc(t.guns)}`}</div>
+      <div class="bb-intel">${closed ? esc(t.name + ' / ' + t.ship) : `<b>LOCATION</b>${esc(Bounty.place(when))}<br><b>WEAPONS</b>${esc(t.guns)}<br>${daysLine(when)}`}</div>
       <div class="bb-payout">${closed ? 'Bounty ' + c.fee + 'g · Salvage ' + c.salvage + 'g' : esc(pays)}</div>
       <div class="bb-actions">${act}</div></article>`,
-      no || (closed ? 'Filed with the Authority.' : c ? (c.hunt === 'local' && !Bounty.canLaunch() ? 'Needs ' + q.fuel + ' fuel.' : 'Warrant on file.') : (Bounty.lifetime().files[sel] ? 'Previously encountered.' : 'No fee, no cargo space needed.')),
+      no || (closed ? 'Filed with the Authority.' : c ? (c.hunt === 'local' && !Bounty.canLaunch() ? 'Needs ' + q.fuel + ' fuel.' : riskOf(c) || 'Warrant on file.') : riskOf(offer) || (Bounty.lifetime().files[sel] ? 'Previously encountered.' : 'No fee, no cargo space needed.')),
       btn('COMMS', 'comms') + btn(back === 'log' ? 'BACK TO LOG' : 'BACK TO BOARD', back === 'log' ? 'logview' : 'board'));
     feedShip(host().querySelector('[data-live]'), t);
   }
@@ -216,7 +216,7 @@
   function paintLog(k) {
     const closed = Bounty.files(), sum = f => closed.reduce((n, c) => n + c[f], 0), { used, total } = caps();
     const t = k && cap(k.target);
-    const body = `<article class="bb-ledger" tabindex="0"><h2>ACTIVE BOUNTY</h2>` + (t ? `<p><label>${esc(t.id)} / ${esc(Bounty.KIND[k.hunt])}</label>${esc(t.name.toUpperCase())} · ${esc(t.species.toUpperCase())} · ${esc(t.ship)}<br>LOCATION · ${esc(Bounty.place(k))}<br>WEAPONS · ${esc(t.guns)}<br>${esc(k.terms)} · ${k.gold}g face value</p>` : `<p>No active warrant.${Bounty.remote() && !Bounty.refusal() ? ' The Lane Authority has one on file for ships without a berth.' : ''}</p>`) +
+    const body = `<article class="bb-ledger" tabindex="0"><h2>ACTIVE BOUNTY</h2>` + (t ? `<p><label>${esc(t.id)} / ${esc(Bounty.KIND[k.hunt])}</label>${esc(t.name.toUpperCase())} · ${esc(t.species.toUpperCase())} · ${esc(t.ship)}<br>LOCATION · ${esc(Bounty.place(k))}<br>WEAPONS · ${esc(t.guns)}<br>DAYS · ${esc(daysText(k))}<br>${esc(k.terms)} · ${k.gold}g face value</p>` : `<p>No active warrant.${Bounty.remote() && !Bounty.refusal() ? ' The Lane Authority has one on file for ships without a berth.' : ''}</p>`) +
       `<div class="bb-bar"><h2>CLOSED FILES / ${closed.length}</h2><span>${sum('fee')}g bounties · ${sum('salvage')}g salvage</span></div>` +
       (closed.map(c => { const x = cap(c.target); return `<p><label>${esc(x.id)} / ${esc(x.name.toUpperCase())} / ${esc(x.ship.toUpperCase())}</label>${esc(c.result === 'SPECIAL' ? 'SETTLED' : c.result)} · ${esc(Bounty.KIND[c.hunt])} · ${c.fee}g bounty + ${c.salvage}g salvage</p>`; }).join('') || '<p>No completed or failed contracts yet.</p>') + '</article>';
     const n = STATE.byId[STATE.currentId];
@@ -224,13 +224,30 @@
       (Bounty.reachable() ? btn(Bounty.remote() ? 'AUTHORITY RELAY' : 'BOUNTY BOARD', 'fromlog') : '') + (k ? btn('MAP', 'map') : '') + btn('MOST WANTED', 'wanted', 'primary') + btn('LOG', 'close'), 'ledger');
   }
 
-  /* What a local pursuit leaves aboard, before the engines light. */
-  function launchNote() {
-    const q = Bounty.launchCost(), r = STATE.resources, d = dailyDraw(), after = (k, x) => Math.max(0, Math.round(r[k] - x));
-    const left = STATE.baseDays - STATE.daysElapsed - q.days;
-    return 'Uses ' + q.fuel + ' fuel, ' + q.days + ' day and a day’s provisions. That leaves ' + after('fuel', q.fuel) + ' fuel, ' + after('food', d.food * q.days) + ' food, ' + after('water', d.water * q.days) + ' water and ' + after('o2', d.o2 * q.days) + ' oxygen, with ' +
-      (left >= 0 ? left + (left === 1 ? ' day' : ' days') + ' to the deadline.' : -left + (left === -1 ? ' day' : ' days') + ' past the deadline.') + ' A fight adds more: 8 days to salvage a wreck, 4 for custody, 2 to leave one behind.';
+  /* What a warrant asks of the schedule (ruling 156), in one line. */
+  function daysText(k) {
+    const { left, spare } = deliveryOutlook();
+    return 'Takes ' + Bounty.span(Bounty.huntSpan(k)) + ' · ' + (left < 0 ? 'deadline passed' : spare < 0 ? 'already about ' + dayCount(-spare) + ' late' : 'about ' + dayCount(spare) + ' to spare');
   }
+  const riskOf = k => deadlineRisk(...Bounty.huntSpan(k));
+  const daysLine = k => `<b>DAYS</b><span${riskOf(k) ? ' class="bb-risk"' : ''}>${esc(daysText(k))}</span>`;
+  /* What a local pursuit leaves aboard, before the engines light. */
+  function launchNote(t) {
+    const q = Bounty.launchCost(), r = STATE.resources, d = dailyDraw(), after = (k, x) => Math.max(0, Math.round(r[k] - x));
+    const { left, travel, spare } = deliveryOutlook(), then = spare - q.days, [leave, take, scrap] = fightDays();
+    const lines = ['Launch: ' + q.fuel + ' fuel, ' + dayCount(q.days) + ' and a day’s provisions.',
+      'Leaves ' + after('fuel', q.fuel) + ' fuel, ' + after('food', d.food * q.days) + ' food, ' + after('water', d.water * q.days) + ' water, ' + after('o2', d.o2 * q.days) + ' oxygen.', '',
+      left < 0 ? 'Deadline: passed ' + dayCount(-left) + ' ago' : 'Deadline: ' + dayCount(left) + ' away',
+      'Still to fly: about ' + dayCount(travel),
+      then < 0 ? 'Once launched: about ' + dayCount(-then) + ' late' : 'To spare once launched: about ' + dayCount(then), '',
+      'A fight adds: leave the wreck ' + dayCount(leave) + (t.surrender ? ', custody ' + take : '') + ', salvage ' + scrap + '.'];
+    const over = [[leave, 'leaving the wreck'], t.surrender && [take, 'custody'], [scrap, 'salvage']].filter(x => x && x[0] > then).map(x => x[1]);
+    const warn = left < 0 ? 'The delivery is already late. Every day here adds to it.'
+      : then < 0 ? 'This pursuit is likely to make the delivery late.'
+      : over.length ? (over.length > (t.surrender ? 2 : 1) ? 'Any fight' : Cap(over.join(' or '))) + ' may make the delivery late.' : null;
+    return { message: lines.join('\n'), warn };
+  }
+  const Cap = s => s[0].toUpperCase() + s.slice(1);
   function boardAct(op) {
     const [what, id] = op.split(':');
     if (what === 'close') return closeBoard();
@@ -248,7 +265,7 @@
     }
     if (what === 'launch') {
       const k = Bounty.active();
-      tpConfirm({ title: 'LAUNCH THE PURSUIT?', message: launchNote(), yes: 'LAUNCH', no: 'STAY DOCKED' }).then(yes => {
+      tpConfirm(Object.assign({ title: 'LAUNCH THE PURSUIT?', yes: 'LAUNCH', no: 'STAY DOCKED' }, launchNote(cap(k.target)))).then(yes => {
         if (!yes || Bounty.active() !== k || !Bounty.canLaunch()) return;
         closeBoard(); hideOverlay('overlay-shipslog');
         Bounty.launch();
