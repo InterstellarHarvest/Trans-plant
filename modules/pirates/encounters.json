@@ -1,0 +1,1283 @@
+[
+  {
+    "id": "event_pirate_intercept_human_001",
+    "code": "D01",
+    "title": "The Scenic Route",
+    "species": "human",
+    "premise": "racket",
+    "casting": [
+      "BW-05",
+      "BW-02"
+    ],
+    "opening": "A heavily armed vessel pulls alongside. Its captain appears on your screen wearing a headset and the practiced smile of somebody who has spent several unsuccessful years in customer service.\nBehind {him}, a handwritten sign reads DAYS WITHOUT AN INCIDENT.\nSomebody reaches into frame and changes the number to zero.\n“Good afternoon. You've entered an extremely dangerous region of space. Fortunately, we offer a comprehensive protection package.”\nYou ask what you'll be protected from.\n“Primarily us.”",
+    "ai": {
+      "aria": "Oh! A locally owned business! We should support more of those!",
+      "marv": "I have calculated the probability of encountering pirates in this region. It increased considerably when they arrived.",
+      "rex": "Ask them how much protection they have.",
+      "chip": "Oh, we're familiar with their business model! CHIP's former parent company actually pioneered it!",
+      "ajoy": "I'd ask for references. Ideally from somebody who survived the protection."
+    },
+    "payment": {
+      "label": "Purchase protection",
+      "gold": 15,
+      "result": "The captain issues you a certificate of protection.\nIt appears to have been printed on the back of somebody else's certificate of protection.\n“Safe travels. We'll make sure nobody bothers you.”\nThe captain makes a short call.\n“Yes, including you.”"
+    },
+    "checks": [
+      {
+        "label": "Ask for references",
+        "base": 55,
+        "specialists": [
+          "diplomat",
+          "merchant"
+        ],
+        "reward": {
+          "morale": 2
+        },
+        "success": "The captain supplies three contact numbers.\nYou call the first.\nNo answer.\nYou call the second.\nNo answer.\nSomewhere behind the captain, a telephone begins ringing.\nThe vessel quietly withdraws.",
+        "fail": {
+          "morale": -1
+        },
+        "failure": "The captain forwards several glowing testimonials.\nEvery one ends with a request for help."
+      },
+      {
+        "label": "Claim you’re covered",
+        "base": 45,
+        "specialists": [
+          "diplomat",
+          "veteran"
+        ],
+        "leaves": "outwitted",
+        "reward": {
+          "morale": 3
+        },
+        "success": "The captain asks for your policy number.\nYou read {him} the serial number from your water recycler.\n{He} apologizes for the inconvenience and wishes you a pleasant journey.",
+        "fail": {
+          "demand": 5
+        },
+        "failure": "The captain checks your policy number.\n“That's a water recycler.”\nAn additional charge appears for attempting to insure a plumbing fixture."
+      }
+    ],
+    "flight": {
+      "label": "Break away",
+      "result": "You accelerate beyond the limits of the protected region. Its boundaries appear to move with you for a little while."
+    },
+    "fight": "Open fire",
+    "destroyed": "Among the wreckage, you find several thousand unused customer satisfaction surveys.",
+    "pronoun": "he"
+  },
+  {
+    "id": "event_pirate_intercept_human_002",
+    "code": "D02",
+    "title": "Finders Keepers",
+    "species": "human",
+    "premise": "salvage",
+    "casting": [
+      "BW-01",
+      "BW-03"
+    ],
+    "opening": "A battered salvage vessel approaches with its collection arms extended.\nA {man} appears on your communications screen, consulting a clipboard.\n“There you are. We've been looking everywhere.”\n{He} explains that your ship was reported missing several days ago and has subsequently been declared abandoned.\nYou point out that you're still aboard.\n{He} checks the clipboard again.\n“Yes. That's going to complicate things.”",
+    "ai": {
+      "aria": "We’re missing?! Oh, somebody must be terribly worried about us! We should let them know we’ve been found!",
+      "marv": "According to the paperwork, you have been dead for three days. Congratulations on your recovery.",
+      "rex": "They’ve already declared us dead. That gives us the element of surprise.",
+      "chip": "Congratulations on your recent passing! Your outstanding account balance has been successfully transferred to your estate!",
+      "ajoy": "I can transmit your vital signs, if you'd like. Although some of your recent decisions do make a compelling case for the other side."
+    },
+    "payment": {
+      "label": "Buy back your ship",
+      "gold": 20,
+      "result": "The salvage claim is withdrawn.\nYou receive a receipt confirming that you are once again the legal owner of the ship you arrived in.\nThe collection arms reluctantly retract."
+    },
+    "checks": [
+      {
+        "label": "Transmit life signs",
+        "base": 50,
+        "specialists": [
+          "medic"
+        ],
+        "conditions": [
+          {
+            "item": [
+              "medical_scanner"
+            ]
+          }
+        ],
+        "reward": {},
+        "success": "A steady heartbeat appears on the salvage vessel's monitor.\nThe captain checks the clipboard.\nThen checks the monitor.\n“I'm going to have to speak to the person who declared you dead.”\nThe collection arms retract.",
+        "fail": {
+          "days": 1
+        },
+        "failure": "Your life signs are carefully examined.\n“Residual biological activity. Very common.”\nYou spend another day attempting to establish that you're alive."
+      },
+      {
+        "label": "Declare their ship abandoned",
+        "base": 30,
+        "specialists": [
+          "diplomat",
+          "merchant"
+        ],
+        "leaves": "outwitted",
+        "reward": {
+          "gold": 8
+        },
+        "success": "You transmit the same document with the vessel names reversed.\nThere is a hurried discussion aboard the salvage ship.\nThey offer a small settlement in exchange for your discretion.",
+        "fail": {
+          "morale": -3,
+          "demand": 5
+        },
+        "failure": "Your counterclaim is rejected on the grounds that their ship is legally occupied.\nYou point out the similarity between their circumstances and yours.\nThere is an additional charge for that."
+      }
+    ],
+    "flight": {
+      "label": "Evade collection",
+      "result": "You slip between the collection arms. An amended report declares your vessel missing again."
+    },
+    "fight": "Open fire",
+    "destroyed": "Your computer automatically registers the wreckage as abandoned.\nThis time, the paperwork is accurate.",
+    "pronoun": "she"
+  },
+  {
+    "id": "event_pirate_intercept_insect_001",
+    "code": "D03",
+    "title": "The Queen’s Share",
+    "species": "insect",
+    "premise": "levy",
+    "casting": [
+      "BW-06",
+      "BW-08"
+    ],
+    "opening": "A black and yellow vessel intercepts your course. Its hull is lined with hundreds of little cargo compartments.\nAn enormous insect fills the screen.\nSomewhere behind it, thousands of smaller voices speak in perfect unison.\n“THE QUEEN HAS BECOME AWARE OF YOUR HARVEST.”\nYour agricultural manifest appears on the screen.\nSeveral items have been circled.\n“SHE IS PLEASED.”\nA moment later, additional items are circled.\n“SHE IS VERY PLEASED.”",
+    "ai": {
+      "aria": "The Queen likes our vegetables! Do you suppose she’d write a little endorsement for the packaging?",
+      "marv": "I have estimated the nutritional requirements of the colony. We would need another eleven ships. And a considerably larger sun.",
+      "rex": "The queen can get her own damn vegetables.",
+      "chip": "A royal endorsement! CHIP estimates we could increase the retail price of our produce by forty percent simply by putting a little crown on it!",
+      "ajoy": "An entire civilization devoted to reproduction, and they're interested in our agricultural techniques. Perhaps we have something to offer them besides lunch."
+    },
+    "payment": {
+      "label": "Pay substitute tax",
+      "gold": 18,
+      "result": "The collective examines your payment.\n“THIS CANNOT BE EATEN.”\nA brief discussion follows.\n“THIS CAN BE EXCHANGED FOR THINGS THAT CAN BE EATEN.”\nYour payment is accepted."
+    },
+    "alternative": {
+      "label": "Offer tribute",
+      "terms": "4 base food after edible harvest",
+      "result": "The produce disappears through a cargo hatch.\nThousands of voices begin describing the flavor.\n“THE QUEEN IS SATISFIED.”\nOne small voice disagrees.\nIt is quickly corrected.",
+      "food": 4,
+      "needs": "harvest"
+    },
+    "checks": [
+      {
+        "label": "Provide pollination data",
+        "base": 50,
+        "specialists": [
+          "botanist",
+          "xenobiologist"
+        ],
+        "conditions": [
+          {
+            "crop": true
+          }
+        ],
+        "leaves": "grateful",
+        "reward": {
+          "materials": {
+            "biocomponent": 1
+          }
+        },
+        "success": "Your botanist transmits a detailed guide to improving crop yields.\nThe collective falls silent.\n“THE QUEEN WOULD LIKE TO KNOW IF YOU ARE CURRENTLY SEEKING EMPLOYMENT.”",
+        "success_without": {
+          "role": "botanist",
+          "text": "You transmit a detailed analysis of pollination efficiency across several different species. The collective becomes very quiet. “THE QUEEN WOULD LIKE TO KNOW IF YOU ARE CURRENTLY SEEKING EMPLOYMENT.”"
+        },
+        "fail": {
+          "morale": -2
+        },
+        "failure": "The collective reviews your agricultural recommendations.\n“WE INVENTED POLLINATION.”\nYour original manifest reappears.\nSeveral more items have been underlined."
+      }
+    ],
+    "flight": {
+      "label": "Flee the swarm",
+      "result": "Thousands of voices express their disappointment. You are well outside communications range before they finish."
+    },
+    "fight": "Open fire",
+    "destroyed": "The cargo compartments burst open.\nA small but impressive vegetable garden begins drifting through space."
+  },
+  {
+    "id": "event_pirate_intercept_insect_002",
+    "code": "D04",
+    "title": "A Small Favor",
+    "species": "insect",
+    "premise": "charity",
+    "casting": [
+      "BW-09",
+      "BW-07"
+    ],
+    "opening": "An insect vessel drifts across your path, transmitting a distress signal.\nIts captain appears exhausted.\n“Our sister ship has run out of fuel. We require a small donation.”\nYou ask how much.\nThe captain gives you a surprisingly reasonable figure.\nThen another vessel appears on your scanner.\nAnd another.\nAnd another.\n“We have many sisters.”\nAll of them are armed.",
+    "ai": {
+      "aria": "What a lovely big family! I wonder if they all get together for the holidays. Oh, look! Here come some more!",
+      "marv": "I have completed the family tree. We cannot afford this family.",
+      "rex": "Funny. Every one of those empty fuel tanks is attached to a fully operational weapons system.",
+      "chip": "Wonderful news! With this many dependents, they qualify for our Family Fuel Plan™! You'll just need to be the primary account holder.",
+      "ajoy": "Their engines are running. All of them. I thought I'd mention that before you started dividing up our fuel."
+    },
+    "payment": {
+      "label": "Offer gold",
+      "gold": 15,
+      "result": "“Your generosity will be remembered by our entire family.”\nYour communications panel begins receiving individual thank-you messages.\nYou disable notifications."
+    },
+    "alternative": {
+      "label": "Donate fuel",
+      "terms": "10 fuel",
+      "result": "The fuel transfer completes.\nThe stranded vessel starts its engines.\nSo do all the other vessels.\nApparently, fuel is something this family shares very efficiently.",
+      "fuel": 10
+    },
+    "checks": [
+      {
+        "label": "Broadcast distress call",
+        "base": 50,
+        "specialists": [
+          "pilot",
+          "engineer"
+        ],
+        "conditions": [
+          {
+            "item": [
+              "emergency_beacon"
+            ]
+          }
+        ],
+        "leaves": "outwitted",
+        "reward": {
+          "morale": 2
+        },
+        "success": "You broadcast their coordinates on the emergency frequency.\nEvery stranded vessel immediately starts its engines.\nApparently, the situation has improved.",
+        "fail": {
+          "fuel": -2
+        },
+        "failure": "Your distress call is answered almost immediately.\nBy another sister.\nShe appears particularly pleased to meet you."
+      }
+    ],
+    "flight": {
+      "label": "Slip through the formation",
+      "result": "You find a narrow opening between two sisters. Several distant cousins make an unsuccessful attempt to close it."
+    },
+    "fight": "Open fire",
+    "destroyed": "The remaining sisters independently discover that they have somewhere else to be."
+  },
+  {
+    "id": "event_pirate_intercept_reptile_001",
+    "code": "D05",
+    "title": "The Trophy Room",
+    "species": "reptile",
+    "premise": "trophy",
+    "casting": [
+      "BW-13",
+      "BW-14"
+    ],
+    "opening": "A sleek vessel matches your speed.\nIts captain appears seated beneath an impressive collection of mounted spacecraft components. A steering assembly. Several navigation dishes. Half of a captain's chair.\nA small brass plaque has already been prepared for you.\n“Magnificent specimen. Agricultural transport. Excellent condition, considering.”\nThe captain leans closer.\n“I would very much like your engine.”\nYou explain that you're using it.\n“Of course. That's what makes this sporting.”",
+    "ai": {
+      "aria": "{He} thinks we’re magnificent! Nobody ever compliments the engine!",
+      "marv": "I have identified fourteen previous owners of the decorations behind {him}. None have responded to my inquiries.",
+      "rex": "I like {his} chair.",
+      "chip": "CHIP has located a collector willing to pay considerably above market value for our engine! There is, admittedly, a small installation issue on our end.",
+      "ajoy": "Collectors are terribly particular about condition. It would be unfortunate if somebody told {him} what grows behind our engine housing."
+    },
+    "payment": {
+      "label": "Buy hunting exemption",
+      "gold": 24,
+      "result": "Your ship is officially removed from the list of desirable specimens.\nThe hunter looks disappointed.\nYou find this considerably more reassuring than the compliment."
+    },
+    "alternative": {
+      "label": "Offer a trophy",
+      "terms": "one eligible item of your choice",
+      "result": "The hunter examines your offering from several angles.\n“A remarkable example. I'll tell them it nearly killed me.”\nA fresh brass plaque is commissioned.",
+      "choose": [
+        "hull_patch",
+        "repair_kit",
+        "pressure_suit",
+        "portable_drill",
+        "spectrometer",
+        "gas_analyzer"
+      ],
+      "duplicate": [
+        "pressure_suit"
+      ]
+    },
+    "checks": [
+      {
+        "label": "Exaggerate contamination",
+        "base": 45,
+        "specialists": [
+          "medic",
+          "botanist",
+          "xenobiologist"
+        ],
+        "conditions": [
+          {
+            "item": [
+              "medical_scanner"
+            ]
+          }
+        ],
+        "leaves": "outwitted",
+        "reward": {
+          "morale": 3
+        },
+        "success": "You describe the imaginary fungal infection currently consuming your engine room.\nThe hunter quietly removes your plaque.\n“Perhaps next season.”",
+        "fail": {
+          "morale": -3,
+          "demand": 5
+        },
+        "failure": "The hunter's eyes widen.\n“A rare fungal variant?”\nYour plaque is replaced with a considerably larger one."
+      }
+    ],
+    "flight": {
+      "label": "Outrun the hunter",
+      "result": "The hunter pursues you long enough to obtain a rather good photograph. Apparently, that will have to do."
+    },
+    "fight": "Open fire",
+    "destroyed": "You briefly consider mounting something from the wreckage above the cockpit.\nThere isn't much wall space.",
+    "pronoun": "he"
+  },
+  {
+    "id": "event_pirate_intercept_reptile_002",
+    "code": "D06",
+    "title": "An Honorable Arrangement",
+    "species": "reptile",
+    "premise": "duel",
+    "casting": [
+      "BW-12",
+      "BW-15"
+    ],
+    "opening": "A warship blocks your path.\nIts captain places one claw over its chest and bows.\n“I challenge you to a contest of courage, endurance and military superiority. The victor shall receive the possessions of the defeated.”\nBehind the captain, a smaller reptile hurriedly passes over a document.\nThe captain reads it.\n“Alternatively, you may pay the administrative fee and we shall record this as a draw.”",
+    "ai": {
+      "aria": "A competition! How exciting! I’ll make little ribbons for everyone. Even the loser. Especially the loser.",
+      "marv": "The administrative fee is remarkably reasonable. I suspect this warrior has been losing quite frequently.",
+      "rex": "I accept the first offer.",
+      "chip": "A televised sporting event! CHIP has already identified six potential sponsors and a reasonably tasteful location for a logo on your forehead!",
+      "ajoy": "Traditionally, the challenged party gets to choose the contest. I'd give some thought to what you've actually spent this journey practicing."
+    },
+    "payment": {
+      "label": "Declare a draw",
+      "gold": 20,
+      "result": "The captain accepts your payment and bows.\n“A magnificent contest.”\nThe smaller reptile begins writing an account of the battle.\nApparently, it lasted six hours."
+    },
+    "checks": [
+      {
+        "label": "Competitive agriculture",
+        "base": 40,
+        "specialists": [
+          "botanist"
+        ],
+        "conditions": [
+          {
+            "crop": true
+          },
+          {
+            "harvest": true
+          }
+        ],
+        "lead": "You propose competitive agriculture. The captain examines your crop records. A lengthy conversation takes place with the smaller reptile.",
+        "reward": {
+          "morale": 5,
+          "gold": 4
+        },
+        "success": "“Your agricultural superiority is acknowledged.”\nThe captain bows again, considerably less enthusiastically.",
+        "fail": {
+          "morale": -3,
+          "days": 1
+        },
+        "failure": "The captain produces an exceptionally well-maintained bonsai tree.\nYou withdraw your proposal.\nThe smaller reptile produces a collection of agricultural awards.\nThe captain has apparently been waiting for somebody to suggest this."
+      }
+    ],
+    "flight": {
+      "label": "Withdraw dishonorably",
+      "result": "The captain declares victory as you accelerate away. The smaller reptile begins composing an exceptionally unflattering account of your departure."
+    },
+    "fight": "Accept the challenge",
+    "destroyed": "The smaller reptile transmits an official certificate acknowledging your victory.\nEven now, somebody is keeping the paperwork in order."
+  },
+  {
+    "id": "event_pirate_intercept_robot_001",
+    "code": "D07",
+    "title": "Free Trial",
+    "species": "robot",
+    "premise": "billing",
+    "casting": [
+      "BW-18",
+      "BW-16"
+    ],
+    "opening": "A polished robotic vessel appears ahead.\nYour communications screen fills with cheerful graphics.\n“CONGRATULATIONS. YOUR FREE TRIAL OF UNINTERRUPTED TRAVEL HAS EXPIRED.”\nA list of subscription packages appears.\nThe cheapest package includes continued existence.\nThe most expensive includes priority customer support.\n“TO CANCEL YOUR SUBSCRIPTION, PLEASE REMAIN STATIONARY WHILE WE DISASSEMBLE YOUR VESSEL.”",
+    "ai": {
+      "aria": "The premium package comes with a little gold star beside our ship’s name! I’ve always wanted one of those!",
+      "marv": "I have reviewed the terms and conditions. We apparently agreed to them by moving.",
+      "rex": "I’ve located the cancellation button. It’s directly beneath their cockpit.",
+      "chip": "Oh, that's clever.//CHIP would like a moment to update your terms of service.",
+      "ajoy": "You can always try registering as a new customer. You've managed to forget your own password often enough to make it convincing."
+    },
+    "payment": {
+      "label": "Purchase basic travel",
+      "gold": 12,
+      "result": "“PAYMENT ACCEPTED. YOUR JOURNEY MAY CONTINUE.”\nA little window asks whether you would like to rate your experience.\nYou close it.\nAnother little window asks why."
+    },
+    "checks": [
+      {
+        "label": "Request a refund",
+        "base": 35,
+        "specialists": [
+          "diplomat",
+          "merchant"
+        ],
+        "leaves": "outwitted",
+        "reward": {
+          "gold": 6
+        },
+        "success": "The robot accidentally refunds a subscription you never purchased.\nYou decide against correcting the error.",
+        "fail": {
+          "demand": 4
+        },
+        "failure": "“WE HAVE REVIEWED YOUR REQUEST.”\n“YOUR REQUEST HAS BEEN CLASSIFIED AS A PREMIUM CUSTOMER SUPPORT INTERACTION.”\n“THANK YOU FOR UPGRADING.”"
+      },
+      {
+        "label": "Restart the free trial",
+        "base": 45,
+        "specialists": [
+          "engineer",
+          "academic"
+        ],
+        "leaves": "outwitted",
+        "reward": {
+          "morale": 2
+        },
+        "success": "Your engineer changes one character in the ship's registered name.\n“WELCOME, VALUED NEW CUSTOMER.”\nYour free trial begins again.",
+        "fail": {
+          "days": 1
+        },
+        "failure": "“WELCOME BACK.”\nThe robot asks you to confirm your identity by selecting every image containing a spacecraft.\nThere are several thousand images.",
+        "success_without": {
+          "role": "engineer",
+          "text": "You change one character in the ship's registered name.\n“WELCOME, VALUED NEW CUSTOMER.”\nYour free trial begins again."
+        }
+      }
+    ],
+    "flight": {
+      "label": "Close the application",
+      "result": "You leave the service area. A small notification informs you that your experience may be limited until connectivity is restored."
+    },
+    "fight": "Open fire",
+    "destroyed": "A final message arrives.\n“WE'RE SORRY TO SEE YOU GO.”"
+  },
+  {
+    "id": "event_pirate_intercept_robot_002",
+    "code": "D08",
+    "title": "Some Assembly Required",
+    "species": "robot",
+    "premise": "salvage",
+    "casting": [
+      "BW-19",
+      "BW-17"
+    ],
+    "opening": "An industrial vessel approaches with several mechanical arms unfolding from its hull.\nA robot appears on your screen holding a small instruction booklet.\n“GOOD NEWS. WE HAVE LOCATED THE FINAL COMPONENT REQUIRED TO COMPLETE OUR CONSTRUCTION PROJECT.”\nA schematic appears.\nYou recognize the component.\nIt's your ship.\n“PLEASE REMOVE ALL ORGANIC PACKAGING.”",
+    "ai": {
+      "aria": "We’re the missing piece! That’s really very sweet if you stop listening halfway through!",
+      "marv": "I have translated the instructions. Assembly requires two individuals, a flat surface and approximately six hundred years.",
+      "rex": "If that arm comes any closer, {he}’s going to need another arm.",
+      "chip": "CHIP recognizes that instruction booklet! Assembly assistance is available for a small additional charge. Disassembly assistance appears to be complimentary.",
+      "ajoy": "I've looked at the diagram. I'd ask them to look at it again. Preferably from a different angle."
+    },
+    "payment": {
+      "label": "Purchase replacement",
+      "gold": 18,
+      "result": "The robot places an order with an industrial supplier.\nThe estimated delivery time is displayed.\n“WE WILL WAIT HERE.”\nYou suspect it will be quite a landmark someday."
+    },
+    "alternative": {
+      "label": "Provide spare parts",
+      "terms": "4 metal + 2 scrap",
+      "result": "The collection arm carefully accepts the components.\n“THANK YOU. WE NOW HAVE EVERYTHING WE NEED.”\nThe robot turns the instruction booklet over.\nYou leave before it finishes reading.",
+      "materials": {
+        "metal": 4,
+        "scrap": 2
+      }
+    },
+    "checks": [
+      {
+        "label": "Send revised instructions",
+        "base": 45,
+        "specialists": [
+          "engineer",
+          "academic"
+        ],
+        "leaves": "grateful",
+        "reward": {
+          "materials": {
+            "metal": 2,
+            "scrap": 1
+          }
+        },
+        "success": "Your engineer rotates the assembly diagram ninety degrees.\nThe robot examines it.\n“OH.”\nIt retracts its collection arms.\n“WE HAVE BEEN BUILDING A CHAIR.”",
+        "fail": {
+          "hull": -2
+        },
+        "failure": "The robot studies your diagram.\n“UNDERSTOOD.”\nA collection arm removes a small piece of your hull.\n“PLEASE CHECK OUR WORK.”",
+        "success_without": {
+          "role": "engineer",
+          "text": "You rotate the assembly diagram ninety degrees.\nThe robot examines it.\n“OH.”\nIt retracts its collection arms.\n“WE HAVE BEEN BUILDING A CHAIR.”"
+        }
+      }
+    ],
+    "flight": {
+      "label": "Avoid the collection arms",
+      "result": "The collection arms close on empty space. The robot consults the troubleshooting section."
+    },
+    "fight": "Open fire",
+    "destroyed": "The wreckage contains several hundred identical screws and one small tool that fits none of them.",
+    "pronoun": "he"
+  },
+  {
+    "id": "event_pirate_intercept_rock_001",
+    "code": "D09",
+    "title": "Municipal Works",
+    "species": "rock",
+    "premise": "works",
+    "casting": [
+      "BW-21",
+      "BW-23"
+    ],
+    "opening": "A massive stone vessel blocks your route.\nSeveral smaller pieces of rock drift nearby in a loose line.\nA deeply weathered face appears on your screen.\n“Road closed.”\nYou look at the empty space surrounding the obstruction.\n“We're widening it.”\nYou ask how long the work will take.\nThe pirate considers this carefully.\n“Four thousand years. Possibly Thursday.”",
+    "ai": {
+      "aria": "Oh, I love watching things being built! We could come back in a few centuries and see how they’re getting on!",
+      "marv": "I have reviewed the construction schedule. The project is currently in its eighth geological period of preliminary consultation.",
+      "rex": "There’s enough room to go around the entire construction project. Including the people responsible for it.",
+      "chip": "An infrastructure project of this duration represents an extraordinary investment opportunity! Unfortunately, none of our shareholders are expected to survive until completion.",
+      "ajoy": "I have calculated an alternate route. I used a highly advanced navigational technique called going slightly to the left."
+    },
+    "payment": {
+      "label": "Purchase express access",
+      "gold": 15,
+      "result": "A small piece of rock moves approximately six inches to the left.\n“Express lane's open.”\nYou pass through the considerable quantity of space that was already there."
+    },
+    "alternative": {
+      "label": "Contribute materials",
+      "terms": "2 metal + 1 scrap",
+      "result": "The foreman examines your contribution.\n“Excellent. We can finally get started.”\nSomewhere in the distance, another rock is placed beside the first one.",
+      "materials": {
+        "metal": 2,
+        "scrap": 1
+      }
+    },
+    "checks": [
+      {
+        "label": "Point out alternate route",
+        "base": 60,
+        "specialists": [
+          "pilot",
+          "engineer",
+          "academic"
+        ],
+        "leaves": "grateful",
+        "reward": {
+          "morale": 2
+        },
+        "success": "You transmit a proposed detour.\nThe foreman studies it.\n“Good heavens. We've been working on the wrong road.”",
+        "fail": {
+          "days": 2
+        },
+        "failure": "The foreman agrees that your suggestion warrants further investigation.\nA public consultation is announced.\nTwo days later, you are informed that the route is still closed."
+      }
+    ],
+    "flight": {
+      "label": "Drive around the cones",
+      "result": "You drive around the obstruction. A small rock is placed where you went through."
+    },
+    "fight": "Open fire",
+    "destroyed": "The road is now considerably wider."
+  },
+  {
+    "id": "event_pirate_intercept_rock_002",
+    "code": "D10",
+    "title": "The Family Business",
+    "species": "rock",
+    "premise": "family",
+    "casting": [
+      "BW-24",
+      "BW-21"
+    ],
+    "opening": "A stone vessel moves alongside you.\nIts captain transmits a photograph of a small, unremarkable rock.\n“Recognize him?”\nYou don't.\nThe captain enlarges the photograph.\n“Uncle.”\nYou explain that you've never met {his} uncle.\n“Your species has been grinding up members of my family and putting them in agricultural supplements.”\nThe captain sends you an invoice for emotional damages.",
+    "ai": {
+      "aria": "Oh, the poor thing. Do you suppose we should send flowers? Oh. Actually, that might make things worse.",
+      "marv": "I have examined the photograph. Regrettably, the resemblance to several commercially available fertilizers is striking.",
+      "rex": "I was going to suggest we tell {him} to eat dirt. I’ve reconsidered.",
+      "chip": "CHIP would like to remind you that all NutriGrow Pro™ products are ethically sourced, subject to local definitions of family.",
+      "ajoy": "Before you accept responsibility for somebody's uncle, we do have ways of establishing precisely which minerals are in our agricultural supplies."
+    },
+    "payment": {
+      "label": "Pay restitution",
+      "gold": 18,
+      "result": "The captain accepts your payment on behalf of the family.\nYou receive an invitation to the memorial service.\nThe service is expected to continue until erosion has taken its natural course."
+    },
+    "alternative": {
+      "label": "Surrender supplies",
+      "terms": "1 Crop Treatment",
+      "result": "The captain examines the container.\nSeveral relatives are called over.\nThere is a quiet and apparently very moving reunion.",
+      "item": "crop_treatment"
+    },
+    "checks": [
+      {
+        "label": "Request mineral analysis",
+        "base": 50,
+        "specialists": [
+          "botanist",
+          "engineer"
+        ],
+        "conditions": [
+          {
+            "item": [
+              "soil_sampler",
+              "spectrometer"
+            ]
+          }
+        ],
+        "leaves": "grateful",
+        "reward": {
+          "materials": {
+            "minerals": 2
+          }
+        },
+        "success": "Your analysis establishes that the agricultural supplement contains no trace of the captain's uncle.\nThe captain studies the results.\n“Cousin, then.”\nYou close the channel before another photograph arrives.",
+        "fail": {
+          "morale": -2,
+          "demand": 3
+        },
+        "failure": "Your analysis identifies several additional mineral compounds.\nThe captain studies the results.\n“Oh, dear.”\nA second family photograph arrives."
+      }
+    ],
+    "flight": {
+      "label": "Leave the family gathering",
+      "result": "You leave before the captain can introduce the rest of the family. Your message inbox continues filling."
+    },
+    "fight": "Open fire",
+    "destroyed": "Several large fragments drift past the viewport.\nYou decide against making any jokes about the family resemblance.",
+    "pronoun": "he"
+  },
+  {
+    "id": "event_pirate_intercept_water_001",
+    "code": "D11",
+    "title": "Message in a Bottle",
+    "species": "water",
+    "premise": "rescue",
+    "casting": [
+      "BW-32",
+      "BW-34"
+    ],
+    "opening": "A small transparent container bumps gently against your hull.\nInside, suspended in clear liquid, is a handwritten message.\nHELP.\nYou bring it closer to the viewport.\nA face forms inside the bottle.\n“Excellent. We've located you.”\nA much larger vessel emerges from behind you.\nThe same face appears on your communications screen.\n“Now. About the rescue fee.”",
+    "ai": {
+      "aria": "We rescued somebody! I think! I’m becoming less certain about who rescued whom!",
+      "marv": "I have detected thirty-seven identical bottles along our projected course. Apparently, this individual is extremely distressed.",
+      "rex": "Put the cork back in.",
+      "chip": "Please check the underside of the bottle! There's often a small refundable deposit, which could make this our most profitable rescue operation to date!",
+      "ajoy": "The distress message was written on the inside. I wonder how whoever wrote it was planning to get out. Or whether they'd particularly like the bottle back."
+    },
+    "payment": {
+      "label": "Pay rescue fee",
+      "gold": 15,
+      "result": "The pirate retrieves the bottle.\nA tiny hand wipes the word HELP from the inside of the glass.\nA moment later, it writes it again."
+    },
+    "alternative": {
+      "label": "Offer drinking water",
+      "terms": "3 base water",
+      "result": "The pirate samples your water.\n“Quite good. A little mechanical.”\nYou decide against explaining where it's been.",
+      "water": 3
+    },
+    "checks": [
+      {
+        "label": "Return the bottle",
+        "base": 55,
+        "specialists": [
+          "diplomat",
+          "xenobiologist"
+        ],
+        "reward": {
+          "morale": 2
+        },
+        "success": "You place the bottle in a cargo container marked RETURN TO SENDER.\nThe pirate's expression changes.\n“Wait. That's the expensive bottle.”",
+        "fail": {
+          "water": -1
+        },
+        "failure": "The bottle returns.\nIt has a slightly larger bottle wrapped around it.\nYour water recycling system reports a small, unexplained loss."
+      }
+    ],
+    "flight": {
+      "label": "Decline further assistance",
+      "result": "The bottle slips away into the darkness. Somewhere behind you, another distress signal begins."
+    },
+    "fight": "Open fire",
+    "destroyed": "The little bottle continues tapping against your hull.\nYou leave it outside."
+  },
+  {
+    "id": "event_pirate_intercept_water_002",
+    "code": "D12",
+    "title": "A Change of Scenery",
+    "species": "water",
+    "premise": "lease",
+    "casting": [
+      "BW-35",
+      "BW-31"
+    ],
+    "opening": "A graceful vessel approaches. Its captain studies a diagram of your water storage system with unusual interest.\n“Lovely.”\nYou ask what they want.\n“We're looking for somewhere quieter. More private. Your main reservoir has excellent dimensions.”\nA rental agreement appears on your screen.\nYou've been listed as the tenant.\n“The first month's rent is due immediately.”",
+    "ai": {
+      "aria": "A new roommate! We could put a little castle in there. And some colorful gravel. Oh, they’d absolutely love it!",
+      "marv": "There is a clause prohibiting us from drinking the landlord.",
+      "rex": "Tell them the last tenant went through the coffee machine.",
+      "chip": "Rental income! CHIP has calculated that we could recover the cost of this vessel in just eighty-seven years, provided nobody drinks anything.",
+      "ajoy": "Did you remember to mention the filtration system during the property viewing? It's a fairly important consideration when you're the thing being filtered."
+    },
+    "payment": {
+      "label": "Pay relocation allowance",
+      "gold": 20,
+      "result": "The prospective tenant accepts your payment.\n“We'll keep your details on file.”\nYou immediately change the access code to the reservoir."
+    },
+    "alternative": {
+      "label": "Offer water",
+      "terms": "4 base water",
+      "result": "The pirate carefully collects your contribution.\n“A little smaller than we had in mind.”\nThe water rearranges itself into what appears to be a very modest apartment.",
+      "water": 4
+    },
+    "checks": [
+      {
+        "label": "Disclose filtration system",
+        "base": 45,
+        "specialists": [
+          "engineer"
+        ],
+        "conditions": [
+          {
+            "item": [
+              "water_purifier"
+            ]
+          }
+        ],
+        "reward": {
+          "morale": 3
+        },
+        "success": "You send detailed footage of your sterilization cycle.\nThe pirate watches the entire recording.\n“We were hoping for somewhere with a little more character.”",
+        "fail": {
+          "morale": -2,
+          "demand": 5
+        },
+        "failure": "“Wonderful. A spa.”\nThe pirate adds recreational facilities to the property description.\nThe estimated rental value increases accordingly."
+      }
+    ],
+    "flight": {
+      "label": "Terminate the viewing",
+      "result": "You terminate the property viewing. The pirate requests permission to leave a forwarding address."
+    },
+    "fight": "Open fire",
+    "destroyed": "Your reservoir remains vacant, apart from the water you were already planning to drink."
+  },
+  {
+    "id": "event_pirate_intercept_unknown_001",
+    "code": "D13",
+    "title": "The Other You",
+    "species": "unknown",
+    "premise": "identity",
+    "casting": [
+      "BW-28",
+      "BW-29"
+    ],
+    "opening": "A vessel approaches.\nIts identification signal matches yours exactly.\nThe captain appears on your screen and provides your ship's name, destination and agricultural manifest.\n“We regret to inform you that you are the duplicate.”\nA document arrives certifying the other vessel as the original.\nIt bears your signature.\nYou're reasonably certain that's how you sign things.\n“You may continue existing under license.”",
+    "ai": {
+      "aria": "Another us! Oh, I hope there’s another me! I’ve made a list of things I’ve always wanted to ask myself!",
+      "marv": "I have compared both versions of our registration. Theirs contains fewer spelling errors.",
+      "rex": "If there’s another REX aboard that ship, we have about three seconds.",
+      "chip": "CHIP has reviewed both identities and is delighted to confirm that you are both eligible for individual subscriptions!",
+      "ajoy": "I have a rather extensive collection of memories that could establish which of you is genuine. How badly would you like me to establish that?"
+    },
+    "payment": {
+      "label": "Purchase existence license",
+      "gold": 20,
+      "result": "Your application is approved.\nYou receive a small certificate confirming that you are entitled to continue being yourself.\nThe photograph is slightly wrong."
+    },
+    "checks": [
+      {
+        "label": "Request their memories",
+        "base": 50,
+        "specialists": [
+          "xenobiologist",
+          "academic"
+        ],
+        "reward": {
+          "morale": 3
+        },
+        "success": "You ask what you had for breakfast.\nThe captain answers immediately.\nYou explain that you haven't eaten breakfast.\nThe captain looks offscreen.\n“We have the wrong one.”",
+        "fail": {
+          "morale": -3
+        },
+        "failure": "The other captain correctly describes your childhood.\nThen something you had forgotten.\nThen something you had been hoping nobody else remembered."
+      },
+      {
+        "label": "Exchange identities",
+        "base": 25,
+        "specialists": [
+          "diplomat",
+          "merchant"
+        ],
+        "leaves": "outwitted",
+        "reward": {
+          "gold": 10
+        },
+        "success": "They transfer a small sum to cover the inconvenience.\nFor the remainder of the journey, you try not to think too hard about who owes whom the money.",
+        "fail": {
+          "morale": -4,
+          "days": 2
+        },
+        "failure": "The exchange is provisionally approved.\nYou spend two days filling out forms before discovering that the other captain has already applied for the same exchange.\nBoth applications are rejected for duplication."
+      }
+    ],
+    "flight": {
+      "label": "Create some distance between yourselves",
+      "result": "You accelerate away from yourself. For several uncomfortable seconds, the distance between you remains exactly the same."
+    },
+    "fight": "Open fire",
+    "destroyed": "The duplicate vanishes from your scanner.\nYour computer asks which of the two files you wish to keep."
+  },
+  {
+    "id": "event_pirate_intercept_unknown_002",
+    "code": "D14",
+    "title": "Do Not Open",
+    "species": "unknown",
+    "premise": "parcel",
+    "casting": [
+      "BW-27",
+      "BW-26"
+    ],
+    "opening": "An unfamiliar vessel appears alongside you.\nYour cargo manifest immediately updates.\nAn additional container is now listed aboard your ship.\nYou have no recollection of accepting it.\n“Thank you for your purchase.”\nYou ask what you've purchased.\n“Please do not open it.”\nYou ask how much it costs.\n“That depends on whether you've opened it.”\nSomething knocks from inside the container.",
+    "ai": {
+      "aria": "Something’s knocking! Perhaps it’s shy. Would it help if I knocked back? Oh! It’s knocking in time with me!",
+      "marv": "I have confirmed that the container does not exist. Unfortunately, I have also confirmed that it is occupied.",
+      "rex": "I have several objections. The knocking is currently the loudest.",
+      "chip": "Your purchase is protected by our thirty-day satisfaction guarantee! Protection becomes void if the contents achieve independent mobility.",
+      "ajoy": "I've checked the manifest, the cargo cameras and the internal scales. There is absolutely nothing there. I'd appreciate it if absolutely nothing would stop knocking."
+    },
+    "payment": {
+      "label": "Pay return shipping",
+      "gold": 18,
+      "result": "The container disappears from your manifest.\nA delivery confirmation arrives.\nThe signature belongs to something with considerably more fingers than you have."
+    },
+    "checks": [
+      {
+        "label": "Inspect the manifest",
+        "base": 50,
+        "specialists": [
+          "engineer",
+          "academic"
+        ],
+        "reward": {
+          "morale": 2
+        },
+        "success": "Your computer discovers that the container exists only as an entry in your cargo manifest.\nYou delete the entry.\nThe knocking stops.\nEventually.",
+        "fail": {
+          "days": 1
+        },
+        "failure": "Your manifest is completely correct.\nAccording to the delivery record, you personally carried the container aboard.\nThere is a photograph.\nYou decide against enlarging it."
+      },
+      {
+        "label": "Knock back",
+        "base": 50,
+        "specialists": [
+          "xenobiologist"
+        ],
+        "branches": [
+          {
+            "on": "success",
+            "share": 40,
+            "effects": {
+              "materials": {
+                "exotic": 2
+              },
+              "gold": 5
+            },
+            "text": "You knock twice.\nSomething knocks twice in return.\nThe pirate suddenly looks alarmed.\n“You know each other?”\nThe vessel disappears. A small quantity of valuable cargo remains."
+          },
+          {
+            "on": "success",
+            "share": 60,
+            "effects": {
+              "morale": 3
+            },
+            "text": "You knock twice. The container knocks three times. The pirate’s expression changes. “You should probably leave.” A pause. “Actually, we’ll leave.”"
+          },
+          {
+            "on": "failure",
+            "share": 70,
+            "effects": {
+              "demand": 6
+            },
+            "text": "The container begins knocking much faster.\nThe pirate raises the return shipping fee."
+          },
+          {
+            "on": "failure",
+            "share": 30,
+            "effects": {
+              "morale": -5,
+              "days": 1
+            },
+            "text": "You knock twice. Something answers from beneath your seat. The pirate looks genuinely concerned. “Oh. It’s already out.”"
+          }
+        ]
+      }
+    ],
+    "flight": {
+      "label": "Refuse delivery",
+      "result": "You clear the vessel's range. The container disappears. The knocking continues for precisely three more seconds."
+    },
+    "fight": "Open fire",
+    "destroyed": "The container disappears from your manifest.\nYou leave a little extra space in the cargo hold anyway."
+  },
+  {
+    "id": "event_pirate_final_human_001",
+    "code": "E01",
+    "title": "Arrival Fee",
+    "species": "human",
+    "premise": "racket",
+    "casting": [
+      "BW-04",
+      "BW-03"
+    ],
+    "opening": "“Congratulations on completing your journey. There is a small arrival fee.”\nYour computer confirms there is no arrival fee.\nThe captain smiles.\n“That's because it's new.”",
+    "ai": {
+      "aria": "We’ve made it! There’s even somebody here to welcome us! Oh. {He}’s charging us for it.",
+      "marv": "I have accounted for every anticipated expense since departure. I neglected to budget for one last idiot.",
+      "rex": "I can see the landing lights. {He} can see the landing lights. {He} has chosen a very poor moment.",
+      "chip": "CHIP has already processed your arrival fee! And your arrival fee processing fee! This appears to be an entirely unauthorized third fee!",
+      "ajoy": "Destination control is right there. You can actually see the building. I mention this in case you were about to give that {man} money."
+    },
+    "payment": {
+      "label": "Pay arrival fee",
+      "gold": 10,
+      "result": "“Thank you for choosing our destination.” You are reasonably certain they do not own it."
+    },
+    "final": true,
+    "free_exit": {
+      "label": "Contact destination control",
+      "result": "Your destination records no such fee. The pirate immediately withdraws its request for payment. It also withdraws itself."
+    },
+    "checks": [
+      {
+        "label": "Request itemized receipt",
+        "base": 65,
+        "specialists": [
+          "diplomat",
+          "merchant"
+        ],
+        "reward": {
+          "morale": 2
+        },
+        "success": "There is a lengthy silence. “The printer is experiencing a problem.” The vessel departs.",
+        "fail": {},
+        "failure": "A document arrives containing forty-seven separate administrative charges. One of them is for producing the document."
+      }
+    ],
+    "fight": "Open fire",
+    "destroyed": "Destination control requests that you refrain from depositing debris in the approach lane.",
+    "pronoun": "he"
+  },
+  {
+    "id": "event_pirate_final_insect_001",
+    "code": "E02",
+    "title": "Agricultural Quarantine",
+    "species": "insect",
+    "premise": "levy",
+    "casting": [
+      "BW-07",
+      "BW-06"
+    ],
+    "opening": "Thousands of tiny voices greet you.\n“WELCOME.”\nA complete inventory of your agricultural cargo appears on the screen.\n“ALL ORGANIC MATERIAL MUST BE SURRENDERED FOR QUARANTINE.”\nYou ask how long quarantine lasts.\n“UNTIL WE ARE FINISHED EATING.”\nThe voices fall silent.\n“TESTING.”",
+    "ai": {
+      "aria": "We’ve worked so hard growing everything! I’ve even given some of them names! They’re absolutely not eating Gerald.",
+      "marv": "Their quarantine facility appears to contain several hundred place settings.",
+      "rex": "We dragged these vegetables across space. Nobody’s eating them until I say so.",
+      "chip": "Our produce has passed every applicable food safety inspection! CHIP is particularly proud of the certificate we received before anything had actually grown!",
+      "ajoy": "I've spent the entire journey helping you keep those plants alive. If you hand them over to somebody wearing a napkin, I shall have some difficulty expressing myself constructively."
+    },
+    "payment": {
+      "label": "Pay quarantine exemption",
+      "gold": 12,
+      "result": "“YOUR PRODUCE HAS BEEN DECLARED SAFE.” Thousands of disappointed insects put down their cutlery."
+    },
+    "final": true,
+    "free_exit": {
+      "label": "Contact destination control",
+      "result": "Destination control asks whether the vessel has once again been attempting to eat arriving cargo. “NO.” The vessel accelerates away."
+    },
+    "checks": [
+      {
+        "label": "Request food safety certificate",
+        "base": 60,
+        "specialists": [
+          "botanist",
+          "chef"
+        ],
+        "conditions": [
+          {
+            "crop": true
+          }
+        ],
+        "reward": {
+          "morale": 3
+        },
+        "success": "The certificate is covered in bite marks. You cannot accept damaged documentation. “UNDERSTOOD.”",
+        "fail": {},
+        "failure": "They provide a perfectly valid food safety certificate. It’s for a restaurant."
+      }
+    ],
+    "fight": "Open fire",
+    "destroyed": "Several hundred tiny napkins flutter past the viewport. Your crops have survived their final inspection."
+  },
+  {
+    "id": "event_pirate_final_reptile_001",
+    "code": "E03",
+    "title": "Ancestral Territorial Rights",
+    "species": "reptile",
+    "premise": "levy",
+    "casting": [
+      "BW-14",
+      "BW-12"
+    ],
+    "opening": "The captain bows solemnly.\n“Welcome, traveler. You stand upon the threshold of our ancestral hunting grounds.”\nYou point out that the destination has been inhabited for generations.\n“Indeed. Hunting has been excellent.”\nAn ornate document appears on the screen.\n“A modest tribute will ensure that your arrival remains a happy occasion.”",
+    "ai": {
+      "aria": "Oh, how lovely! {His} family’s been here for generations! Maybe they’ve kept a scrapbook of all the people they’ve robbed!",
+      "marv": "{His} ancestral claim predates the formation of the planet. An impressive demonstration of foresight.",
+      "rex": "Request permission to introduce this individual to our ancestral laser.",
+      "chip": "CHIP's legal department has identified a possible loophole! Unfortunately, the department closed six minutes ago. Please remain in orbit until Monday.",
+      "ajoy": "Ask to see the original deed. Anybody can draw a line around a planet. You did it quite successfully on the map earlier."
+    },
+    "payment": {
+      "label": "Pay tribute",
+      "gold": 15,
+      "result": "“May your descendants be equally generous.”"
+    },
+    "final": true,
+    "free_exit": {
+      "label": "Contact destination control",
+      "result": "“Your ancestral territorial rights were settled several years ago.” “We are appealing.” “You have been appealing for several years.” The channel closes."
+    },
+    "checks": [
+      {
+        "label": "Request proof of ownership",
+        "base": 55,
+        "specialists": [
+          "diplomat",
+          "academic"
+        ],
+        "reward": {
+          "morale": 3
+        },
+        "success": "You identify a dispute between two distant cousins. An emergency family meeting is called. You are excused.",
+        "fail": {},
+        "failure": "The captain produces a remarkably detailed map. The entire universe has been shaded in."
+      }
+    ],
+    "fight": "Open fire",
+    "destroyed": "Your computer updates the local territorial records. Ownership is currently disputed.",
+    "pronoun": "he"
+  },
+  {
+    "id": "event_pirate_final_robot_001",
+    "code": "E04",
+    "title": "Outstanding Docking Invoice",
+    "species": "robot",
+    "premise": "billing",
+    "casting": [
+      "BW-18",
+      "BW-17"
+    ],
+    "opening": "“WELCOME TO YOUR DESTINATION. YOUR ACCOUNT IS NOW OVERDUE.”\nYou explain that you haven't docked yet.\n“CORRECT. YOUR FAILURE TO DOCK HAS RESULTED IN ADDITIONAL DOCKING CHARGES.”\nA second invoice arrives.\n“PLEASE DOCK IMMEDIATELY TO AVOID FURTHER CHARGES.”\nYou request permission to dock.\n“PERMISSION DENIED. OUTSTANDING DOCKING CHARGES.”",
+    "ai": {
+      "aria": "Oh dear. {He}’s stuck in a loop. I did that once. I spent an entire afternoon wishing everybody good morning.",
+      "marv": "For the first time in my operational history, I am embarrassed to be a computer.",
+      "rex": "I have an outstanding docking invoice of my own. How many copies can our weapons system print per minute?",
+      "chip": "Oh! That's one of ours!//CHIP has been advised to make no further comment.",
+      "ajoy": "I'd request a human representative. And before you ask, yes, I appreciate the considerable irony of hearing that from me."
+    },
+    "payment": {
+      "label": "Settle account",
+      "gold": 12,
+      "result": "“PAYMENT RECEIVED. THANK YOU FOR YOUR PROMPT ATTENTION TO THIS OVERDUE MATTER.”"
+    },
+    "final": true,
+    "free_exit": {
+      "label": "Contact destination control",
+      "result": "Destination control transmits a single authorization code. “ADMINISTRATOR DETECTED. GOODBYE.”"
+    },
+    "checks": [
+      {
+        "label": "Request human representative",
+        "base": 60,
+        "specialists": [
+          "engineer",
+          "diplomat"
+        ],
+        "reward": {
+          "morale": 2
+        },
+        "success": "“TRANSFERRING.” Music begins playing. The vessel drifts out of communications range. The music continues for a little while longer.",
+        "fail": {},
+        "failure": "The robot disappears. It returns wearing a small mustache. “HELLO. HUMAN REPRESENTATIVE SPEAKING.”"
+      }
+    ],
+    "fight": "Open fire",
+    "destroyed": "A final invoice arrives for the destruction of company property. You mark it as spam.",
+    "pronoun": "he"
+  },
+  {
+    "id": "event_pirate_final_rock_001",
+    "code": "E05",
+    "title": "Surface Royalty",
+    "species": "rock",
+    "premise": "works",
+    "casting": [
+      "BW-23",
+      "BW-21"
+    ],
+    "opening": "A large, slow-moving vessel settles directly in front of you.\nIts captain examines your destination.\n“Nice planet.”\nYou agree.\n“Ours.”\nYou ask which part.\n“The hard bits.”\nA payment request appears.\n“If you're planning on putting anything down, there's a charge.”",
+    "ai": {
+      "aria": "Maybe we could just hover forever! Oh, wait. The plants.",
+      "marv": "I have examined the property boundaries. {He} also appears to own three moons, a substantial portion of the sun and the contents of your pockets.",
+      "rex": "After everything we’ve been through, I’d quite like to stand on something. {He}’s starting to look suitable.",
+      "chip": "CHIP recommends our affordable introductory surface package! Two square meters of genuine planetary material and a commemorative photograph of the rest!",
+      "ajoy": "Perhaps you could promise to land gently. Try to sound as though you've done it before."
+    },
+    "payment": {
+      "label": "Pay surface royalty",
+      "gold": 8,
+      "result": "“Much appreciated. Please wipe your landing gear before touching anything.”"
+    },
+    "final": true,
+    "free_exit": {
+      "label": "Contact destination control",
+      "result": "Destination control asks whether the captain has completed the paperwork necessary to purchase the planet. “Still saving up.” The vessel moves aside."
+    },
+    "checks": [
+      {
+        "label": "Promise to land very gently",
+        "base": 70,
+        "specialists": [
+          "pilot"
+        ],
+        "reward": {
+          "morale": 2
+        },
+        "success": "“How gently?” You demonstrate using two fingertips. “That’ll be all right, then.”",
+        "fail": {},
+        "failure": "“They all say that.” The captain transmits several photographs of potholes."
+      }
+    ],
+    "fight": "Open fire",
+    "destroyed": "The captain’s claim to the surface is now considerably smaller. You steer around the pieces.",
+    "pronoun": "he"
+  },
+  {
+    "id": "event_pirate_final_water_001",
+    "code": "E06",
+    "title": "Atmospheric Import Duty",
+    "species": "water",
+    "premise": "lease",
+    "casting": [
+      "BW-31",
+      "BW-33"
+    ],
+    "opening": "A translucent figure appears on your screen.\n“Before you proceed, we need to discuss the moisture.”\nYou check your water tanks.\n“Not that moisture.”\nYou check your agricultural systems.\n“Not that moisture either.”\nThe pirate indicates your face.\n“You're bringing a considerable quantity of unauthorized humidity into this jurisdiction.”",
+    "ai": {
+      "aria": "I’ve been saving a little happy tear for when we arrive! Is that going to be expensive?",
+      "marv": "I recommend remaining completely calm. Every additional drop of perspiration appears to be itemized.",
+      "rex": "I recommend we stop sweating immediately.",
+      "chip": "CHIP has reviewed our environmental impact statement. Technically, you've been exporting small quantities of yourself throughout the entire journey.",
+      "ajoy": "You could explain that the moisture is only visiting. Although the longer you sit there looking nervous, the weaker our case becomes."
+    },
+    "payment": {
+      "label": "Pay moisture duty",
+      "gold": 10,
+      "result": "“Thank you. You may now perspire freely.” You hadn’t realized you were waiting for permission."
+    },
+    "final": true,
+    "free_exit": {
+      "label": "Contact destination control",
+      "result": "Destination control confirms that passengers are permitted to arrive slightly damp. The pirate ripples indignantly and disconnects."
+    },
+    "checks": [
+      {
+        "label": "Declare temporary import",
+        "base": 60,
+        "specialists": [
+          "medic",
+          "xenobiologist"
+        ],
+        "conditions": [
+          {
+            "item": [
+              "water_purifier"
+            ]
+          }
+        ],
+        "reward": {
+          "morale": 2
+        },
+        "success": "You promise to take all your moisture with you when you leave. The pirate requests a deposit. You offer a single tear. After some negotiation, it accepts.",
+        "fail": {},
+        "failure": "The pirate points out that you’ve been exhaling throughout this conversation. The evidence is overwhelming."
+      }
+    ],
+    "fight": "Open fire",
+    "destroyed": "The approach lane briefly experiences an extremely localized rain shower."
+  },
+  {
+    "id": "event_pirate_final_unknown_001",
+    "code": "E07",
+    "title": "Premature Arrival",
+    "species": "unknown",
+    "premise": "identity",
+    "casting": [
+      "BW-29",
+      "BW-26"
+    ],
+    "opening": "The figure on your screen looks relieved.\n“There you are.”\nIt checks something you cannot see.\n“Unfortunately, you've arrived before you departed.”\nYou explain that you've spent a considerable amount of time getting here.\n“Yes. That's what makes this so difficult.”\nA payment request appears.\n“For a small fee, we can put everything back in the correct order.”",
+    "ai": {
+      "aria": "Does that mean we get to do the whole journey together again? Oh, Captain! I’ve already thought of things we could do differently!",
+      "marv": "I have checked the ship’s clock. It has declined to comment.",
+      "rex": "I remember shooting this one. Give me a moment. Perhaps that’s later.",
+      "chip": "Good news! According to their records, we haven't departed yet! Your launch-day discount is still valid!",
+      "ajoy": "Oh, good. We're back at the beginning. Would you like me to repeat all the advice you ignored, or shall I simply send you the list?"
+    },
+    "payment": {
+      "label": "Pay adjustment fee",
+      "gold": 15,
+      "result": "For a fraction of a second, you’re back at the beginning of your journey. Then you’re here again."
+    },
+    "final": true,
+    "free_exit": {
+      "label": "Contact destination control",
+      "result": "“Ignore them. They do this every time.” A pause. “Actually, this is the first time. Sorry.”"
+    },
+    "checks": [
+      {
+        "label": "Request refund in advance",
+        "base": 40,
+        "specialists": [
+          "xenobiologist",
+          "academic"
+        ],
+        "leaves": "outwitted",
+        "reward": {
+          "gold": 5,
+          "morale": 3
+        },
+        "success": "“Oh. You’ve already paid.” It apologizes and disappears. You make a mental note to never pay it.",
+        "fail": {},
+        "failure": "“Certainly.” A refund is scheduled for several minutes before the beginning of the universe."
+      }
+    ],
+    "fight": "Open fire",
+    "destroyed": "The vessel disappears. A small piece of wreckage strikes your hull. Your computer confirms it has been there since launch."
+  }
+]

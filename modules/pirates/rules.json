@@ -1,0 +1,50 @@
+{
+  "legs": { "protected": 2, "clear": 2 },
+  "supplemental": { "chance": [0.45, 0.28, 0.32], "cap": [2, 3, 4] },
+  "critical": { "hull": 15, "stores": 10, "crop": 10 },
+  "tiers": {
+    "opportunist": { "label": "Opportunist", "hull": 0.85, "damage": 0.90, "demand": 0.75, "loot": 0.80, "check": 10, "flight": { "fuel": 5, "hull": 0, "days": 1 } },
+    "raider": { "label": "Raider", "hull": 1, "damage": 1, "demand": 1, "loot": 1, "check": 0, "flight": { "fuel": 8, "hull": 0, "days": 1 } },
+    "marauder": { "label": "Marauder", "hull": 1.25, "damage": 1.15, "demand": 1.5, "loot": 1.5, "check": -10, "flight": { "fuel": 12, "hull": 3, "days": 2 } }
+  },
+  "tier_odds": {
+    "ordinary": [[75, 25, 0], [40, 50, 10], [20, 55, 25]],
+    "hostile": [[25, 65, 10], [10, 60, 30], [0, 50, 50]]
+  },
+  "flight": { "morale": -2, "pilot": 3, "captain": 2, "fuel_floor": 2 },
+  "checks": { "crew": 30, "captain": 15, "condition": 10, "crop_health": 75, "outwitted": -10, "min": 15, "max": 90, "captain_only": ["merchant", "academic", "veteran"] },
+  "memory": {
+    "return_chance": [0.15, 0.25, 0.35], "final_return_chance": 0.5, "return_legs": 3, "max_meetings": 3,
+    "weights": { "indebted": 4, "grateful": 3, "wary": 3, "settled": 2, "customer": 2, "outwitted": 2, "familiar": 1, "prey": 1 },
+    "casting": { "preferred": 0.35, "alternate": 0.25, "others": 0.40 },
+    "species": { "last": 0.25, "recent": 0.5, "rare": 2 },
+    "gold": { "customer": 0.85, "prey": 1.10 },
+    "wary_withdraw": 0.25, "grateful_passage": 0.5, "betrayal_morale": -5
+  },
+  "supply_scale": [1.5, 5, 2.6], "supply_cap": 30,
+  "protection_legs": 3,
+  "emergency": { "share": 0.2, "morale": -3, "days": 2 },
+  "duel_honor": { "gold": 6, "morale": 3 },
+  "loot": {
+    "full": [[6, 13], [8, 16], [12, 24]], "partial": [[3, 7], [4, 9], [6, 14]], "surrender": [[2, 6], [3, 7], [5, 11]],
+    "fuel_cell": [0.60, 0.75, 0.90], "metal": [0.50, 0.65, 0.80], "scrap": [0.35, 0.45, 0.60], "crate": [0.30, 0.45, 0.65],
+    "crates": ["drive_coil", "exotic", "repair_kit", "biocomponent"],
+    "find_chance": [0.05, 0.10, 0.20],
+    "finds": { "unlabeled_rations": 25, "gray_medkit": 20, "hot_fuel_cell": 20, "hull_foam": 15, "bulk_o2_tank": 15, "twin_laser_array_black_market": 4, "xenoplasma_cannon_black_market": 1 }
+  },
+  "finale": { "chance": [0.10, 0.25, 0.40], "payment_morale": 2, "days": { "recover": 2, "leave": 0, "custody": 1, "execute": 2, "enemy_fled": 0, "player_fled": 1, "defeat": 2 } },
+  "bounty": {
+    "posted": [[1, 1], [1, 2], [2, 3]], "before_last": [1, 3, 5], "total": [2, 4, 6],
+    "tier_odds": [[85, 15, 0], [45, 45, 10], [25, 45, 30]],
+    "tiers": { "Wanted": { "hull": 0.85, "damage": 0.85 }, "Dangerous": { "hull": 1, "damage": 1 }, "Notorious": { "hull": 1.25, "damage": 1.10 } },
+    "terms": {
+      "DEAD OR ALIVE": { "custody": 1, "destroy": 1 }, "WANTED ALIVE": { "custody": 1, "destroy": 0.25 },
+      "CAPTURE PREFERRED": { "custody": 1.25, "destroy": 0.75 }, "DESTROY ON SIGHT": { "custody": 0, "destroy": 1 }
+    },
+    "restitution": 0.5, "custody_morale": 5, "salvage": [4, 7, 10],
+    "intercept_legs": [[1, 2], [2, 4], [2, 5]], "search_sites": [[2, 2], [2, 3], [3, 3]],
+    "launch": { "fuel": 3, "days": 1 },
+    "demand": { "base": [0.30, 0.16, 0.04], "diplomat": 0.22, "scanned": 0.10 },
+    "tactics": { "lock": 1.2, "heavy_every": 3, "heavy": 1.35, "armor": 0.5, "run_turn": 4, "weakened": 0.75 }
+  }
+}
