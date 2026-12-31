@@ -142,6 +142,9 @@
   const trailLabel = trail => DEST_LABEL[trail] || '';
   function hasRecords() { const r = loadRecords(); return r.runs.length > 0 || Object.keys(r.best).length > 0; }
 
+  // Something to read: a finished voyage, or a pirate captain met on one (ruling 155).
+  const canOpen = () => hasRecords() || Bounty.hasFiles();
+
   /* ── Panel ─────────────────────────────────────────────────── */
   const cropName = id => {
     const c = id && ((MOD.crops && MOD.crops.crops) || []).find(x => x.id === 'crop_' + id);
@@ -208,10 +211,10 @@
   function refreshRecordsButton() {
     const btn = $('btn-records');
     if (!btn) return;
-    const has = hasRecords();
+    const has = canOpen();
     btn.classList.toggle('disabled', !has);
     btn.setAttribute('aria-disabled', String(!has));
-    btn.dataset.hint = has ? 'Your voyages and best arrivals.' : 'Finish a voyage to start your records.';
+    btn.dataset.hint = has ? 'Your voyages, best arrivals and the Most Wanted.' : 'Finish a voyage to start your records.';
   }
   // Tab and Shift+Tab cycle through the panel's own visible controls.
   function trapTab(e) {
@@ -227,7 +230,7 @@
     const btn = $('btn-records');
     if (!btn || btn.dataset.wired) return;
     btn.dataset.wired = '1';
-    btn.addEventListener('click', () => { if (hasRecords()) openRecords(); });
+    btn.addEventListener('click', () => { if (canOpen()) openRecords(); });
     $('rec-x').addEventListener('click', closeRecords);
     $('overlay-records').addEventListener('click', e => { if (e.target.id === 'overlay-records') closeRecords(); });
     $('overlay-records').addEventListener('keydown', trapTab);
