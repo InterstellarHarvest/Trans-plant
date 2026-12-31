@@ -229,7 +229,7 @@
     s.force = null;
     if (window.Bounty) Bounty.record('met', id, key);
     const lane = laneOf(STATE.byId[STATE.currentId]);
-    if (lane && lane.flavor === 'hostile' && (!c || c.source !== 'hunt' || c.fightable !== false) && (c || canFight(EVENTS[evId]))) meetLane(lane, 'met');
+    if (lane && lane.flavor === 'hostile' && (!c || c.source !== 'hunt' || c.fightable !== false) && (c || canFight(EVENTS[evId]) || isBoarding(EVENTS[evId]))) meetLane(lane, 'met', c ? c.source : isBoarding(EVENTS[evId]) ? 'boarding' : 'own event');
   }
   // The same racket never comes twice in two contacts, whoever runs it.
   function premiseOf(evId) {
@@ -238,6 +238,8 @@
     if (/robot_007/.test(evId)) return 'salvage';
     return 'robbery';
   }
+  // Ruling 156: pirates coming aboard is a meeting with pirates, though no ship fires.
+  const isBoarding = ev => !!ev && /^event_encounter_boarding_/.test(ev.id) && captainEvent(ev);
   const _canFight = new Map();
   function canFight(ev) {
     if (!ev) return false;
@@ -322,7 +324,12 @@
       return lead(due, !(o.crisis || isProtected(ev)));
     }
     // 4: the stop's own pirates.
-    if (ev && captainEvent(ev)) { trace('own event ' + ev.id); return false; }
+    if (ev && captainEvent(ev)) {
+      trace('own event ' + ev.id);
+      const l = laneOf(node); // no second pirate at a stop: a last one that neither fights nor boards leaves nothing to settle
+      if (l && l.flavor === 'hostile' && l.exit === node.id && !canFight(ev) && !isBoarding(ev)) meetLane(l, 'waived', 'pirates came, but not to fight');
+      return false;
+    }
     // 5: what a HOSTILE lane owes: one real chance of a fight.
     const l = laneOf(node);
     if (l && l.flavor === 'hostile' && lane(l).status === 'owed') {
