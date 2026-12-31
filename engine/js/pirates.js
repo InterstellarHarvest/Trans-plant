@@ -468,7 +468,7 @@
   const fightMinds = sep => { const o = outcomeConcerns({ combat_net: true })[0]; return o ? sep + o.label.toLowerCase() + ' ' + signed(o.v) + ' morale' : ''; };
   // A talk that goes wrong: only what is different from one that works.
   function failTerms(list, days) {
-    const all = list.map(o => (outcomeDays(o) !== days ? [dayText(o)] : []).concat(terms(o, true), o.demand ? 'price +' + o.demand + ' gold' : []).join(', ')).filter(Boolean);
+    const all = list.map(o => (outcomeDays(o) !== days ? [dayText(o)] : []).concat(terms(o, true), o.demand ? 'price +' + o.demand + 'g' : []).join(', ')).filter(Boolean);
     return all.length ? ' · fails: ' + all.join(' or ') : '';
   }
   /* Would the ship live through it? (The supplies' own rules: passDays.) */
@@ -647,8 +647,8 @@
     const row = { text: label, risky: true, triggerCombat: true, pirate: { fight: true } }, k = c.contract && Bounty.contractById(c.contract);
     if (k) { row.sub = Bounty.feeText(k) + fightMinds(' · '); row.detail = 'Your warrant on ' + captain(c.id).name + '. ' + Bounty.feeDetail(k); return row; }
     const t = T()[c.tier], pct = (x, w) => (x === 1 ? null : w + ' ' + (x > 1 ? '+' : '−') + Math.round(Math.abs(x - 1) * 100) + '%');
-    const mods = [pct(t.hull, 'hull'), pct(t.damage, 'guns')].filter(Boolean).join(' · ');
-    row.sub = t.label + (mods ? ' · ' + mods : '') + fightMinds(' · ');
+    const mods = [pct(t.hull, 'hull'), pct(t.damage, 'guns')].filter(Boolean).join(', ');
+    row.sub = mods ? t.label + ': ' + mods + fightMinds(', ') : t.label + fightMinds(' · '); // (the longest line there is: it has to fit the button)
     if (betrays(c)) { row.sub = 'Betrays their goodwill' + (STATE.crew.length ? ' · ' + signed(R().memory.betrayal_morale) + ' morale' : '') + fightMinds(', ').replace(' morale', ''); row.detail = t.label + (mods ? ' · ' + mods : ''); }
     return row;
   }
