@@ -2,6 +2,8 @@
 
 This branch holds a report, screenshots and test logs. It is not part of the game and is never merged.
 
+> **Superseded by [PHASE3.md](PHASE3.md).** This page is kept as it was reviewed. Two corrections: of the 11 dead BOUNTY BOARD buttons the pilot counted, only 1 was real, and the pilot's players had too generous a sense of time.
+
 | | |
 |---|---|
 | Under review | `integration/pirates-bounty-20261231` at `f8675e2e76871e90b5450fd113982a75e9d935e0` |
