@@ -8386,6 +8386,7 @@ function advanceAfterEvent() {
   // A station visit routes on: arrival event → approach, room → dock (station.js).
   if (Pirates.afterEvent()) return; // the stop's own event, held up by pirates; a find; the berth
   if (StationVisit.afterEvent()) return;
+  if (Pirates.afterEvent()) return; // the ship has cast off: who waited outside the station
   STATE.visited.add(STATE.currentId);
   returnToHub();
 }
