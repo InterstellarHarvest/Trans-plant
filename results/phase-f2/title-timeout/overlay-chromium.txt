@@ -1,0 +1,182 @@
+— files: one universal overlay, backgrounds, preserved sources, menu code together
+  ✓ scene_master_leafclear_v1_1536x1024.png unchanged (129557686e92…)
+  ✓ foreground_TIGHT_leafclear_v1_1536x1024.png unchanged (a369451fa256…)
+  ✓ foreground_CONSERVATIVE_leafclear_v1_1536x1024.png unchanged (e01f99b94b94…)
+  ✓ window_matte_tight_1536x1024.png unchanged (84a8f2f7f555…)
+  ✓ window_matte_conservative_1536x1024.png unchanged (bb72b0cd9054…)
+  ✓ source/menu_overlay_alphafix002a_original.png unchanged (75cbedaadd50…)
+  ✓ source/mars_v2.png unchanged (72aecea6722e…)
+  ✓ source/mars_v3.png unchanged (25d9496d2b9d…)
+  ✓ source/ringed_v2.png unchanged (35022bee643b…)
+  ✓ source/ringed_v2_skyfix_b.png unchanged (75c0aea0a88e…)
+  ✓ source/nebula_v1.png unchanged (e4d037ebae88…)
+  ✓ source/paintings/wide_cinematic_space_scene_atmospheric_sci_fi_rea.png unchanged (dddfe8491272…)
+  ✓ source/paintings/wide_cinematic_space_scene_high_detail_sci_fi_ast.png unchanged (785a71007f22…)
+  ✓ menu_overlay.png = 358819f27b85… (1.98 MB)
+  ✓ backgrounds/earth.png = aa9a9472271e… (0.97 MB)
+  ✓ backgrounds/mars.png = 8f4363a1fc8c… (0.98 MB)
+  ✓ backgrounds/mars_v1.png = 70697f46d835… (0.85 MB)
+  ✓ backgrounds/ringed_v1.png = e083ce250eb8… (2.70 MB)
+  ✓ backgrounds/ringed.png = b0bfa56f4675… (0.91 MB)
+  ✓ backgrounds/nebula.png = c43fd3f904c9… (0.96 MB)
+  ✓ menu art: one overlay, four active backgrounds + two rejected references, the archived MENU-001 files and the preserved sources; no per-view room images (20 PNGs, with the preserved sources)
+  ✗ code/: background-effects.css, background-views.js, menu.css, menu.js
+  ✓ the views code names one foreground and the backgrounds only (backgrounds/earth.png, backgrounds/mars.png, backgrounds/mars_v1.png, backgrounds/nebula.png, backgrounds/ringed.png, backgrounds/ringed_v1.png, menu_overlay.png)
+  ✓ index.html: the painting's <img> has no source of its own and nothing names the master (<img class="title-layer" id="title-paint" width="1536" height="1024" alt="">)
+  ✓ index.html loads the menu from code/ only
+  ✓ registered views earth, mars, ringed, nebula, mars-v1, ringed-v1; the rotation is Earth, Mars, Ringed and Nebula (Mars V1 and ringed V1 rejected: QA views only)
+— the five lossless optimisations, against their preserved sources (decoded exactly)
+  ✓ all 1536×1024; the overlay RGBA, Earth RGB
+  ✓ A, overlay: alpha identical on every pixel; RGB identical wherever alpha > 0; RGB 0 under all 455,967 fully transparent pixels
+  ✓ B, Earth: every pixel the overlay lets through, and 8 px of real Earth around each, is the master's; the 1,025,109 simplified pixels are all under fully opaque room
+  ✓ the optimised overlay over the optimised Earth = the approved master at 1536×1024 (0 px differ)
+  ✓ C, Mars (MENU-002E): RGB 1536×1024 as V3; every pixel the overlay lets through, and 8 px of real Mars around each, is V3's; the 1,037,829 simplified pixels are all under fully opaque room
+  ✓ the overlay over the optimised Mars = the overlay over Mars V3 at 1536×1024 (0 px differ)
+  ✓ D, Ringed (MENU-002H): RGB 1536×1024 as its source; every pixel the overlay lets through, and 8 px around each, is source/ringed_v2_skyfix_b.png's; the 1,036,939 simplified pixels are all under fully opaque room
+  ✓ the overlay over the optimised Ringed = the overlay over its approved source at 1536×1024 (0 px differ)
+  ✓ E, Nebula (MENU-002H): RGB 1536×1024 as its source; every pixel the overlay lets through, and 8 px around each, is source/nebula_v1.png's; the 1,037,784 simplified pixels are all under fully opaque room
+  ✓ the overlay over the optimised Nebula = the overlay over its approved source at 1536×1024 (0 px differ)
+  ✓ Ringed V2-B vs V2 as supplied: only the two dark-sky duplicate stars' footprints differ (434 px, x 872–1128, y 63–88)
+  ✓ mars: the optimised overlay composites exactly as the original one (0 px differ)
+  ✓ mars-v1: the optimised overlay composites exactly as the original one (0 px differ)
+  ✓ ringed-v1: the optimised overlay composites exactly as the original one (0 px differ)
+  ✓ ringed: the optimised overlay composites exactly as the original one (0 px differ)
+  ✓ nebula: the optimised overlay composites exactly as the original one (0 px differ)
+  ✓ mars vs Earth through the same overlay: every difference lies in the 460,726 px the overlay lets through (0 px under opaque room)
+  ✓ ringed vs Earth through the same overlay: every difference lies in the 460,726 px the overlay lets through (0 px under opaque room)
+  ✓ nebula vs Earth through the same overlay: every difference lies in the 460,726 px the overlay lets through (0 px under opaque room)
+— Mars V3: V2 with its skylight repaired (exact, against the preserved V2)
+  ✓ V2 and V3 both RGB 1536×1024 (the same registration)
+  ✓ nothing outside the mirrored band changed: rows 24–1023 and x < 480 are V2 byte for byte (0 px elsewhere)
+  ✓ 25,288 of the band's 25,344 px rebuilt (x 481–1535, rows 0–23); 7,628 of the 7,636 the skylights show
+  ✓ the defect: V2's rows 0–23 are row 24's mirror (100.0% of px); V3's are not (0.1%)
+— the portable bundle (file:// only)
+  ✓ engine/js/portable_data.js is fresh (= tools/build_portable.js output, 13.47 MB)
+  ✓ it carries the overlay and the rotation's backgrounds (backgrounds/earth.png, backgrounds/mars.png, backgrounds/nebula.png, backgrounds/ringed.png, menu_overlay.png), byte for byte
+  ✓ every rotation background is in the bundle (a disk launch never falls back)
+— the default boot (no parameter): one of the four, composited once, behind the poster
+  ✓ Math.random → 0: earth, one 1536×1024 composite in the painting's own <img>, station lights on
+  ✓   requests only backgrounds/earth.png + menu_overlay.png: no master, no other background, no portable bundle over http
+  ✓   no canvas on the title; the page has 7 canvases (the composite's is never attached)
+  ✓ Math.random → 0.2499: earth, one 1536×1024 composite in the painting's own <img>, station lights on
+  ✓   requests only backgrounds/earth.png + menu_overlay.png: no master, no other background, no portable bundle over http
+  ✓   no canvas on the title; the page has 7 canvases (the composite's is never attached)
+  ✓ Math.random → 0.25: mars, one 1536×1024 composite in the painting's own <img>, station lights off
+  ✓   requests only backgrounds/mars.png + menu_overlay.png: no master, no other background, no portable bundle over http
+  ✓   no canvas on the title; the page has 7 canvases (the composite's is never attached)
+  ✓ Math.random → 0.4999: mars, one 1536×1024 composite in the painting's own <img>, station lights off
+  ✓   requests only backgrounds/mars.png + menu_overlay.png: no master, no other background, no portable bundle over http
+  ✓   no canvas on the title; the page has 7 canvases (the composite's is never attached)
+  ✓ Math.random → 0.5: ringed, one 1536×1024 composite in the painting's own <img>, station lights off
+  ✓   requests only backgrounds/ringed.png + menu_overlay.png: no master, no other background, no portable bundle over http
+  ✓   no canvas on the title; the page has 7 canvases (the composite's is never attached)
+  ✓ Math.random → 0.7499: ringed, one 1536×1024 composite in the painting's own <img>, station lights off
+  ✓   requests only backgrounds/ringed.png + menu_overlay.png: no master, no other background, no portable bundle over http
+  ✓   no canvas on the title; the page has 7 canvases (the composite's is never attached)
+  ✓ Math.random → 0.75: nebula, one 1536×1024 composite in the painting's own <img>, station lights off
+  ✓   requests only backgrounds/nebula.png + menu_overlay.png: no master, no other background, no portable bundle over http
+  ✓   no canvas on the title; the page has 7 canvases (the composite's is never attached)
+  ✓ Math.random → 0.9999: nebula, one 1536×1024 composite in the painting's own <img>, station lights off
+  ✓   requests only backgrounds/nebula.png + menu_overlay.png: no master, no other background, no portable bundle over http
+  ✓   no canvas on the title; the page has 7 canvases (the composite's is never attached)
+  ✓ an unknown ?view= warns and uses the rotation (→ 0.4: Mars)
+— Earth vs the released Earth (production main), several sizes and densities
+  · skipped (set BASE_URL)
+— the composite at source (1536×1024, read back from the page)
+  ✓ earth: the browser's composite vs the exact offline "over": 2982 px differ, max 1, all at window pixels; vs the approved master the same (2982 px, max 1)
+  ✓ mars: the browser's composite vs the exact offline "over": 3540 px differ, max 1, all at window pixels
+  ✓ mars-v1: the browser's composite vs the exact offline "over": 3673 px differ, max 1, all at window pixels
+  ✓ ringed-v1: the browser's composite vs the exact offline "over": 3544 px differ, max 1, all at window pixels
+  ✓ ringed: the browser's composite vs the exact offline "over": 3558 px differ, max 1, all at window pixels
+  ✓ nebula: the browser's composite vs the exact offline "over": 3403 px differ, max 1, all at window pixels
+— Mars on screen vs the exact offline composite (one <img>)
+  · mars_960x640_dpr1: 960×640: 1647 px differ (max 1, 0 px ≥ 4), farthest 1 px from a window
+  · mars_960x640_dpr1.6: 1536×1024: 3540 px differ (max 1, 0 px ≥ 4), farthest 0 px from a window
+  · mars_960x640_dpr2: 1920×1280: 6380 px differ (max 1, 0 px ≥ 4), farthest 2 px from a window
+  · mars_1920x1080_dpr1: 1620×1080: 4611 px differ (max 1, 0 px ≥ 4), farthest 2 px from a window
+  · mars-v1_960x640_dpr1: 960×640: 1726 px differ (max 1, 0 px ≥ 4), farthest 1 px from a window
+  · mars-v1_960x640_dpr1.6: 1536×1024: 3673 px differ (max 1, 0 px ≥ 4), farthest 0 px from a window
+  · mars-v1_960x640_dpr2: 1920×1280: 6729 px differ (max 1, 0 px ≥ 4), farthest 2 px from a window
+  · mars-v1_1920x1080_dpr1: 1620×1080: 4893 px differ (max 1, 0 px ≥ 4), farthest 2 px from a window
+  · ringed-v1_960x640_dpr1: 960×640: 1640 px differ (max 1, 0 px ≥ 4), farthest 1 px from a window
+  · ringed-v1_960x640_dpr1.6: 1536×1024: 3544 px differ (max 1, 0 px ≥ 4), farthest 0 px from a window
+  · ringed-v1_960x640_dpr2: 1920×1280: 6379 px differ (max 1, 0 px ≥ 4), farthest 2 px from a window
+  · ringed-v1_1920x1080_dpr1: 1620×1080: 4697 px differ (max 1, 0 px ≥ 4), farthest 2 px from a window
+  · ringed_960x640_dpr1: 960×640: 1599 px differ (max 1, 0 px ≥ 4), farthest 1 px from a window
+  · ringed_960x640_dpr1.6: 1536×1024: 3558 px differ (max 1, 0 px ≥ 4), farthest 0 px from a window
+  · ringed_960x640_dpr2: 1920×1280: 6537 px differ (max 1, 0 px ≥ 4), farthest 2 px from a window
+  · ringed_1920x1080_dpr1: 1620×1080: 4773 px differ (max 1, 0 px ≥ 4), farthest 2 px from a window
+  · nebula_960x640_dpr1: 960×640: 1510 px differ (max 1, 0 px ≥ 4), farthest 1 px from a window
+  · nebula_960x640_dpr1.6: 1536×1024: 3403 px differ (max 1, 0 px ≥ 4), farthest 0 px from a window
+  · nebula_960x640_dpr2: 1920×1280: 6062 px differ (max 1, 0 px ≥ 4), farthest 2 px from a window
+  · nebula_1920x1080_dpr1: 1620×1080: 4346 px differ (max 1, 0 px ≥ 4), farthest 2 px from a window
+  ✓ Mars (V3), Ringed V2-B, Nebula V1, and the rejected Mars V1 and ringed V1, match the exact offline composite on screen (max ≤ 2, only at window edges)
+— selection, station lights, the departure line
+  ✓ ?view=earth: one composite in the painting's <img>; the three station lights run
+  ✓ earth: NEW GAME says "Departure authorised. Mind the station."
+  ✓ ?view=mars: one composite in the painting's <img>; no station, no lights
+  ✓ mars: NEW GAME says "Departure authorised. Safe travels."
+  ✓ ?view=mars-v1: one composite in the painting's <img>; no station, no lights
+  ✓ mars-v1: NEW GAME says "Departure authorised. Safe travels."
+  ✓ ?view=ringed-v1: one composite in the painting's <img>; no station, no lights
+  ✓ ringed-v1: NEW GAME says "Departure authorised. Safe travels."
+  ✓ ?view=ringed: one composite in the painting's <img>; no station, no lights
+  ✓ ringed: NEW GAME says "Departure authorised. Safe travels."
+  ✓ ?view=nebula: one composite in the painting's <img>; no station, no lights
+  ✓ nebula: NEW GAME says "Departure authorised. Safe travels."
+— the rotation: Earth, Mars, Ringed, Nebula, equal chance, one draw per fresh load (controlled randomness)
+  ✓ default: Math.random over an even 12-point grid → {"earth":3,"mars":3,"ringed":3,"nebula":3} (each view one equal quarter of [0, 1))
+  ✓ ?view=random: the same draw, from the rotation only ({"earth":3,"mars":3,"ringed":3,"nebula":3}; never mars-v1 or ringed-v1)
+  ✓ 40 loads, seeded generators 1–40: every page drew ACTIVE[floor(first value × 4)] for its seed ({"ringed":19,"nebula":4,"earth":9,"mars":8}; all four drawn; fixed seeds, so the result never depends on chance)
+  ✓ exactly one draw per load (1 at boot, 1 after setup, BACK, RECORDS and idle; earth throughout)
+  ✓ default draw mars; setup BACK keeps it (no new draw, nothing re-composited or reloaded)
+  ✓ no change mid-session: RECORDS and back, then idle, still the same Mars picture, still no lights
+  ✓ a fresh page load draws again and can change the view (mars → earth)
+  ✓ nothing is stored for the view (localStorage and sessionStorage the same after each of the four draws and a forced view)
+— the poster waits for the view
+  ✓ a key before the room is ready leaves the poster up (overlay held back 1.5 s)
+  ✓ the poster lifts only once the composite is on show (1424 ms after the key)
+  ✓ the waiting keys do not also skip the intro (skip safety)
+  ✓ a room that never arrives holds the poster 4.0 s at most (4 s), then the menu works and NEW GAME reaches setup
+— recovery paths
+  ✓ a background that will not load: Earth instead, with its lights (warned)
+  ✓ an export the browser refuses: the same pair as two aligned layers (title-bg:earth.png,title-paint:menu_overlay.png; warned)
+  ✓ no overlay at all: the room is not shown (no lights, the station-neutral line), the menu still works and NEW GAME reaches setup
+— the live UI and the real flows
+  ✓ earth: poster → CRT ×2 → intro → menu; NEW GAME → departure (skipped) → setup → BACK; RECORDS opens; CONTINUE → the saved voyage
+  ✓ earth, reduced motion: static, no lights, the menu and NEW GAME work
+  ✓ mars: poster → CRT ×2 → intro → menu; NEW GAME → departure (skipped) → setup → BACK; RECORDS opens; CONTINUE → the saved voyage
+  ✓ mars, reduced motion: static, no lights, the menu and NEW GAME work
+  ✓ ringed: poster → CRT ×2 → intro → menu; NEW GAME → departure (skipped) → setup → BACK; RECORDS opens; CONTINUE → the saved voyage
+  ✓ ringed, reduced motion: static, no lights, the menu and NEW GAME work
+  ✓ nebula: poster → CRT ×2 → intro → menu; NEW GAME → departure (skipped) → setup → BACK; RECORDS opens; CONTINUE → the saved voyage
+  ✓ nebula, reduced motion: static, no lights, the menu and NEW GAME work
+— opened from disk (file://), network blocked
+  ✓ earth: from disk, composited from the bundled images (no fallback, no image read from disk, no network); frame = the http frame (0 px); NEW GAME reaches setup
+  ✓ mars: from disk, composited from the bundled images (no fallback, no image read from disk, no network); frame = the http frame (0 px); NEW GAME reaches setup
+  ✓ ringed: from disk, composited from the bundled images (no fallback, no image read from disk, no network); frame = the http frame (0 px); NEW GAME reaches setup
+  ✓ nebula: from disk, composited from the bundled images (no fallback, no image read from disk, no network); frame = the http frame (0 px); NEW GAME reaches setup
+  ✓ from disk with no parameter, the rotation draws all four, each composited from the bundle (earth:composite:none, mars:composite:none, ringed:composite:none, nebula:composite:none)
+— performance (median of 5 fresh loads, 960×640)
+  · 002H earth             2.95 MiB (menu_overlay.png + earth.png); DOM ready 154.4 ms, title up 246.7 ms, painting ready 380.2 ms (a key at once waits 129.1 ms); draw 2.1 + PNG 146 ms; JS heap 16.3 MB
+  ✓ 002H earth: earth shown in all 5 loads
+  · 002H mars              2.96 MiB (menu_overlay.png + mars.png); DOM ready 141.1 ms, title up 236.2 ms, painting ready 361.3 ms (a key at once waits 124.6 ms); draw 2.1 + PNG 137.8 ms; JS heap 16.3 MB
+  ✓ 002H mars: mars shown in all 5 loads
+  · 002H ringed            2.89 MiB (menu_overlay.png + ringed.png); DOM ready 146.5 ms, title up 244 ms, painting ready 374.9 ms (a key at once waits 129.8 ms); draw 2.2 + PNG 145.1 ms; JS heap 16.3 MB
+  ✓ 002H ringed: ringed shown in all 5 loads
+  · 002H nebula            2.94 MiB (menu_overlay.png + nebula.png); DOM ready 140.9 ms, title up 235 ms, painting ready 364.2 ms (a key at once waits 129.2 ms); draw 2.1 + PNG 142.7 ms; JS heap 16.3 MB
+  ✓ 002H nebula: nebula shown in all 5 loads
+  · 002H earth from disk   from disk; DOM ready 355.8 ms, title up 308.3 ms, painting ready 490.5 ms (a key at once waits 179.3 ms); draw 2.7 + PNG 128 ms; JS heap 37.8 MB
+  ✓ 002H earth from disk: earth shown in all 5 loads
+  · 002H mars from disk    from disk; DOM ready 344.7 ms, title up 301.4 ms, painting ready 478.4 ms (a key at once waits 171.5 ms); draw 2.7 + PNG 121.5 ms; JS heap 37.8 MB
+  ✓ 002H mars from disk: mars shown in all 5 loads
+  · 002H ringed from disk  from disk; DOM ready 353.9 ms, title up 308.3 ms, painting ready 479.2 ms (a key at once waits 171.9 ms); draw 2.6 + PNG 121.3 ms; JS heap 37.8 MB
+  ✓ 002H ringed from disk: ringed shown in all 5 loads
+  · 002H nebula from disk  from disk; DOM ready 353.7 ms, title up 306 ms, painting ready 486.5 ms (a key at once waits 172.8 ms); draw 2.5 + PNG 125 ms; JS heap 37.8 MB
+  ✓ 002H nebula from disk: nebula shown in all 5 loads
+  ✓ no page errors
+  ✓ no console errors
+  ✓ no failed requests beyond the game's known optional probes
+
+title_overlay: 134 passed, 1 failed
+exit 1, 360 s

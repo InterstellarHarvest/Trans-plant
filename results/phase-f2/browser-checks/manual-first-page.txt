@@ -1,0 +1,23 @@
+— ruling 136: one-off stories are once a run
+  ✓ the 26 one-off stories are once: true
+  ✓ 70 routine events stay repeatable, the Adrift scene (ruling 144) among them (70)
+  ✓ families keep one old event's odds (traders 0.5, pirates 0.5)
+  ✓ and still do once named ships are met (traders 0.5, pirates 0.5)
+  ✓ a TRADE face is never a met named ship: event_encounter_trader_003, event_encounter_trader_001
+  ✓ the trader met at a stop is still that stop's trader once seen (a second TRADE is the same ship)
+  ✓ a named pirate cools the pirate family for the repeat cooldown
+  ✓ a plain once-a-run event takes no cooldown slot (it never comes back)
+— ruling 137: a morale gain the cap swallowed is said in the log
+  ✓ REX at 100 morale (event_launch_001): one "morale is full" line — Morale maxed. Unit at full spirit. Assume an ambush.
+  ✓ morale stays capped at 100 (100)
+  ✓ ARIA at 100 morale (event_launch_001): one "morale is full" line — Morale full! ARIA is out of gold stars! Making more!
+  ✓ morale stays capped at 100 (100)
+  ✓ MARV at 50 morale: no "morale is full" line (2 entries)
+— read-through 36: a failed effort check says the days it added; wounds state both effects
+  ✓ event_general_006: the failure line says "It added two days." — ed.
+
+Short of skilled hands, the work goes in wrong twice before it goes in right. It holds — mostly — and it took longer than anyone wanted. It added two days.
+  ✓ the wound line says both: skill offline, half strength
+  ✓ the manual shows no hands score; the handbook names who can help and % clean, Behind the Curtain explains days and odds
+  ✓ no page errors: 
+rulings 136/137: 17 passed, 0 failed

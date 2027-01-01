@@ -1,0 +1,64 @@
+— files: one universal overlay, backgrounds, preserved sources, menu code together
+  ✓ scene_master_leafclear_v1_1536x1024.png unchanged (129557686e92…)
+  ✓ foreground_TIGHT_leafclear_v1_1536x1024.png unchanged (a369451fa256…)
+  ✓ foreground_CONSERVATIVE_leafclear_v1_1536x1024.png unchanged (e01f99b94b94…)
+  ✓ window_matte_tight_1536x1024.png unchanged (84a8f2f7f555…)
+  ✓ window_matte_conservative_1536x1024.png unchanged (bb72b0cd9054…)
+  ✓ source/menu_overlay_alphafix002a_original.png unchanged (75cbedaadd50…)
+  ✓ source/mars_v2.png unchanged (72aecea6722e…)
+  ✓ source/mars_v3.png unchanged (25d9496d2b9d…)
+  ✓ source/ringed_v2.png unchanged (35022bee643b…)
+  ✓ source/ringed_v2_skyfix_b.png unchanged (75c0aea0a88e…)
+  ✓ source/nebula_v1.png unchanged (e4d037ebae88…)
+  ✓ source/paintings/wide_cinematic_space_scene_atmospheric_sci_fi_rea.png unchanged (dddfe8491272…)
+  ✓ source/paintings/wide_cinematic_space_scene_high_detail_sci_fi_ast.png unchanged (785a71007f22…)
+  ✓ menu_overlay.png = 358819f27b85… (1.98 MB)
+  ✓ backgrounds/earth.png = aa9a9472271e… (0.97 MB)
+  ✓ backgrounds/mars.png = 8f4363a1fc8c… (0.98 MB)
+  ✓ backgrounds/mars_v1.png = 70697f46d835… (0.85 MB)
+  ✓ backgrounds/ringed_v1.png = e083ce250eb8… (2.70 MB)
+  ✓ backgrounds/ringed.png = b0bfa56f4675… (0.91 MB)
+  ✓ backgrounds/nebula.png = c43fd3f904c9… (0.96 MB)
+  ✓ menu art: one overlay, four active backgrounds + two rejected references, the archived MENU-001 files and the preserved sources; no per-view room images (20 PNGs, with the preserved sources)
+  ✗ code/: background-effects.css, background-views.js, menu.css, menu.js
+  ✓ the views code names one foreground and the backgrounds only (backgrounds/earth.png, backgrounds/mars.png, backgrounds/mars_v1.png, backgrounds/nebula.png, backgrounds/ringed.png, backgrounds/ringed_v1.png, menu_overlay.png)
+  ✓ index.html: the painting's <img> has no source of its own and nothing names the master (<img class="title-layer" id="title-paint" width="1536" height="1024" alt="">)
+  ✓ index.html loads the menu from code/ only
+  ✓ registered views earth, mars, ringed, nebula, mars-v1, ringed-v1; the rotation is Earth, Mars, Ringed and Nebula (Mars V1 and ringed V1 rejected: QA views only)
+— the five lossless optimisations, against their preserved sources (decoded exactly)
+  ✓ all 1536×1024; the overlay RGBA, Earth RGB
+  ✓ A, overlay: alpha identical on every pixel; RGB identical wherever alpha > 0; RGB 0 under all 455,967 fully transparent pixels
+  ✓ B, Earth: every pixel the overlay lets through, and 8 px of real Earth around each, is the master's; the 1,025,109 simplified pixels are all under fully opaque room
+  ✓ the optimised overlay over the optimised Earth = the approved master at 1536×1024 (0 px differ)
+  ✓ C, Mars (MENU-002E): RGB 1536×1024 as V3; every pixel the overlay lets through, and 8 px of real Mars around each, is V3's; the 1,037,829 simplified pixels are all under fully opaque room
+  ✓ the overlay over the optimised Mars = the overlay over Mars V3 at 1536×1024 (0 px differ)
+  ✓ D, Ringed (MENU-002H): RGB 1536×1024 as its source; every pixel the overlay lets through, and 8 px around each, is source/ringed_v2_skyfix_b.png's; the 1,036,939 simplified pixels are all under fully opaque room
+  ✓ the overlay over the optimised Ringed = the overlay over its approved source at 1536×1024 (0 px differ)
+  ✓ E, Nebula (MENU-002H): RGB 1536×1024 as its source; every pixel the overlay lets through, and 8 px around each, is source/nebula_v1.png's; the 1,037,784 simplified pixels are all under fully opaque room
+  ✓ the overlay over the optimised Nebula = the overlay over its approved source at 1536×1024 (0 px differ)
+  ✓ Ringed V2-B vs V2 as supplied: only the two dark-sky duplicate stars' footprints differ (434 px, x 872–1128, y 63–88)
+  ✓ mars: the optimised overlay composites exactly as the original one (0 px differ)
+  ✓ mars-v1: the optimised overlay composites exactly as the original one (0 px differ)
+  ✓ ringed-v1: the optimised overlay composites exactly as the original one (0 px differ)
+  ✓ ringed: the optimised overlay composites exactly as the original one (0 px differ)
+  ✓ nebula: the optimised overlay composites exactly as the original one (0 px differ)
+  ✓ mars vs Earth through the same overlay: every difference lies in the 460,726 px the overlay lets through (0 px under opaque room)
+  ✓ ringed vs Earth through the same overlay: every difference lies in the 460,726 px the overlay lets through (0 px under opaque room)
+  ✓ nebula vs Earth through the same overlay: every difference lies in the 460,726 px the overlay lets through (0 px under opaque room)
+— Mars V3: V2 with its skylight repaired (exact, against the preserved V2)
+  ✓ V2 and V3 both RGB 1536×1024 (the same registration)
+  ✓ nothing outside the mirrored band changed: rows 24–1023 and x < 480 are V2 byte for byte (0 px elsewhere)
+  ✓ 25,288 of the band's 25,344 px rebuilt (x 481–1535, rows 0–23); 7,628 of the 7,636 the skylights show
+  ✓ the defect: V2's rows 0–23 are row 24's mirror (100.0% of px); V3's are not (0.1%)
+— the portable bundle (file:// only)
+  ✓ engine/js/portable_data.js is fresh (= tools/build_portable.js output, 13.47 MB)
+  ✓ it carries the overlay and the rotation's backgrounds (backgrounds/earth.png, backgrounds/mars.png, backgrounds/nebula.png, backgrounds/ringed.png, menu_overlay.png), byte for byte
+  ✓ every rotation background is in the bundle (a disk launch never falls back)
+— the default boot (no parameter): one of the four, composited once, behind the poster
+
+✗ title_overlay stopped: Error: TIMEOUT after 5000 ms waiting for the title picture (TITLE_VIEW.ready)
+    at Timeout.<anonymous> (title_wait.js:7:113)
+    at listOnTimeout (node:internal/timers:581:17)
+    at process.processTimers (node:internal/timers:519:7)
+  at that moment: {"screen":"screen-title","stage":"poster","view":{"shown":"earth","arch":"composite","settled":true,"fallback":null,"failed":null},"picture":{"complete":true,"width":1536},"buttons":false,"loaded":"complete","hidden":false,"url":"index.html"}
+exit 1, 8 s
