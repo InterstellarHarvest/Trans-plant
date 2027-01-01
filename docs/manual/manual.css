@@ -321,3 +321,38 @@ main { min-width: 0; }
   body.book .back { margin: 0 0 14px; font-size: 16px; break-before: page; break-after: avoid; }
   body.book .back + h2 { break-before: avoid; }
 }
+
+/* Behind the Curtain, approved 52-page edition */
+.curtain .btc-topic { min-width:0; overflow-wrap:anywhere; }
+.curtain .btc-topic h2 { margin-top:36px; line-height:1.55; }
+.curtain .btc-topic h3 { line-height:1.5; }
+.curtain .btc-note { background:#251b2e; border-left:4px solid #bb8abb; color:#eeddf1; padding:14px 18px; margin:20px 0; }
+.curtain .btc-scroll { overflow-x:auto; margin:16px 0 22px; }
+.curtain .btc-scroll table { margin:0; min-width:26rem; }
+.curtain .btc-scroll th { line-height:1.65; color:#e8d8a0; }
+.curtain .btc-scroll th[scope=row] { font: bold 15px/1.4 Arial,sans-serif; letter-spacing:normal; width:24%; }
+.curtain .btc-scroll tr:nth-child(even) { background:#151b26; }
+.curtain .btc-nav { display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:space-between; font:20px 'VT323',monospace; text-transform:uppercase; margin:22px 0 34px; }
+.curtain :is(a,summary,[tabindex]):focus-visible { outline:2px solid #ffd585; outline-offset:2px; }
+.curtain .adv-toc ol { padding-left:1.8em; }
+.curtain .adv-toc b { padding-left:.75em; }
+.curtain .adv-toc h3 { margin:20px 0 8px; font-size:13px; line-height:1.55; }
+.curtain .adv-toc a { display:block; }
+.curtain .btc-alias { display:block; height:0; }
+/* On a small screen a wide diagram keeps readable words and scrolls in its own frame. */
+@media screen and (max-width:1100px) { .curtain .dg svg { min-width:calc(var(--dg-w) * .75); } }
+@media(max-width:600px) {
+  .curtain .btc-scroll :is(th,td) { overflow-wrap:break-word; } /* columns keep whole words */
+  .curtain .part-title h1 { font-size:clamp(14px,4vw,18px); line-height:1.65; }
+  .curtain .adv-toc { padding:14px; }
+  .curtain .diagram { padding:10px; }
+  .curtain .btc-scroll table.btc-two { min-width:0; }
+  .curtain .btc-two :is(th,td) { padding:7px 5px; }
+  .curtain .btc-two th[scope=row] { width:32%; }
+}
+@media print {
+  .curtain .btc-nav { display:none; }
+  .curtain .btc-scroll,.curtain .dg { overflow:visible; }
+  .curtain .adv-toc { break-inside:auto; }
+  .curtain .btc-scroll table { min-width:0; }
+}
