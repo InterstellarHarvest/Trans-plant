@@ -25,14 +25,14 @@
   function probeFolder(folder, exts, n) {
     const tries = [];
     for (let i = 1; i <= n; i++) {
-      for (const ext of exts) tries.push(probeImage(BG_ROOT + folder + '/' + i + '.' + ext));
+      for (const ext of exts) tries.push(probeArt(BG_ROOT + folder + '/' + i + '.' + ext));
     }
     return Promise.all(tries).then(found => found.filter(Boolean));
   }
   // Bridge — tries flat .png, then .jpg.
   function loadBridge() {
-    probeImage(BG_ROOT + 'our_ship/bridge.png')
-      .then(p => p || probeImage(BG_ROOT + 'our_ship/bridge.jpg'))
+    probeArt(BG_ROOT + 'our_ship/bridge.png')
+      .then(p => p || probeArt(BG_ROOT + 'our_ship/bridge.jpg'))
       .then(p => { if (p) $('mining-backdrop').style.backgroundImage = "url('" + p + "')"; });
   }
   // Deep space base — folder of numbered jpgs.
@@ -57,14 +57,13 @@
     const tries = ['bg.jpg', 'bg2.jpg', 'bg3.jpg', 'bg4.jpg', 'bg5.jpg', 'bg6.jpg'];
     let pending = tries.length;
     tries.forEach(name => {
-      const img = new Image();
-      const done = () => { if (--pending === 0) {
-        _miningBgsResolved = true;
-        while (_miningBgReady.length) _miningBgReady.shift()();
-      } };
-      img.onload  = () => { _miningBgs.push(MINING_BG_ROOT + name); done(); };
-      img.onerror = done;
-      img.src = MINING_BG_ROOT + name;
+      probeArt(MINING_BG_ROOT + name).then(found => {
+        if (found) _miningBgs.push(found);
+        if (--pending === 0) {
+          _miningBgsResolved = true;
+          while (_miningBgReady.length) _miningBgReady.shift()();
+        }
+      });
     });
   }
   probeMiningBgs();

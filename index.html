@@ -35,6 +35,7 @@ if (location.protocol === 'file:') document.write('<script src="engine/js/portab
 if (document.fonts) ['8px "Press Start 2P"', '16px VT323'].forEach(f => document.fonts.load(f).catch(() => {}));
 </script>
 <script src="resources/shared.js"></script>
+<script src="engine/js/art_inventory.js"></script><!-- the backdrops that exist (probeArt) -->
 <script src="sprites/minigames/forage/sprites.js"></script>
 <script src="sprites/minigames/forage/anchors.js"></script>
 <script>
@@ -92,6 +93,12 @@ function probeImage(path) {
     img.onerror = () => resolve(null);
     img.src = path;
   });
+}
+// probeImage for backdrops, whose pools are found by trying names: a name the
+// art inventory does not list is not there, so it is never requested. A listed
+// picture is still loaded, and one that fails is still reported by the browser.
+function probeArt(path) {
+  return window.ART_FILES && !ART_FILES.has(path) ? Promise.resolve(null) : probeImage(path);
 }
 </script>
 <style>

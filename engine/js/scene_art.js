@@ -70,16 +70,16 @@
     const cacheKey = 'bg:' + raw;
     if (!_listCache.has(cacheKey)) {
       let found = null;
-      const flatJpg = await probeImage(BG_ROOT + raw + '.jpg');
+      const flatJpg = await probeArt(BG_ROOT + raw + '.jpg');
       if (flatJpg) found = [flatJpg];
       if (!found) {
-        const flatPng = await probeImage(BG_ROOT + raw + '.png');
+        const flatPng = await probeArt(BG_ROOT + raw + '.png');
         if (flatPng) found = [flatPng];
       }
       if (!found) {
         const probes = [];
         for (let i = 1; i <= BG_PROBE_MAX; i++) {
-          probes.push(probeImage(BG_ROOT + raw + '/' + i + '.jpg'));
+          probes.push(probeArt(BG_ROOT + raw + '/' + i + '.jpg'));
         }
         const hits = (await Promise.all(probes)).filter(Boolean);
         found = hits.length ? hits : null;
@@ -96,17 +96,17 @@
     const cacheKey = 'sprite:' + raw;
     if (!_listCache.has(cacheKey)) {
       let found = null;
-      const flatPng = await probeImage(BG_ROOT + raw + '.png');
+      const flatPng = await probeArt(BG_ROOT + raw + '.png');
       if (flatPng) found = [flatPng];
       if (!found) {
-        const flatJpg = await probeImage(BG_ROOT + raw + '.jpg');
+        const flatJpg = await probeArt(BG_ROOT + raw + '.jpg');
         if (flatJpg) found = [flatJpg];
       }
       if (!found) {
         const probes = [];
         for (let i = 1; i <= BG_PROBE_MAX; i++) {
-          probes.push(probeImage(BG_ROOT + raw + '/' + i + '.png'));
-          probes.push(probeImage(BG_ROOT + raw + '/' + i + '.jpg'));
+          probes.push(probeArt(BG_ROOT + raw + '/' + i + '.png'));
+          probes.push(probeArt(BG_ROOT + raw + '/' + i + '.jpg'));
         }
         const hits = (await Promise.all(probes)).filter(Boolean);
         found = hits.length ? hits : null;
