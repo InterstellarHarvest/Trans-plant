@@ -1,0 +1,15 @@
+save fuzz: seed 66 (SAVE_FUZZ_SEED=66 replays), 1 run(s) per trail, 8 steps
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goto: NS_ERROR_CONNECTION_REFUSED
+Call log:
+  - navigating to "http://localhost:8332/index.html", waiting until "load"
+
+    at portraitCase (<temp>/e2tmp/neg-firefox/tools/tests/run_neg.js:138:14)
+    at async <temp>/e2tmp/neg-firefox/tools/tests/run_neg.js:297:3 {
+  name: 'Error'
+}
+
+Node.js v20.20.2

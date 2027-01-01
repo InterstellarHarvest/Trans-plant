@@ -1,0 +1,17 @@
+save fuzz: seed 66 (SAVE_FUZZ_SEED=66 replays), 1 run(s) per trail, 260 steps
+  ✗ lunar#0 random {"trail":"lunar","ai":"marv","captain":"merchant","crew":[],"crop":"wheat","ship":"Fuzz"} (SAVE_FUZZ_SEED=66): save changed across a page reload (step 2, day 0):
+      .resources.food: 100 → 99
+  ✗ lunar#0 random {"trail":"lunar","ai":"marv","captain":"merchant","crew":[],"crop":"wheat","ship":"Fuzz"} (SAVE_FUZZ_SEED=66): save changed across a page reload (step 25, day 38):
+      .resources.food: 84.65 → 83.65
+  lunar#0 random {"trail":"lunar","ai":"marv","captain":"merchant","crew":[],"crop":"wheat","ship":"Fuzz"} (SAVE_FUZZ_SEED=66): ending rough day 91, 2 hub checkpoints from 15 idle-hub steps
+  mars#0 random {"trail":"mars","ai":"aria","captain":"merchant","crew":[],"crop":"wheat","ship":"Fuzz"} (SAVE_FUZZ_SEED=66): failure crop_dead day 92, 0 hub checkpoints from 13 idle-hub steps
+  interstellar#0 random {"trail":"interstellar","ai":"chip","captain":"academic","crew":["diplomat","engineer"],"crop":"sweet_potato","ship":"Fuzz"} (SAVE_FUZZ_SEED=66): failure starvation day 109, 0 hub checkpoints from 13 idle-hub steps
+  checkpoints: 2 hub (2 real reloads), 18 mid-event reloads, 3 runs
+  fixed voyage asked for: 3 checkpoints
+  ✗ fixed voyage (lunar, seed 5150): save changed across a page reload (step node_spine_1, day 3):
+      .resources.food: 97 → 96
+  ✗ fixed voyage (lunar, seed 5150): save changed across a loadRun (step node_spine_2, day 6):
+      .resources.food: 93 → 92
+  ✗ fixed voyage (lunar, seed 5150): save changed across a page reload (step node_spine_3, day 9):
+      .resources.food: 89 → 88
+save_fuzz: 78 passed, 5 failed

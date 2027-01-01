@@ -1,0 +1,20 @@
+save fuzz: seed 66 (SAVE_FUZZ_SEED=66 replays), 1 run(s) per trail, 260 steps
+  lunar#0 random {"trail":"lunar","ai":"marv","captain":"merchant","crew":[],"crop":"wheat","ship":"Fuzz"} (SAVE_FUZZ_SEED=66): ending rough day 87, 3 hub checkpoints from 15 idle-hub steps
+  mars#0 random {"trail":"mars","ai":"aria","captain":"chef","crew":["chef","diplomat"],"crop":"sweet_potato","ship":"Fuzz"} (SAVE_FUZZ_SEED=66): failure captain_lost day 158, 4 hub checkpoints from 23 idle-hub steps
+  interstellar#0 greedy {"trail":"interstellar","ai":"chip","captain":"diplomat","crew":[],"crop":"sweet_potato","ship":"Fuzz"} (SAVE_FUZZ_SEED=66): ending rough day 273, 7 hub checkpoints from 33 idle-hub steps
+  checkpoints: 14 hub (4 real reloads), 32 mid-event reloads, 3 runs
+  fixed voyage asked for: 3 checkpoints
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goto: NS_ERROR_CONNECTION_REFUSED
+Call log:
+  - navigating to "http://localhost:8332/index.html", waiting until "load"
+
+    at supplement (<temp>/e2tmp/neg-firefox/tools/tests/run_neg.js:249:14)
+    at async <temp>/e2tmp/neg-firefox/tools/tests/run_neg.js:364:5 {
+  name: 'Error'
+}
+
+Node.js v20.20.2
