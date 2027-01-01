@@ -153,8 +153,8 @@
 
   // ── Projection model — engine-real inputs, demo-shaped outputs ─
   // Everything is a day number the player already cares about. ARRIVAL
-  // is index.html projectedArrivalDay, the same projection the
-  // behind_schedule trigger reads.
+  // is index.html projectedArrivalDay, the same projection the warrants,
+  // hunts and wrecks give.
   function fuelEmptyDay(paceIdx) {
     const perLegFuel = fuelPerLegBase() * paceDef(paceIdx).fuelMult // ruling 149: the ship's pace effects
       * fuelBurnMult(); // pilot / drive coil
@@ -283,7 +283,7 @@
 
     const fuelWarn = fuelEmpty < arrival;
     // Past the deadline the ship still arrives, late (ruling 94): the
-    // day the behind_schedule warning reads, against the deadline.
+    // day shown, against the deadline.
     const lateWarn = STATE.baseDays > 0 && arrival > STATE.baseDays;
 
     $('od-engines-preview').innerHTML =

@@ -554,8 +554,11 @@
     exteriorPools.set(raw, pending);
     return pending;
   }
-  async function exteriorPick(raw, key) {
+  // pin: the ship number a known captain flies (ruling 155) — that hull, not a pick.
+  async function exteriorPick(raw, key, pin) {
     let list = raw === drifterRoot ? [] : await exteriorPool(raw);
+    const own = pin && list.find(x => x.url.endsWith('/' + pin + '/spritesheet.png'));
+    if (own) return own;
     if (!list.length && (raw === drifterRoot || raw.startsWith(drifterRoot + '/'))) {
       const pools = await Promise.all(['human','robot'].map(sp => exteriorPool(drifterRoot + '/' + sp)));
       list = pools.map(pool => pool[0]).filter(Boolean);
@@ -613,7 +616,7 @@
   /* spriteKey (optional): the instance the viewport ship is picked under
      — a recalled NPC (npc.recall, npcCtx.artKey) brings back the very
      ship image first met; everything else picks under pickKey. */
-  function applyBackdropSpec(spec, pickKey, node, spriteKey, formation) {
+  function applyBackdropSpec(spec, pickKey, node, spriteKey, formation, pin) {
     const main   = document.getElementById('enc-backdrop');
     const base   = document.getElementById('enc-backdrop-base');
     const sprite = document.getElementById('enc-backdrop-sprite');
@@ -680,7 +683,7 @@
       sprite.style.backgroundImage = '';
       sprite.classList.remove('bobbing', 'fullbleed');
       sprite.classList.add('hidden');
-      exteriorPick(spec.bgSprite, spriteKey || pickKey).then(async desc => {
+      exteriorPick(spec.bgSprite, spriteKey || pickKey, pin).then(async desc => {
         let companion;
         if (formation === 'pair' && desc && !desc.full) {
           const pool = await exteriorPool(spec.bgSprite);
@@ -1226,10 +1229,13 @@
      opts.pose — layer pose class (hostile/listening/pleased). */
   let _ctx = null; // {ev, node, npcCtx} of the event on screen — outcome tokens resolve against it
 
+  // The hull a known pirate captain flies (ruling 155), in the pirate pool only: a scene that brings
+  // its own ship (a mystery encounter's) keeps it, whoever is on the channel.
+  function ownHull(ctx, spec) { return ctx && ctx.shipVariant && spec && /ship_exterior\/pirate\//.test(spec.bgSprite || '') ? ctx.shipVariant : null; }
+
   function render(ev, node, layer, npcCtx, line, opts) {
     opts = opts || {};
     const evKey = ev.id || 'anon';
-    const instKey = instanceKey(ev, node);
     _ctx = { ev, node, npcCtx };
     const commMode = (layer && layer.comm_mode) || ev.comm_mode || 'in_person';
     const subjCtx = opts.subjectCtx || npcCtx;
@@ -1261,10 +1267,12 @@
     // transition on .enc-backdrop, as in the demo). Same spec → no-op,
     // so re-renders (market close, revisits) don't flicker.
     const spec = layerSpecFor(ev, node, layer, npcCtx);
+    const pin = ownHull(npcCtx, spec);
+    const instKey = instanceKey(ev, node) + (pin ? '|' + npcCtx.pirateId : '');
     // A silent vessel can return without bringing its captain on screen.
     const recalled = ev.ship_recall && STATE.npcCache && STATE.npcCache['flag:' + ev.ship_recall];
     const artKey = (recalled && recalled.artKey) || (npcCtx && npcCtx.artKey);
-    if (specKeyOf(spec, instKey) !== _paintedKey) applyBackdropSpec(spec, instKey, node, artKey, ev.formation);
+    if (specKeyOf(spec, instKey) !== _paintedKey) applyBackdropSpec(spec, instKey, node, artKey, ev.formation, pin);
     if (_currentSubjKey !== subjKey) {
       _currentSubjKey = subjKey;
       _pendingLine = null;
@@ -1314,8 +1322,9 @@
     if (spec) {
       // Same instance key as the layers: an outcome naming the path a
       // layer already showed keeps that very image.
-      const instKey = instanceKey(c.ev, c.node);
-      if (specKeyOf(spec, instKey) !== _paintedKey) applyBackdropSpec(spec, instKey, c.node, c.npcCtx && c.npcCtx.artKey);
+      const pin = ownHull(c.npcCtx, spec);
+      const instKey = instanceKey(c.ev, c.node) + (pin ? '|' + c.npcCtx.pirateId : '');
+      if (specKeyOf(spec, instKey) !== _paintedKey) applyBackdropSpec(spec, instKey, c.node, c.npcCtx && c.npcCtx.artKey, null, pin);
     }
     // Demo :5174 applySubject(s, 'listening', o): the speaker
     // listens on the outcome view unless the outcome authors its own pose.

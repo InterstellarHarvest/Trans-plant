@@ -1906,10 +1906,13 @@
         : '◆ Multiple routes ahead — check the map.');
       return;
     }
-    closeStopMenu();
-    clearAiBubble(); // this stop's lines are said; the next stop has its own
-    markUnderway();
-    travelTo(nextIds[0]);
+    // A warrant this leg would leave behind is said first (ruling 155).
+    Bounty.beforeLeaving(nextIds[0], null, () => {
+      closeStopMenu();
+      clearAiBubble(); // this stop's lines are said; the next stop has its own
+      markUnderway();
+      travelTo(nextIds[0]);
+    });
   }
 
   $('stop-btn').addEventListener('click', () => {

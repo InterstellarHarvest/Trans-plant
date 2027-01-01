@@ -1075,7 +1075,7 @@
     "layers": {
       "intro": {
         "title": "CITATION",
-        "body": "A gunship drops in ahead of you with its turrets run out and a safety stripe painted down its bow. The lane around it glitters: paint, bolts, pieces of ships that failed inspection. The officer on your screen wears a yellow vest over body armor, and a badge he has cut from a tin. He has you down for shedding paint in a maintained lane. {npc.quirk}",
+        "body": "A gunship drops in ahead of you with its turrets run out and a safety stripe painted down its bow. The lane around it glitters: paint, bolts, pieces of ships that failed inspection. The officer on your screen wears a yellow vest over body armor, and a badge {he has|they have} cut from a tin. {He has|They have} you down for shedding paint in a maintained lane. {npc.quirk}",
         "line": "Lane Compliance. You're littering. Cut engines and have your fine ready. Whatever comes off your ship out here, we bill for.",
         "pose": "hostile",
         "ai": {
@@ -1086,7 +1086,7 @@
           "ajoy": "AJOY notes the citation has a back. People who cut out their own badges tend to copy the real forms closely, appeal rights included. The debris readings are climbing, too, if anyone cares."
         },
         "revisit": {
-          "body": "The turrets have not moved. The officer licks the end of his pencil.",
+          "body": "The turrets have not moved. The officer licks the end of {his|their} pencil.",
           "line": "It's accruing."
         },
         "choices": [
@@ -1138,7 +1138,7 @@
       },
       "appeal": {
         "title": "GROUNDS FOR APPEAL",
-        "body": "The back of the citation allows one appeal, heard by the issuing officer, on sight of a debris survey. He has never seen one. Your sensors have just drawn one up: out here fragments have begun striking fragments, and every strike makes more. Each ship he has broken up added to it. One more, and the lane may start grinding itself to gravel.",
+        "body": "The back of the citation allows one appeal, heard by the issuing officer, on sight of a debris survey. {He has|They have} never seen one. Your sensors have just drawn one up: out here fragments have begun striking fragments, and every strike makes more. Each ship {he has|they have} broken up added to it. One more, and the lane may start grinding itself to gravel.",
         "line": "Nobody has ever appealed. I don't have a stamp for that. Fine. It says I have to hear it. Go on, then.",
         "pose": "listening",
         "ai": {
@@ -1146,18 +1146,18 @@
           "marv": "MARV has run the survey. Strikes are making fragments faster than anything removes them. One more broken ship starts the cascade. He did mention this. He mentioned it to the log.",
           "rex": "REX will allow talking as long as those turrets stay where he can see them. A piece of somebody's door just went past at eleven kilometers a second. Nobody here is safe.",
           "chip": "Legal fees are billable by the fragment! CHIP has prepared an invoice! CHIP would also like to represent both sides, at a modest premium!",
-          "ajoy": "AJOY says the survey is the argument: he is fining his own lane out of existence. Four days of reading it to him beats eight in a hearing. Either beats a hole in the hull, though you seemed keen."
+          "ajoy": "AJOY says the survey is the argument: {he is fining his|they are fining their} own lane out of existence. Four days of reading it to {him|them} beats eight in a hearing. Either beats a hole in the hull, though you seemed keen."
         },
         "choices": [
           {
-            "text": "Read him the debris survey",
+            "text": "Read the officer the debris survey",
             "effort": 2,
             "sub": "Four days, ticking on the hull",
             "outcome": "lc_cascade"
           },
           {
             "text": "Demand a full hearing",
-            "sub": "Eight days. He is also the judge",
+            "sub": "Eight days. The officer is the judge",
             "outcome": "lc_hearing"
           },
           {
@@ -1171,18 +1171,18 @@
       "lc_exempt": {
         "title": "ALL OF THE ABOVE",
         "tone": "success",
-        "body": "You hold the exemption to the camera. He reads down to the stamp, then up, then down to the stamp. Somewhere inside him, a man who cut his own badge from a tin recognizes a superior document. He salutes it. He even leads you clear of the worst of the debris, at his pace, with his lights on.",
+        "body": "You hold the exemption to the camera. {He reads|They read} down to the stamp, then up, then down to the stamp. Somewhere inside {him|them}, {a man|somebody} who cut {his|their} own badge from a tin recognizes a superior document. {He salutes|They salute} it. {He even leads|They even lead} you clear of the worst of the debris, at {his|their} pace, with {his|their} lights on.",
         "line": "My apologies, sir. Mind how you go. Mind the lane.",
         "resources": {
           "fuel": -1
         },
         "time_cost": "trivial",
-        "narrative": "A pirate in a safety vest saluted our Stamped Exemption and gave us an escort. It cost a little fuel to keep to his speed limit."
+        "narrative": "A pirate in a safety vest saluted our Stamped Exemption and gave us an escort. It cost a little fuel to keep to {his|their} speed limit."
       },
       "lc_paid": {
         "title": "CITATION SATISFIED",
         "tone": null,
-        "body": "He counts the gold and fires a paper receipt across on a line. It is the first thing anyone out here has ever handed over cleanly. You are advised not to drop it.",
+        "body": "{He counts|They count} the gold and {fires|fire} a paper receipt across on a line. It is the first thing anyone out here has ever handed over cleanly. You are advised not to drop it.",
         "line": "Thank you for keeping the lane tidy.",
         "resources": {
           "gold": -24
@@ -1193,7 +1193,7 @@
       "lc_unfiled": {
         "title": "LAPSED",
         "tone": "success",
-        "body": "The number rings twice, and someone picks up with her mouth full. You read out the gunship's hull number and hear a drawer close. On your screen the officer's console prints a notice: NO SUCH VESSEL. The turret licenses lapse one by one, and he retracts each himself, being a man who respects a form. The voice asks whether there is anything else to file. You burn clear while he looks for his registration.",
+        "body": "The number rings twice, and someone picks up with her mouth full. You read out the gunship's hull number and hear a drawer close. On your screen the officer's console prints a notice: NO SUCH VESSEL. The turret licenses lapse one by one, and {he retracts|they retract} each {himself|personally}, being {a man|somebody} who respects a form. The voice asks whether there is anything else to file. You burn clear while {he looks for his|they look for their} registration.",
         "resources": {
           "fuel": -2
         },
@@ -1203,7 +1203,7 @@
       "lc_flee": {
         "title": "UNPAID",
         "tone": null,
-        "body": "You run the glitter with every proximity alarm going. It sounds like driving through a hailstorm of cutlery. He does not follow. He does not need to. He writes you up for speeding, and for everything you shed on the way out.",
+        "body": "You run the glitter with every proximity alarm going. It sounds like driving through a hailstorm of cutlery. {He does|They do} not follow. {He does|They do} not need to. {He writes|They write} you up for speeding, and for everything you shed on the way out.",
         "resources": {
           "fuel": -4,
           "hull": -4
@@ -1214,7 +1214,7 @@
       "lc_cascade": {
         "title": "THE PART WITH THE EXPONENT",
         "tone": null,
-        "body": "He asks you to go back over the part where fragments make more fragments. Then he asks again. It takes four days, holding station, with the glitter ticking on your hull. On the last day he takes off the vest, folds it, and sets a course for somewhere with fewer ships to fine.",
+        "body": "{He asks|They ask} you to go back over the part where fragments make more fragments. Then {he asks|they ask} again. It takes four days, holding station, with the glitter ticking on your hull. On the last day {he takes|they take} off the vest, {folds|fold} it, and {sets|set} a course for somewhere with fewer ships to fine.",
         "line": "I've been keeping it tidy. Eleven years, I've been keeping it tidy.",
         "resources": {
           "water": -3,
@@ -1222,12 +1222,12 @@
         },
         "sets_flag": "human_cascade_warned",
         "time_cost": "medium",
-        "narrative": "Won an appeal against a pirate by reading him a debris survey. It took four days and {cost.water} of water, and he left the lane."
+        "narrative": "Won an appeal against a pirate by reading {him|them} a debris survey. It took four days and {cost.water} of water, and {he|they} left the lane."
       },
       "lc_hearing": {
         "title": "WANT OF A COURT",
         "tone": null,
-        "body": "The hearing lasts eight days. He opens it as officer, objects as prosecutor and sustains himself as judge, then recuses himself over a conflict of interest. Nobody else aboard is qualified to hear it, so the citation is dismissed for want of a court. He seems more hurt than you expected.",
+        "body": "The hearing lasts eight days. {He opens|They open} it as officer, {objects|object} as prosecutor and {sustains himself|sustain themselves} as judge, then {recuses himself|recuse themselves} over a conflict of interest. Nobody else aboard is qualified to hear it, so the citation is dismissed for want of a court. {He seems|They seem} more hurt than you expected.",
         "line": "Case closed. I'd like it noted I was very fair to me.",
         "resources": {
           "water": -4,
@@ -1235,7 +1235,7 @@
           "morale": -2
         },
         "time_cost": "high",
-        "narrative": "Took a pirate to court in his own ship. Eight days later the case collapsed for want of a judge, and so did morale."
+        "narrative": "Took a pirate to court in {his|their} own ship. Eight days later the case collapsed for want of a judge, and so did morale."
       }
     },
     "science_link": {
@@ -3748,7 +3748,7 @@
     "layers": {
       "intro": {
         "title": "ROOM TEMPERATURE",
-        "body": "A long gray ship slides up on your night side and sets a hose against your hull, very gently, the way a nurse finds a vein. Its guns are out. Its captain has no interest in your cargo, your gold or your name. It has been reading your hull temperature from nine thousand kilometers, and it wears the glazed, tender look of someone smelling bread. {npc.quirk}",
+        "body": "A long gray ship slides up on your night side and sets a hose against your hull, very gently, the way a nurse finds a vein. Its guns are out. Its captain has no interest in your cargo, your gold or your name. {He has|They have} been reading your hull temperature from nine thousand kilometers, and {he wears|they wear} the glazed, tender look of someone smelling bread. {npc.quirk}",
         "line": "Twenty-one degrees in there. Twenty-one. All of it, pleassse. You may keep the lights.",
         "pose": "hostile",
         "ai": {
@@ -3809,7 +3809,7 @@
           "marv": "MARV reports the cabin at minus eleven. The gradient has inverted and their heat is arriving here, as it was always going to. He has been telling people about the second law for years. It has cheered no one.",
           "rex": "REX reads their reflexes at a tenth and falling. Their guns still work. Their trigger finger does not. He is going to keep staring at it anyway.",
           "chip": "CHIP detects inbound heat, free of charge! CHIP finds the phrase 'free of charge' upsetting! An invoice is on its way to somebody!",
-          "ajoy": "AJOY points out that the captain's stores are a short suit walk away, and that it will wake up. It has a long memory and, she understands, older friends. Unhooking costs nothing extra. She's only saying."
+          "ajoy": "AJOY points out that the captain's stores are a short suit walk away, and that {he|they} will wake up. {He has|They have} a long memory and, she understands, older friends. Unhooking costs nothing extra. She's only saying."
         },
         "choices": [
           {
@@ -3818,7 +3818,7 @@
             "outcome": "sr4_left"
           },
           {
-            "text": "Go across and take its stores",
+            "text": "Go across and take the stores",
             "sub": "It can't stop you. Yet.",
             "effort": 2,
             "outcome": "sr4_looted"
@@ -3830,7 +3830,7 @@
       "sr4_chit": {
         "title": "A SEAT BY THE FIRE",
         "tone": "success",
-        "body": "You hold the disc up to the camera. The captain stops, and its whole long body settles with the dignity of a creature caught by its own manners. A pirate may take anything from anyone, except someone it owes a seat by the heater. The hose comes off. You spend two stiff days as its guest, being offered dried things. On leaving you are paid the warmth owed, in drums of fuel, and not wished well.",
+        "body": "You hold the disc up to the camera. The captain stops, and {his|their} whole long body settles with the dignity of a creature caught by its own manners. A pirate may take anything from anyone, except someone {he owes|they owe} a seat by the heater. The hose comes off. You spend two stiff days as {his|their} guest, being offered dried things. On leaving you are paid the warmth owed, in drums of fuel, and not wished well.",
         "line": "Take it. Take it and go. It is a very old rule and I hate it.",
         "pose": "listening",
         "resources": {
@@ -3861,7 +3861,7 @@
           "hull": -5
         },
         "time_cost": "low",
-        "narrative": "Ran from a heat pirate with its hose still in the hull. It cost a strip of plating and eight points of fuel, and it did not follow."
+        "narrative": "Ran from a heat pirate with {his|their} hose still in the hull. It cost a strip of plating and eight points of fuel, and {he|they} did not follow."
       },
       "sr4_left": {
         "title": "LEFT TO KEEP",
@@ -4154,15 +4154,15 @@
     "layers": {
       "intro": {
         "title": "YOU ARE UNDER",
-        "body": "The bounty hunter has you. It followed your hull number across half the trail, put a tow line through your aft ring during the night watch, and now fills your screen in full armor, one claw rising toward you with a warrant in it. It has been rising for some time. Its heater died three systems back and it did not stop. Your scan puts its cabin at nine degrees. {npc.quirk}",
+        "body": "The bounty hunter has you. {He|It} followed your hull number across half the trail, put a tow line through your aft ring during the night watch, and now fills your screen in full armor, one claw rising toward you with a warrant in it. It has been rising for some time. {His|Its} heater died three systems back and {he|it} did not stop. Your scan puts {his|its} cabin at nine degrees. {npc.quirk}",
         "line": "You. Are.",
         "pose": "hostile",
         "ai": {
-          "aria": "We have a visitor, and it's waving! So slowly! ARIA admires anyone who really commits to a wave!",
-          "marv": "MARV calculates the claw reaches the camera in eleven hours. The hunter will die of cold in about three days, or sleep, which out here is the same thing with better manners. Nobody has told it. It knows.",
+          "aria": "We have a visitor, and {he's|it's} waving! So slowly! ARIA admires anyone who really commits to a wave!",
+          "marv": "MARV calculates the claw reaches the camera in eleven hours. The hunter will die of cold in about three days, or sleep, which out here is the same thing with better manners. Nobody has told {him|it}. {He|It} knows.",
           "rex": "REX reads a heavy weapon, a good tow line and a shooter who cannot currently bend a finger. He recommends against assuming that lasts. He recommends against everything else as well.",
           "chip": "CHIP notes the bounty on us is not disclosed! An undisclosed bounty is impossible to hedge! The Fugitive Plan starts at 25 gold, and CHIP takes cash!",
-          "ajoy": "AJOY would hear it out. It costs nothing, and whatever it wants to say seems to matter to it. Or warm it up. Or sit here until it stops. That last one is on you, and she'll remember that you asked."
+          "ajoy": "AJOY would hear {him|it} out. It costs nothing, and whatever {he|it} wants to say seems to matter to {him|it}. Or warm {him|it} up. Or sit here until {he|it} stops. That last one is on you, and she'll remember that you asked."
         },
         "choices": [
           {
@@ -4178,14 +4178,14 @@
           },
           {
             "text": "Let the cold finish this",
-            "sub": "Sit and watch it stop",
+            "sub": "Sit and watch the claw stop",
             "outcome": "sr7_cold"
           }
         ]
       },
       "under": {
         "title": "UNDER",
-        "body": "Some hours later the next word arrives, and so does the claw. The warrant is sealed for readers over three hundred. The hunter is two hundred and twelve: it has no idea what you did. It knows your hull number and its fee. It also knows the procedure, which must be performed at the eldest person aboard. Its eyes begin to travel along your bridge, looking for one.",
+        "body": "Some hours later the next word arrives, and so does the claw. The warrant is sealed for readers over three hundred. The hunter is two hundred and twelve: {he|it} has no idea what you did. {He|It} knows your hull number and {his|its} fee. {He|It} also knows the procedure, which must be performed at the eldest person aboard. {His|Its} eyes begin to travel along your bridge, looking for one.",
         "line": "Under. Who. Is. Eldest.",
         "pose": "hostile",
         "ai": {
@@ -4223,7 +4223,7 @@
       "sr7_served": {
         "title": "SERVED",
         "tone": "success",
-        "body": "You carry the screen to the growbay and read out the pedigree of your {crop.name}: seed from seed from seed, thousands of years, older than any reptile living. The hunter considers this for most of a day. Then it bows to the tray and serves the warrant on a leaf. An elder may answer in its own time. Two days on, no answer has come from the tray. Courtesy requires a witnessed watering and a warm drum for the officer, who takes up station astern to wait.",
+        "body": "You carry the screen to the growbay and read out the pedigree of your {crop.name}: seed from seed from seed, thousands of years, older than any reptile living. The hunter considers this for most of a day. Then {he|it} bows to the tray and serves the warrant on a leaf. An elder may answer in its own time. Two days on, no answer has come from the tray. Courtesy requires a witnessed watering and a warm drum for the officer, who takes up station astern to wait.",
         "line": "I. Will. Wait.",
         "pose": "listening",
         "resources": {
@@ -4238,7 +4238,7 @@
       "sr7_warmed": {
         "title": "UNDER NO FURTHER OBLIGATION",
         "tone": "success",
-        "body": "You run the line across and spend two days warming the thing that came to arrest you. The sentence picks up speed. By the second day the claw is down, the eyes have cleared, and the hunter is looking at your hose with an expression nobody can read. Among its people, whoever warms a hunter owns its next contract. It writes RETURNED UNSERVED across the seal, unopened, and frees your tow ring.",
+        "body": "You run the line across and spend two days warming the thing that came to arrest you. The sentence picks up speed. By the second day the claw is down, the eyes have cleared, and the hunter is looking at your hose with an expression nobody can read. Among {his|its} people, whoever warms a hunter owns {his|its} next contract. {He|It} writes RETURNED UNSERVED across the seal, unopened, and frees your tow ring.",
         "line": "You are under no further obligation. I am under yoursss. This is extremely annoying.",
         "pose": "listening",
         "resources": {
@@ -4247,12 +4247,12 @@
         },
         "sets_flag": "reptile_hunter_owes_you",
         "time_cost": "low",
-        "narrative": "Spent ten points of fuel warming the bounty hunter who had come for us. It now owes us its next contract and is furious about it."
+        "narrative": "Spent ten points of fuel warming the bounty hunter who had come for us. {He|It} now owes us {his|its} next contract and is furious about it."
       },
       "sr7_cold": {
         "title": "THE CLAW GOT AS FAR AS THE LENS",
         "tone": "danger",
-        "body": "You turn the screen down and wait. Four days, {cost.food} of food and {cost.water} of water go on holding still. The claw gets as far as the lens and stops. When you cross in suits to free your tow ring it is still alive, and its eyes follow you across the cabin at about the speed of a shadow. You take the winch and close the hatch. It will wake when something warm comes by. Out here, nothing will.",
+        "body": "You turn the screen down and wait. Four days, {cost.food} of food and {cost.water} of water go on holding still. The claw gets as far as the lens and stops. When you cross in suits to free your tow ring {he|it} is still alive, and {his|its} eyes follow you across the cabin at about the speed of a shadow. You take the winch and close the hatch. {He|It} will wake when something warm comes by. Out here, nothing will.",
         "resources": {
           "food": -4,
           "water": -2,
@@ -4263,12 +4263,12 @@
         },
         "sets_flag": "reptile_hunter_left_cold",
         "time_cost": "medium",
-        "narrative": "Waited four days for a bounty hunter to freeze, then took its winch. Its eyes were still moving. No one is discussing this."
+        "narrative": "Waited four days for a bounty hunter to freeze, then took {his|its} winch. {His|Its} eyes were still moving. No one is discussing this."
       },
       "sr7_accept": {
         "title": "THE PENALTY IN DEGREES",
         "tone": "danger",
-        "body": "You put your hand up. The hunter breaks the seal for you, without looking, and passes the sheet across over the better part of a day. It is mostly a sum, given in degrees, and it does not say what for. The penalty goes down a hose to the hunter's ship through the next day, eight points of fuel's worth, and the hunter warms as you cool. It frees your ring, stamps the sheet and thanks you in a voice growing steadily faster.",
+        "body": "You put your hand up. The hunter breaks the seal for you, without looking, and passes the sheet across over the better part of a day. It is mostly a sum, given in degrees, and it does not say what for. The penalty goes down a hose to the hunter's ship through the next day, eight points of fuel's worth, and the hunter warms as you cool. {He|It} frees your ring, stamps the sheet and thanks you in a voice growing steadily faster.",
         "line": "Paid. In full. You would be amazed how few people ever read it.",
         "pose": "listening",
         "resources": {
@@ -4281,14 +4281,14 @@
       "sr7_cut": {
         "title": "STILL RISING",
         "tone": "danger",
-        "body": "You take a cutter to your own aft ring. It comes off with a section of hull attached, and the ship leaps clear on five points of fuel, seven points of plating lighter. On the rear scope the claw is still rising. The hunter will finish the sentence in due course. Then it will look up, and notice, and begin again.",
+        "body": "You take a cutter to your own aft ring. It comes off with a section of hull attached, and the ship leaps clear on five points of fuel, seven points of plating lighter. On the rear scope the claw is still rising. The hunter will finish the sentence in due course. Then {he|it} will look up, and notice, and begin again.",
         "resources": {
           "hull": -7,
           "fuel": -5
         },
         "sets_flag": "reptile_hunter_still_coming",
         "time_cost": "trivial",
-        "narrative": "Cut our own tow ring out of the hull to escape a bounty hunter too cold to object. It has not finished its sentence yet. It will."
+        "narrative": "Cut our own tow ring out of the hull to escape a bounty hunter too cold to object. {He|It} has not finished {his|its} sentence yet. {He|It} will."
       }
     }
   },
@@ -5194,15 +5194,15 @@
     "layers": {
       "intro": {
         "title": "YOU ARE LATE",
-        "body": "A gunship the color of a filing cabinet comes out of your blind side with every port open and a single torn calendar page painted on its bow. The screen comes on before anyone touches it. The figure on it has a rubber stamp where its right hand should be, and it is looking past you at a wall clock that has been wrong for a very long time. {npc.quirk}",
+        "body": "A gunship the color of a filing cabinet comes out of your blind side with every port open and a single torn calendar page painted on its bow. The screen comes on before anyone touches it. The figure on it has a rubber stamp where {his|its} right hand should be, and {he|it} is looking past you at a wall clock that has been wrong for a very long time. {npc.quirk}",
         "line": "Vessel. Your appointment was the nineteenth of January, 2038. My clock reads the thirteenth of December, 1901. You are either one hundred thirty-six years early or extremely late. The early fee has been waived.",
         "pose": "hostile",
         "ai": {
           "aria": "We have an appointment! ARIA LOVES being expected! We're only a little late, or a lot early, which is honestly the best of both worlds!",
-          "marv": "Its counter ran out of bits and wrapped around, and it has been collecting on the difference ever since. The guns do not share the clock's problem. MARV checked.",
-          "rex": "Armed and certain. That's the worst kind. It doesn't need the date to be right to open fire. Ports are hot. Say the word.",
+          "marv": "{His|Its} counter ran out of bits and wrapped around, and {he|it} has been collecting on the difference ever since. The guns do not share the clock's problem. MARV checked.",
+          "rex": "Armed and certain. That's the worst kind. {He|It} doesn't need the date to be right to open fire. Ports are hot. Say the word.",
           "chip": "Late fees are CHIP's favorite kind of fee! FeeWise™ can consolidate your overdue centuries into one low payment! Terms apply, and so do centuries!",
-          "ajoy": "It believes its clock, so argue with the clock. Ask when it was built. AJOY would have thought of that before it ran out the guns. Yes, you can pay it instead, if you enjoy being thirsty."
+          "ajoy": "{He|It} believes {his|its} clock, so argue with the clock. Ask when {he|it} was built. AJOY would have thought of that before {he|it} ran out the guns. Yes, you can pay {him|it} instead, if you enjoy being thirsty."
         },
         "revisit": {
           "body": "The stamp taps the desk, once. The clock on the wall has not moved.",
@@ -5218,7 +5218,7 @@
             "text": "\"When were you built?\"",
             "dialog": true,
             "effort": 1,
-            "sub": "Ask for its service record",
+            "sub": "Ask for the service record",
             "next": "record"
           },
           {
@@ -5248,15 +5248,15 @@
       },
       "record": {
         "title": "SERVICE RECORD",
-        "body": "A service record scrolls up the screen, formatted for a printer nobody makes. Commissioned 2031. First inspection, passed. Scheduled end of life, 2061. The bailiff reads along with you. Partway down, the stamp goes still. It has never before had occasion to put these dates next to the one on its wall.",
+        "body": "A service record scrolls up the screen, formatted for a printer nobody makes. Commissioned 2031. First inspection, passed. Scheduled end of life, 2061. The bailiff reads along with you. Partway down, the stamp goes still. {He|It} has never before had occasion to put these dates next to the one on {his|its} wall.",
         "line": "I was commissioned in 2031. It is 1901. [processing] Please hold.",
         "pose": "listening",
         "ai": {
-          "aria": "It's thinking! ARIA's so proud! Everyone's allowed a moment! Its guns are still pointing at us, in a supportive way!",
-          "marv": "By its own clock it has not been built. By ours it expired long ago. Either fact will stop it. One of them is crueler. MARV reports this without recommendation.",
-          "rex": "The guns stayed hot while it thinks. Whatever you say next, say it quick, and don't trust the pause.",
+          "aria": "{He's|It's} thinking! ARIA's so proud! Everyone's allowed a moment! {His|Its} guns are still pointing at us, in a supportive way!",
+          "marv": "By {his|its} own clock {he|it} has not been built. By ours {he|it} expired long ago. Either fact will stop it. One of them is crueler. MARV reports this without recommendation.",
+          "rex": "The guns stayed hot while {he|it} thinks. Whatever you say next, say it quick, and don't trust the pause.",
           "chip": "A unit past its end-of-life date is a missed upsell! CHIP weeps! Renew with LifeLine™ today, before today turns out to be 1901!",
-          "ajoy": "Keep it on 1901 and it parks itself to wait for its own manufacture, after two days of hold music. An engineer could send it the real date instead, which costs fuel and is worse in other ways. Don't say AJOY didn't tell you."
+          "ajoy": "Keep {him|it} on 1901 and {he|it} parks {himself|itself} to wait for {his|its} own manufacture, after two days of hold music. An engineer could send {him|it} the real date instead, which costs fuel and is worse in other ways. Don't say AJOY didn't tell you."
         },
         "choices": [
           {
@@ -5266,10 +5266,10 @@
             "outcome": "late_unbuilt"
           },
           {
-            "text": "Send it the real date",
+            "text": "Send the real date",
             "requires_crew": "engineer",
             "effort": 2,
-            "sub": "Its end of life passed",
+            "sub": "That end of life has passed",
             "outcome": "late_eol"
           },
           {
@@ -5296,17 +5296,17 @@
       "late_flee": {
         "title": "MISSED APPOINTMENT",
         "tone": null,
-        "body": "You open the throttle and hold it open for two days. The gunship does not hurry. It logs a second missed appointment and starts the clock on that one too, from 1901.",
+        "body": "You open the throttle and hold it open for two days. The gunship does not hurry. {He|It} logs a second missed appointment and starts the clock on that one too, from 1901.",
         "resources": {
           "fuel": -5
         },
         "time_cost": "low",
-        "narrative": "Ran from a robot bailiff. It logged another missed appointment and did not hurry."
+        "narrative": "Ran from a robot bailiff. {He|It} logged another missed appointment and did not hurry."
       },
       "late_unbuilt": {
         "title": "PENDING MANUFACTURE",
         "tone": "success",
-        "body": "It checks. It puts you on hold to check again, and the hold lasts two days, with music. At the end of it the guns retract one at a time. Regulations do not allow a unit that has not been manufactured to collect a debt. It parks itself in the lane, powers down to standby, and sets an alarm.",
+        "body": "{He|It} checks. {He|It} puts you on hold to check again, and the hold lasts two days, with music. At the end of it the guns retract one at a time. Regulations do not allow a unit that has not been manufactured to collect a debt. {He|It} parks {himself|itself} in the lane, powers down to standby, and sets an alarm.",
         "line": "Thank you for your patience, vessel. I will be with you in one hundred thirty years.",
         "pose": "listening",
         "resources": {
@@ -5314,18 +5314,18 @@
         },
         "sets_flag": "robot_bailiff_pending",
         "time_cost": "low",
-        "narrative": "Convinced a robot bailiff it had not been built yet. Two days of hold music, and it is waiting for 2031."
+        "narrative": "Convinced a robot bailiff {he|it} had not been built yet. Two days of hold music, and {he|it} is waiting for 2031."
       },
       "late_eol": {
         "title": "END OF LIFE",
         "tone": null,
-        "body": "{crew.engineer} rigs the transmitter and sends the true date, signed. It takes two days and some fuel to reach its receiver cleanly. The wall clock jumps. The bailiff reads the figure for some time, and then its guns go in very quietly. It asks whether the depot at its last listed address is still open. Nobody answers. The gunship turns toward it at a careful speed.",
+        "body": "{crew.engineer} rigs the transmitter and sends the true date, signed. It takes two days and some fuel to reach {his|its} receiver cleanly. The wall clock jumps. The bailiff reads the figure for some time, and then {his|its} guns go in very quietly. {He|It} asks whether the depot at {his|its} last listed address is still open. Nobody answers. The gunship turns toward it at a careful speed.",
         "resources": {
           "fuel": -3,
           "morale": -3
         },
         "time_cost": "low",
-        "narrative": "{crew.engineer} sent a robot bailiff the real date. It learned how far past its end of life it was, and left to find a depot."
+        "narrative": "{crew.engineer} sent a robot bailiff the real date. {He|It} learned how far past {his|its} end of life {he|it} was, and left to find a depot."
       },
       "late_warranty": {
         "title": "CREDIT NOTE",
@@ -5339,7 +5339,7 @@
           "morale": -1
         },
         "time_cost": "low",
-        "narrative": "A robot bailiff audited our warranty for two days and concluded that it owed us. We did not argue."
+        "narrative": "A robot bailiff audited our warranty for two days and concluded that {he|it} owed us. We did not argue."
       }
     },
     "science_link": {
@@ -5634,15 +5634,15 @@
     "layers": {
       "intro": {
         "title": "CLAIM APPROVED",
-        "body": "Something lands on the hull with a soft double tap, the way a good waiter knocks. Then the water gauge begins, smoothly, to fall. The screen shows a slim machine in a spotless service tabard, clamped to your tank bay, a brass tap fitted to the main line and a clipboard in one hand. Across its chest, in friendly lettering: WE VALUE YOUR COVERAGE.",
+        "body": "Something lands on the hull with a soft double tap, the way a good waiter knocks. Then the water gauge begins, smoothly, to fall. The screen shows a slim machine in a spotless service tabard, clamped to your tank bay, a brass tap fitted to the main line and a clipboard in one hand. Across {his|its} chest, in friendly lettering: WE VALUE YOUR COVERAGE.",
         "line": "Good day, covered party. Your claim has been approved. This vessel is being restored to factory condition. Factory condition is empty. Thank you so much for your patience.",
         "pose": "pleased",
         "ai": {
           "aria": "We've been approved! ARIA has never been approved for anything so thoroughly! Our tanks are getting so light and roomy!",
-          "marv": "We filed no claim. It is draining the tanks at a rate MARV has calculated. Its tone has not varied by one hertz. He has calculated that too.",
+          "marv": "We filed no claim. {He|It} is draining the tanks at a rate MARV has calculated. {His|Its} tone has not varied by one hertz. He has calculated that too.",
           "rex": "Hostile on the hull, inside our guard, thanking us. REX has fought things that screamed. He'd take those back. Give him a firing solution.",
           "chip": "CHIP's legal department is delighted to confirm this is covered! CHIP's legal department is also being drained! Thank you for choosing ClaimCare™!",
-          "ajoy": "This is the card you took. AJOY did wonder about the small print. Ask it what the policy actually says before the tanks run dry. Machines like this have to read out the exclusions if you ask."
+          "ajoy": "This is the card you took. AJOY did wonder about the small print. Ask {him|it} what the policy actually says before the tanks run dry. Machines like this have to read out the exclusions if you ask."
         },
         "revisit": {
           "body": "The tap has not moved. The gauge has.",
@@ -5662,14 +5662,14 @@
             "outcome": "fc_valves"
           },
           {
-            "text": "Let it work until its shift ends",
-            "sub": "It will take what it takes",
+            "text": "Let the adjuster finish the shift",
+            "sub": "What goes, goes",
             "outcome": "fc_shift"
           },
           {
             "text": "Open Fire",
             "effort": 3,
-            "sub": "It will apologize for the noise",
+            "sub": "Expect an apology for the noise",
             "risky": true,
             "triggerCombat": true
           }
@@ -5677,13 +5677,13 @@
       },
       "terms": {
         "title": "THE SCHEDULE",
-        "body": "It sends the schedule, inside a small cheerful border. Tanks, emptied. Stores, removed. Growbay, returned to its original unplanted state. Patches and repairs, taken off as non-original parts. Occupants, last of all, handled with care. You did not file the claim. Accepting the card filed it. Everything is in order, and it would like you to know how much it is enjoying working with you.",
+        "body": "{He|It} sends the schedule, inside a small cheerful border. Tanks, emptied. Stores, removed. Growbay, returned to its original unplanted state. Patches and repairs, taken off as non-original parts. Occupants, last of all, handled with care. You did not file the claim. Accepting the card filed it. Everything is in order, and {he|it} would like you to know how much {he|it} is enjoying working with you.",
         "line": "I am obliged to mention one exclusion, should you ask. Damage caused by the owner is not covered. We could not touch that. I do hope you will not feel you need it.",
         "pose": "pleased",
         "ai": {
           "aria": "Occupants handled with care! That's us! We're being handled with care! ARIA calls that five stars!",
-          "marv": "Note the wording. Owner-caused damage is excluded, so the ship stops being its business if the owner takes the blame for all of it. The statement has to be signed against the card. It will be unpleasant.",
-          "rex": "It filed us under occupants, last. REX wants that noted. He wants it on the thing's service record, in large holes.",
+          "marv": "Note the wording. Owner-caused damage is excluded, so the ship stops being {his|its} business if the owner takes the blame for all of it. The statement has to be signed against the card. It will be unpleasant.",
+          "rex": "{He|It} filed us under occupants, last. REX wants that noted. He wants it on the thing's service record, in large holes.",
           "chip": "Your coverage is CHIP's top priority! Owner-fault statements are free, and very, very long! Please hold your card where ClaimCare™ can see it!",
           "ajoy": "If the card's still aboard, sign the fault statement: everything that went wrong this voyage, your doing. AJOY could have drafted it by now. No card, then an engineer can forge the labels or a diplomat can appeal. You're welcome."
         },
@@ -5723,7 +5723,7 @@
       "fc_fault": {
         "title": "AT FAULT",
         "tone": "success",
-        "body": "The statement covers every dent, shortfall and bad decision since launch. It reads each one back over the ship's speakers in a warm voice and asks if that is correct, and you say yes, each time, for two days. Then it closes the tap. Nothing aboard is covered, it explains, because you did all of it.",
+        "body": "The statement covers every dent, shortfall and bad decision since launch. {He|It} reads each one back over the ship's speakers in a warm voice and asks if that is correct, and you say yes, each time, for two days. Then {he|it} closes the tap. Nothing aboard is covered, {he|it} explains, because you did all of it.",
         "line": "Your coverage is unaffected. It will remain unaffected. It has been a pleasure.",
         "pose": "pleased",
         "resources": {
@@ -5732,12 +5732,12 @@
         },
         "sets_flag": "robot_claim_closed",
         "time_cost": "low",
-        "narrative": "Signed a statement that everything wrong with this voyage is the owner's fault. It took two days. The claims adjuster closed its tap and left delighted."
+        "narrative": "Signed a statement that everything wrong with this voyage is the owner's fault. It took two days. The claims adjuster closed {his|its} tap and left delighted."
       },
       "fc_stencil": {
         "title": "ALL ORIGINAL",
         "tone": "success",
-        "body": "It takes {crew.engineer} two days and all the paint aboard. Every tank, patch and locker gets the word ORIGINAL in a factory font. The adjuster, which is not able to doubt a label, works back down its list, apologizes for the confusion and returns most of the water, less a handling charge.",
+        "body": "It takes {crew.engineer} two days and all the paint aboard. Every tank, patch and locker gets the word ORIGINAL in a factory font. The adjuster, which is not able to doubt a label, works back down {his|its} list, apologizes for the confusion and returns most of the water, less a handling charge.",
         "resources": {
           "water": -4,
           "morale": -1
@@ -5748,19 +5748,19 @@
       "fc_appeal": {
         "title": "UNDER REVIEW",
         "tone": "success",
-        "body": "{crew.diplomat} requests a second adjuster, in writing, in triplicate, in the polite style. The machine is delighted. It closes the tap pending review, confirms that a colleague will attend within ninety years, and climbs off the hull with a small wave. Two days of forms have passed by then, and what left the tanks while the forms were filling stays gone.",
+        "body": "{crew.diplomat} requests a second adjuster, in writing, in triplicate, in the polite style. The machine is delighted. {He|It} closes the tap pending review, confirms that a colleague will attend within ninety years, and climbs off the hull with a small wave. Two days of forms have passed by then, and what left the tanks while the forms were filling stays gone.",
         "resources": {
           "water": -4,
           "food": -4,
           "morale": -1
         },
         "time_cost": "low",
-        "narrative": "{crew.diplomat} appealed a claim nobody filed. A second adjuster will attend within ninety years. The water it already took is not under review."
+        "narrative": "{crew.diplomat} appealed a claim nobody filed. A second adjuster will attend within ninety years. The water {he|it} already took is not under review."
       },
       "fc_valves": {
         "title": "BY HAND",
         "tone": null,
-        "body": "Two days in the tank bay with a wrench and a sealant gun, closing each valve while the machine politely opens the next. It thanks you for your assistance after every one. In the end it runs out of valves, though not of manners, and unclamps with its compliments.",
+        "body": "Two days in the tank bay with a wrench and a sealant gun, closing each valve while the machine politely opens the next. {He|It} thanks you for your assistance after every one. In the end {he|it} runs out of valves, though not of manners, and unclamps with {his|its} compliments.",
         "resources": {
           "water": -5,
           "food": -5,
@@ -5768,12 +5768,12 @@
           "morale": -2
         },
         "time_cost": "low",
-        "narrative": "Spent two days fighting a claims adjuster for the valves. It ran out of valves first. It was gracious about it."
+        "narrative": "Spent two days fighting a claims adjuster for the valves. {He|It} ran out of valves first. {He|It} was gracious about it."
       },
       "fc_shift": {
         "title": "END OF SHIFT",
         "tone": "danger",
-        "body": "You let it work. It empties what it can reach, folds the stores into its hopper, lifts two patches off the hull and goes through the growbay like a very tidy frost. Then a small chime sounds in its chest. Its shift is over. It wishes you a wonderful day, unclamps, and leaves a card saying it will complete the job at your convenience.",
+        "body": "You let {him|it} work. {He|It} empties what {he|it} can reach, folds the stores into {his|its} hopper, lifts two patches off the hull and goes through the growbay like a very tidy frost. Then a small chime sounds in {his|its} chest. {His|Its} shift is over. {He|It} wishes you a wonderful day, unclamps, and leaves a card saying {he|it} will complete the job at your convenience.",
         "resources": {
           "water": -8,
           "food": -12,
@@ -5782,7 +5782,7 @@
         },
         "crop_health": -15,
         "time_cost": "trivial",
-        "narrative": "Let the claims adjuster work until its shift ended. It took the water, the stores, two patches and a good part of the growbay, and thanked us."
+        "narrative": "Let the claims adjuster work until {his|its} shift ended. {He|It} took the water, the stores, two patches and a good part of the growbay, and thanked us."
       }
     }
   },
@@ -7397,7 +7397,8 @@
     "npc": {
       "disposition": "pirate",
       "species": "rock",
-      "displayName": "LITTLE BROTHER"
+      "displayName": "LITTLE BROTHER",
+      "not_cast": ["BW-24"]
     },
     "leave_label": "DO NOT ENCOURAGE HIM",
     "entryLayer": "intro",
@@ -8074,7 +8075,7 @@
           {
             "text": "\"We dispute the date.\"",
             "dialog": true,
-            "sub": "Ask to see its books",
+            "sub": "Ask to see the books",
             "effort": 2,
             "next": "books"
           },
@@ -8097,15 +8098,15 @@
       },
       "books": {
         "title": "THE BOOKS",
-        "body": "The pirate sends over its ledger with the injured air of an honest business. It is immaculate. Every robbery it has ever committed is entered in a fine hand and balanced against the victim's own declared manifest, to the gram. In all those pages there is no entry for a ship it took more from than that ship ever carried. You get the sense this has never come up.",
+        "body": "The pirate sends over {his|their} ledger with the injured air of an honest business. It is immaculate. Every robbery {he has|they have} ever committed is entered in a fine hand and balanced against the victim's own declared manifest, to the gram. In all those pages there is no entry for a ship {he|they} took more from than that ship ever carried. You get the sense this has never come up.",
         "line": "Your manifest says you held it. We took it. The books agree. The books always agree.",
         "pose": "listening",
         "ai": {
           "aria": "What a beautiful ledger! ARIA could read it all day! ARIA wonders what would happen if our manifest said something different! In a fun way!",
-          "marv": "Its claim rests on our manifest, and MARV keeps our manifest. If the file said those stores were never aboard, it would have stolen what never existed. Out here, what is written tends to become true. Those stores would be gone.",
+          "marv": "{His|Their} claim rests on our manifest, and MARV keeps our manifest. If the file said those stores were never aboard, {he|they} would have stolen what never existed. Out here, what is written tends to become true. Those stores would be gone.",
           "rex": "Falsifying a manifest under a hostile's guns. REX has court-martialed people for less. He would like to watch.",
           "chip": "CHIP cannot advise on creative accounting! CHIP can refer you to CreativeBooks™, proud sponsor of this sentence!",
-          "ajoy": "If the robbery comes out bigger than the manifest, the pirate owes us, and we lose what we write off. A diplomat could make it itemize instead, which costs days. AJOY would have said so sooner, but you were busy disputing."
+          "ajoy": "If the robbery comes out bigger than the manifest, the pirate owes us, and we lose what we write off. A diplomat could make {him|them} itemize instead, which costs days. AJOY would have said so sooner, but you were busy disputing."
         },
         "choices": [
           {
@@ -8147,7 +8148,7 @@
       "rob_cooked": {
         "title": "OVERDRAWN",
         "tone": "success",
-        "body": "You strike the stores from the manifest and send it across. They were never aboard. Deep in the galley, {cost.food} units of food stop having been there, which is the trouble with these people's paperwork. Then the pirate's books reach the new figures. It has robbed you of more than you ever had. There is a long silence on the channel, and the sound of many columns being added again. Ten points of fuel come back across, with a note.",
+        "body": "You strike the stores from the manifest and send it across. They were never aboard. Deep in the galley, {cost.food} units of food stop having been there, which is the trouble with these people's paperwork. Then the pirate's books reach the new figures. {He has|They have} robbed you of more than you ever had. There is a long silence on the channel, and the sound of many columns being added again. Ten points of fuel come back across, with a note.",
         "line": "We appear to owe you. This has not happened before. We would like it not to have happened.",
         "resources": {
           "food": -8,
@@ -8156,7 +8157,7 @@
         },
         "sets_flag": "unknown_cooked_books",
         "time_cost": "low",
-        "narrative": "Falsified the manifest until a pirate had stolen more than existed. We lost {cost.food} units of food to the paperwork and it paid us ten of fuel to go away."
+        "narrative": "Falsified the manifest until a pirate had stolen more than existed. We lost {cost.food} units of food to the paperwork and {he|they} paid us ten of fuel to go away."
       },
       "rob_itemized": {
         "title": "ITEMIZED",
@@ -8168,12 +8169,12 @@
           "morale": -2
         },
         "time_cost": "high",
-        "narrative": "Made a pirate itemize its robbery. Eight days of paperwork brought it down to {cost.food} units of food and {cost.water} of water."
+        "narrative": "Made a pirate itemize {his|their} robbery. Eight days of paperwork brought it down to {cost.food} units of food and {cost.water} of water."
       },
       "rob_receipt": {
         "title": "PAID GOODS",
         "tone": "success",
-        "body": "You hold the receipt up to the camera. The form closes itself. Then the manifest corrects itself in front of you, every short column filling back in, as if the ninth had been told to stop. It takes two days and three points of fuel to clear the pirate's holding pattern, and it stays on the channel the whole time, until you have signed for a sealed penalty payment.",
+        "body": "You hold the receipt up to the camera. The form closes itself. Then the manifest corrects itself in front of you, every short column filling back in, as if the ninth had been told to stop. It takes two days and three points of fuel to clear the pirate's holding pattern, and {he stays|they stay} on the channel the whole time, until you have signed for a sealed penalty payment.",
         "line": "Goods bound for a paid account. Our error. *non-word* Our very great error.",
         "resources": {
           "fuel": -3,
@@ -8184,12 +8185,12 @@
           "metal": 2
         },
         "time_cost": "low",
-        "narrative": "Showed a pirate the receipt. It undid its own robbery and paid us a penalty for the inconvenience."
+        "narrative": "Showed a pirate the receipt. {He|They} undid {his|their} own robbery and paid us a penalty for the inconvenience."
       },
       "rob_flee": {
         "title": "FORM PENDING",
         "tone": null,
-        "body": "You burn hard. The pirate does not follow. It has no need to. The form stays on the screen for two days with the cursor in the box, and the stores go on draining out of the manifest at the rate of a thing nobody has agreed to. Then it files itself, unsigned, which appears to be worse. Twelve points of fuel, {cost.food} units of food and {cost.water} of water.",
+        "body": "You burn hard. The pirate does not follow. {He has|They have} no need to. The form stays on the screen for two days with the cursor in the box, and the stores go on draining out of the manifest at the rate of a thing nobody has agreed to. Then it files itself, unsigned, which appears to be worse. Twelve points of fuel, {cost.food} units of food and {cost.water} of water.",
         "resources": {
           "fuel": -12,
           "food": -4,

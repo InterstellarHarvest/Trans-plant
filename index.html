@@ -24,6 +24,7 @@
 <link href="resources/css/screen-end.css" rel="stylesheet">
 <link href="resources/css/screen-shipslog.css" rel="stylesheet">
 <link href="resources/css/screen-records.css" rel="stylesheet">
+<link href="resources/css/screen-bounty.css" rel="stylesheet"> <!-- ruling 155: the Bounty Board, the log's Bounties, Most Wanted -->
 <link href="resources/css/screen-inventory.css" rel="stylesheet"> <!-- cargo hold -->
 <script>
 /* Double-click launch: browsers block fetch()/XHR on file:// pages, so
@@ -377,6 +378,28 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
 .map-scanned.d-medium { background: #d4b04a; }
 .under-here { opacity: 0.12; }
 .map-scanned.d-hard, .map-scanned.d-ultra { background: #cc6c4c; color: #f4e6d0; }
+/* Lane risk (drawLanes) and the active warrant (drawWarrant), ruling 155. */
+.lane-icon { width: 14px; height: 14px; flex: none; fill: currentColor; shape-rendering: crispEdges; }
+#ovmap-lanes { position: absolute; left: 15px; right: 15px; top: 65px; display: flex; gap: 14px; z-index: 6; }
+.lane-card { flex: 1; height: 84px; display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 11px; padding: 10px 12px; color: var(--ink);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 11%, #080d16), #080d16); border: 1px solid color-mix(in srgb, var(--ink) 46%, #080d16); border-left: 3px solid var(--ink); }
+.lane-card .lane-icon { width: 42px; height: 42px; }
+.lane-card h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 6px; font: 10px 'Press Start 2P', monospace; }
+.lane-card h3 span { font: 15px 'VT323', monospace; letter-spacing: 1px; }
+.lane-card p { margin: 0; font: 18px/18px 'VT323', monospace; color: #e5d9c0; }
+.lane-card p:last-child { color: #afc1cd; }
+.map-branch-flavor.lane-badge { display: flex; align-items: center; gap: 6px; font-size: 7px; background: #080e1b; text-shadow: none; border-color: currentColor; }
+.map-branch-flavor.lane-badge.flavor-hostile { --flavor-color: #ff7969; }
+.map-branch-flavor.lane-badge.flavor-safe { --flavor-color: #99dba0; }
+.lane-stop.locked .shape { filter: brightness(0.94); box-shadow: 0 0 7px var(--halo); border-color: var(--halo); }
+.map-node.lane-stop .map-node-label { opacity: 1; color: #dbcfae; }
+#ovmap-warrant { position: absolute; right: 16px; top: 30px; white-space: nowrap; display: flex; align-items: center; gap: 8px; font: 18px/18px 'VT323', monospace; letter-spacing: 1px; }
+#ovmap-warrant.target, .map-warrant.target { color: #ff6a5a; }
+#ovmap-warrant.search, .map-warrant.search { color: #ffc15a; }
+.map-warrant.cleared { color: #8aa0b0; }
+.map-warrant { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; display: grid; place-items: center; pointer-events: none; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000); }
+.map-warrant .lane-icon { width: 42px; height: 42px; }
+.map-warrant.search .lane-icon, .map-warrant.cleared .lane-icon { width: 28px; height: 28px; }
 #ovmap-footer {
   position: absolute; left: 14px; right: 14px; bottom: 14px;
   display: flex; align-items: center; justify-content: space-between;
@@ -453,6 +476,9 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
 .map-branch-flavor.flavor-agricultural   { --flavor-color: #cb9c5d; } /* earthy amber */
 .map-node.br-alpha .map-branch-flavor { top: auto; bottom: calc(100% + 26px); } /* outer side of the row */
 .map-node.br-beta  .map-branch-flavor { bottom: auto; top: calc(100% + 26px); }
+/* a scan's tag on the badge's side of the stop: the badge stands clear of it */
+.map-node.br-alpha.is-scanned:not(.label-above) .map-branch-flavor { bottom: calc(100% + 36px); }
+.map-node.br-beta.is-scanned.label-above .map-branch-flavor { top: calc(100% + 36px); }
 
 /* ── Encounter screen ───────────────────────────────────────────── */
 #screen-encounter { background: var(--bg-empty); }
@@ -1035,6 +1061,8 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
 
   <div id="overlay-map" class="overlay dim-behind">
     <div id="ovmap-header"></div>
+    <div id="ovmap-warrant"></div>
+    <div id="ovmap-lanes"></div>
     <div id="ovmap-viewport">
       <svg id="ovmap-connections"></svg>
       <div id="ovmap-nodes"></div>
@@ -1061,6 +1089,7 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
       </div>
       <footer class="log-footer">
         <span class="log-footer-meta">VOICED BY <strong id="slog-voice">MARV</strong> · <span id="slog-day">DAY 0</span></span>
+        <button type="button" id="slog-bounties">BOUNTIES</button>
       </footer>
     </div>
     <div id="slog-expand-modal" style="display:none;">
@@ -1077,6 +1106,11 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
     </div>
   </div>
 
+  <!-- Bounty Board, the log's Bounties page, Most Wanted (ruling 155):
+       drawn by engine/js/screens/bountyboard.js. -->
+  <div id="overlay-bounty" class="overlay" role="dialog" aria-modal="true" aria-label="Bounty Board"></div>
+  <div id="overlay-wanted" class="overlay" role="dialog" aria-modal="true" aria-label="Most Wanted"></div>
+
   <!-- Records — run history + best scores (owner ruling 89). Opened from
        the title screen; logic engine/js/screens/records.js, styles
        resources/css/screen-records.css. -->
@@ -1092,6 +1126,7 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
       <div id="rec-runs"></div>
       <footer class="rec-footer">
         <span class="rec-note">Best arrivals count only current-scale runs whose crop arrived alive.</span>
+        <button class="rec-btn" id="rec-wanted">Most Wanted</button>
         <button class="rec-btn" id="rec-clear">Clear Records</button>
         <span id="rec-confirm" style="display:none;">Clear every record? <button class="rec-btn danger" id="rec-yes">Yes, clear</button> <button class="rec-btn" id="rec-no">Keep</button></span>
       </footer>
@@ -1689,7 +1724,7 @@ const RES_CRITICAL = 12;
 // crisis (demo-crew).
 const MORALE_LOW = 30;
 // behind_schedule trigger (rulings 82, 108): the run is projected to arrive
-// late — Orders' ARRIVAL (projectedArrivalDay) past the deadline — checked
+// late (projectedArrivalDay, at AVG_STOP_DAYS a stop, past the deadline), checked
 // once SCHEDULE_CHECK_FROM of the trail is flown (early stops swing it).
 const SCHEDULE_CHECK_FROM = 0.25;
 // engine_strain trigger (ruling 83): each leg flown at PLAID rolls for strain,
@@ -1778,6 +1813,9 @@ const CROP_MATURITY_DEFAULT = 90;
 <script src="engine/js/screens/records.js"></script>
 <script src="engine/js/shipslog.js"></script>
 <script src="engine/js/screens/inventory.js"></script> <!-- cargo hold -->
+<script src="engine/js/pirates.js"></script><!-- ruling 155: the pirate captains, their contacts and the travel scheduler -->
+<script src="engine/js/bounty.js"></script><!-- ruling 155: warrants, hunts and the lifetime file -->
+<script src="engine/js/screens/bountyboard.js"></script>
 <script src="engine/js/mishaps.js"></script><!-- ruling 142: travel-leg mishaps and their popup -->
 
 <script>
@@ -1818,6 +1856,10 @@ const MODULE_PATHS = {
   materials:     'modules/materials/materials.json',
   recipes:       'modules/recipes/recipes.json',
   mishaps:       'modules/mishaps/mishaps.json', // ruling 142: engine/js/mishaps.js
+  pirate_rules:    'modules/pirates/rules.json', // ruling 155: engine/js/pirates.js, bounty.js
+  pirate_captains: 'modules/pirates/captains.json',
+  pirate_scenes:   'modules/pirates/encounters.json',
+  pirate_lines:    'modules/pirates/lines.json',
 };
 
 const MOD = {};       // raw loaded modules
@@ -1942,6 +1984,7 @@ const STATE = {
   pendingMishap: null,      // ruling 142: the mishap popup waiting on the player (its effects already applied)
   mishapLastLeg: null,      // the leg (STATE.visited size) the last mishap happened on (cooldown)
   mishapCount:  0,          // mishaps this run
+  pirates:      null,       // ruling 155: this voyage's pirate and warrant record (pirates.js)
 };
 
 /* ────────────────────────────────────────────────────────────────
@@ -1987,6 +2030,7 @@ const SAVED_FIELDS = [
   'artSeed', // scene_art.js picks backdrop + NPC-face variants from it: a reload shows the same images
   'passengers', // rescued survivors riding to the next station
   'stationVisit', // station approach: this stop's rolls (hail-first, fee), drawn event, docked / waved off
+  'pirates', // ruling 155: who was met, what is owed, the warrants, the contact on screen and what waits behind it
   'alertedNode', // cruise.js: the stop whose arrival alert has shown (a reload logged it again)
   'traderAt', 'forcedEvent', // cruise.js: the trader-presence roll per stop; a during-wait event waiting on the player (a reload can't dodge either)
   'tradersMet', // cruise.js: the trader already met at a stop (a second TRADE skips the first-meeting pitch)
@@ -2082,7 +2126,7 @@ function hasSave() {
    LOAD can fire mid-combat, mid-minigame, with the Stop menu open…):
    none of it may resolve into, or linger over, the loaded run. */
 function teardownLiveUI() {
-  for (const fn of ['abortCombat', 'abortMinigame', 'abortMining', 'abortEngineRepair', 'abortFabricator', 'abortCruiseWait', 'abortMishap']) { // abortCruiseWait: cruise.js multi-day WAIT/REST
+  for (const fn of ['abortCombat', 'abortMinigame', 'abortMining', 'abortEngineRepair', 'abortFabricator', 'abortCruiseWait', 'abortMishap', 'abortBounty']) { // abortCruiseWait: cruise.js multi-day WAIT/REST
     if (typeof window[fn] === 'function') { try { window[fn](); } catch (_) {} }
   }
   document.querySelectorAll('#game .overlay.active').forEach(o => o.classList.remove('active'));
@@ -2100,7 +2144,7 @@ function loadRun(key) {
   for (const k of SAVED_FIELDS) if (k in snap) STATE[k] = snap[k];
   // A save from before a field existed must not inherit the run that was
   // in memory (Continue after a finished run kept its callbacks/carry).
-  const FRESH = { weaponDeals: () => ({}), pendingMishap: () => null, mishapLastLeg: () => null, mishapCount: () => 0, tradersMet: () => ({}), flagFirstSeen: () => ({}), calledBack: () => [], lastCallbackLeg: () => null, dayCarry: () => 0, soilSurveys: () => 0, researchReady: () => true, researchKey: () => null, crisisPatient: () => null, scanIntelEvent: () => null, itemValues: () => ({}), itemPickups: () => ({}), crafted: () => ({}), plaidLegs: () => 0, engineStrain: () => false, tipsShown: () => [], pendingArrival: () => null, waitInProgress: () => null, eventDraws: () => ({}), itemSeq: () => 0, materialPickups: () => ({}), artSeed: rollArtSeed, traderAt: () => ({}), forcedEvent: () => null, alertedNode: () => null, passengers: () => [], stationVisit: () => null, eventLastStop: () => ({}), captainHP: () => 100, moraleWhy: () => ({}), shipModel: () => SHIP_DEFAULT, spareJarUsed: () => false }; // traderAt/forcedEvent: cruise.js; captainHP: pre-ruling-29 saves start the captain at full HP
+  const FRESH = { pirates: () => null, weaponDeals: () => ({}), pendingMishap: () => null, mishapLastLeg: () => null, mishapCount: () => 0, tradersMet: () => ({}), flagFirstSeen: () => ({}), calledBack: () => [], lastCallbackLeg: () => null, dayCarry: () => 0, soilSurveys: () => 0, researchReady: () => true, researchKey: () => null, crisisPatient: () => null, scanIntelEvent: () => null, itemValues: () => ({}), itemPickups: () => ({}), crafted: () => ({}), plaidLegs: () => 0, engineStrain: () => false, tipsShown: () => [], pendingArrival: () => null, waitInProgress: () => null, eventDraws: () => ({}), itemSeq: () => 0, materialPickups: () => ({}), artSeed: rollArtSeed, traderAt: () => ({}), forcedEvent: () => null, alertedNode: () => null, passengers: () => [], stationVisit: () => null, eventLastStop: () => ({}), captainHP: () => 100, moraleWhy: () => ({}), shipModel: () => SHIP_DEFAULT, spareJarUsed: () => false }; // traderAt/forcedEvent: cruise.js; captainHP: pre-ruling-29 saves start the captain at full HP
   for (const [k, mk] of Object.entries(FRESH)) if (!(k in snap)) STATE[k] = mk();
   // Older saves had one face per folder. Keep that shared identity for
   // existing acquaintances, while allowing new people to draw independently.
@@ -2120,6 +2164,7 @@ function loadRun(key) {
     STATE.byId[n.id] = n;
   }
   SceneArt.assignStationApproaches(STATE.nodes); // a save from before stations carried their exterior: the pick its art seed gives
+  Pirates.restore(); // the pirate scene on screen exists again (it is built, not loaded)
   // Transients — a resumed run always lands at the cruise hub.
   STATE.currentEvent = null; STATE.currentNode = null;
   STATE.layerStack = null; STATE.currentOutcomeId = null;
@@ -2198,6 +2243,7 @@ function loadRun(key) {
       window.pushCruiseLog('◆ ' + (qev.title || 'The job') + ' — abandoned partway. Whatever was in hand stays behind, and the time is spent all the same.' + (quit.hurt ? ' ' + quit.hurt : ''));
       renderHUD(); renderCruise();
       if (checkFailure()) return true;
+      if (Pirates.resume()) return true; // whoever waited for this to be over
       // A station's arrival event leads on to the approach, as ✕ QUIT's
       // Continue does (StationVisit.afterEvent).
       if (StationVisit.afterQuit(qev.id)) return true;
@@ -2225,6 +2271,7 @@ function loadRun(key) {
     }
     renderHUD(); renderCruise();
     if (checkFailure()) return true;
+    if (Pirates.resume()) return true; // a pirate stopped the ship on its way to something: go on to that
     if (StationVisit.afterQuit(pc.ev)) return true;
     saveRun();
     return true;
@@ -2234,6 +2281,8 @@ function loadRun(key) {
   const pe = snap.pendingEvent && EVENTS[snap.pendingEvent];
   STATE._shoppedThisEvent = !!(pe && snap.pendingShopped); // walking off still costs the haggling day
   if (pe && STATE.byId[STATE.currentId]) enterEvent(STATE.byId[STATE.currentId], pe, { variantIndex: snap.pendingVariant, bodyPick: snap.pendingBodyPick, layerStack: snap.pendingLayers, layerVisits: snap.pendingVisits, speaker: snap.pendingSpeaker });
+  // Saved on the outcome of a pirate scene: what it held up comes next.
+  else if (Pirates.resume()) return true;
   // Saved on an outcome inside a station visit (the arrival event, a room):
   // carry the visit on as Continue does — the approach, or back to the dock
   // (never the hub with the station skipped).
@@ -2295,6 +2344,7 @@ function applySetupToState(sel) {
   // effects and name pool. A blank name field draws from its pool.
   { const v = sel.vessel ? shipDef(sel.vessel) : null; STATE.shipModel = v ? v.key : SHIP_DEFAULT; }
   STATE.spareJarUsed = false;
+  Pirates.reset(); // a new voyage: nobody has met you, no warrant is open
   const namePool = shipNamePool();
   STATE.shipName  = (sel.ship && String(sel.ship).trim()) || (namePool.length ? namePool[Math.floor(Math.random() * namePool.length)] : 'The Ship');
 
@@ -3525,10 +3575,12 @@ function activeTriggers() {
   if (frac <= 0.15 || legs <= 2) active.add('journey_start');
   if (frac >= 0.85 || P - legs <= 2) active.add('journey_end');
   if (frac >= JOURNEY_MID_FROM && frac <= JOURNEY_MID_TO) active.add('journey_mid');
-  // Behind schedule (rulings 82, 108): Orders' own ARRIVAL projection
+  // Behind schedule (rulings 82, 108): the arrival projection
   // (projectedArrivalDay: the legs left at the pace in force) lands past
-  // the deadline. Only once a quarter of the trail is flown.
-  if (frac >= SCHEDULE_CHECK_FROM && STATE.baseDays > 0 && projectedArrivalDay() > STATE.baseDays) active.add('behind_schedule');
+  // the deadline. Only once a quarter of the trail is flown. Always at
+  // AVG_STOP_DAYS: what Orders shows can be corrected without changing
+  // which scenes are drawn (ruling 157).
+  if (frac >= SCHEDULE_CHECK_FROM && STATE.baseDays > 0 && projectedArrivalDay(null, AVG_STOP_DAYS) > STATE.baseDays) active.add('behind_schedule');
   // Engine strain (ruling 83): a PLAID leg's strain roll came up.
   if (STATE.engineStrain) active.add('engine_strain');
   // Crop state — thresholds from the selected crop's own crops.json
@@ -3602,7 +3654,8 @@ function weightedDraw(candidates, weightFn) {
    by the pity counter), and gives currently-active crisis triggers a
    large-but-not-guaranteed weight bump so normal content isn't fully
    locked out during a crisis. Returns null if nothing matches. */
-function selectEvent(node, stop) {
+// ban: events that may not be drawn here (pirates.js: never a second pirate at a stop).
+function selectEvent(node, stop, ban) {
   const triggers = activeTriggers();
   const rules = MOD.map_rules.trails[STATE.trail];
   // Pity relief reweights the trail's own table and suspends the late
@@ -3612,7 +3665,7 @@ function selectEvent(node, stop) {
     ? { easy: (rules.event_difficulty_weights.easy || 0) * 3 + 10, medium: (rules.event_difficulty_weights.medium || 0) * 2 + 5, hard: (rules.event_difficulty_weights.hard || 0) * 0.3, ultra: (rules.event_difficulty_weights.ultra || 0) * 0.1 }
     : lateDifficultyWeights(rules, journeyFrac());
 
-  let candidates = Object.values(EVENTS).filter(ev => eventEligible(ev, node, triggers));
+  let candidates = Object.values(EVENTS).filter(ev => eventEligible(ev, node, triggers) && !(ban && ban(ev)));
   // Departure comes first: until the ship has 'departed', a launch event
   // takes the first ordinary stop (not a station or fork, whose events
   // the run needs) — one of them, and only one (they share the flag).
@@ -4031,8 +4084,12 @@ function scoutAhead(depth, intel) {
         const prev = STATE.scouted[nid];
         const ev = prev ? (prev.ev && EVENTS[prev.ev]) : selectEvent(n, here + d + 1);
         STATE.scouted[nid] = { ev: ev ? ev.id : null, intel: !!(intel || (prev && prev.intel)) };
+        // Ruling 155: an armed ship waiting there is on the scope too, and stays as read.
+        STATE.scouted[nid].pirate = prev && prev.pirate != null ? prev.pirate : Pirates.scoutPirate(n, here + d + 1, ev);
         const diff = ev ? (Array.isArray(ev.difficulty) ? ev.difficulty[0] : ev.difficulty) : null;
-        lines.push((n.name || n.node_type) + ': ' + (ev ? (ev.title || 'contact') + (diff ? ' [' + String(diff).toUpperCase() + ']' : '') : 'quiet — nothing on the scopes'));
+        lines.push((n.name || n.node_type) + ': ' + (ev ? (ev.title || 'contact') + (diff ? ' [' + String(diff).toUpperCase() + ']' : '') : 'quiet — nothing on the scopes') + (STATE.scouted[nid].pirate ? '. Armed contact in the area.' : ''));
+        // A look down an uncharted lane reads its marker.
+        if (n.branch_flavor && n.branch_hidden && !n.branch_read) { n.branch_read = true; lines.push('Lane marker: ' + String(n.branch_flavor).replace(/_/g, ' ').toUpperCase() + '.'); }
       }
     }
     frontier = next;
@@ -4192,8 +4249,8 @@ function nodePositions() {
 function branchFlavorDisplay(n) {
   const fork = STATE.nodes.find(f => connectionsOf(f).includes(n.id));
   const reached = !!fork && (STATE.visited.has(fork.id) || STATE.currentId === fork.id);
-  if (!reached) return { text: '???', state: 'hidden' };
-  if (n.branch_hidden) return { text: '???', state: 'uncharted' };
+  if (!reached && !n.branch_read) return { text: '???', state: 'hidden' };
+  if (n.branch_hidden && !n.branch_read) return { text: '???', state: 'uncharted' };
   return { text: String(n.branch_flavor).replace(/_/g, ' ').toUpperCase(), state: 'revealed' };
 }
 
@@ -4225,6 +4282,7 @@ function renderMapOverlay() {
       line.setAttribute('stroke', visited ? '#c8a85a' : 'rgba(140,160,180,0.35)');
       line.setAttribute('stroke-width', visited ? '2' : '1.5');
       line.setAttribute('stroke-dasharray', visited ? '0' : '4 4');
+      line.dataset.leg = n.id + '>' + tid;
       svg.appendChild(line);
     }
   }
@@ -4292,12 +4350,16 @@ function renderMapOverlay() {
       const diff = ev ? String(Array.isArray(ev.difficulty) ? ev.difficulty[0] : ev.difficulty || '').toUpperCase() : '';
       const tag = document.createElement('div');
       tag.className = 'map-scanned' + (diff ? ' d-' + diff.toLowerCase() : '');
+      el.classList.add('is-scanned');
       tag.textContent = ev ? diff : 'QUIET'; // short: neighbours' tags alternate sides like the labels
       el.appendChild(tag);
       el.title = n.name + ' — scanned: ' + (ev ? (ev.title || 'contact') + ' [' + diff + ']' : 'quiet');
     }
     nodesEl.appendChild(el);
   }
+
+  drawLanes(nodesEl, svg);
+  drawWarrant(nodesEl);
 
   // YOU ARE HERE wins its spot: a port-lane label it would sit on (the
   // lane passing above the current stop) fades under it.
@@ -4313,6 +4375,83 @@ function renderMapOverlay() {
   const cur = STATE.byId[STATE.currentId];
   const info = document.getElementById('ovmap-info');
   info.innerHTML = `<b>${escapeHTML(cur.name)}</b>${cur.short && cur.short !== cur.name ? ' <span class="sub">(' + escapeHTML(cur.short) + ')</span>' : ''} — ${cur.description}`;
+  const lanes = document.getElementById('ovmap-lanes').childElementCount;
+  if (lanes) info.innerHTML = '<b>' + escapeHTML(cur.name) + '</b> — ' + (nodesEl.querySelector('.map-branch-flavor.uncharted') ? 'One lane is uncharted. Its pirate risk is unknown.' : 'Pirate risk applies to the whole lane.') + ' Choose on the encounter screen.';
+}
+
+/* Pirate risk by lane (ruling 155; the approved Hostile Routes review):
+   a known HOSTILE lane is a dashed red line with a skull, SAFE a green
+   one with a shield, an uncharted lane a dotted one with a question
+   mark, each with its name beside it. At the fork the two lanes are
+   compared above the map. */
+const LANE_ART = {
+  hostile: ['....######....','..##########..','.############.','.############.','.##...##...##.','.##...##...##.','..####..####..','....######....','....#.#.##....','##..........##','####......####','...########...','####......####','##..........##'],
+  safe:    ['......##......','....######....','..##########..','.###......###.','.##........##.','.##......#.##.','.##..#..#..##.','..##..##..##..','..##......##..','...##....##...','....##..##....','.....####.....','......##......','..............'],
+  unknown: ['..............','....######....','...########...','..###....###..','..##.....###..','........###...','......####....','.....###......','.....##.......','..............','.....##.......','.....##.......','..............','..............'],
+  other:   ['..............','..............','..............','.........#....','.........##...','.........###..','.############.','.############.','.........###..','.........##...','.........#....','..............','..............','..............'],
+  target:  ['......##......','......##......','...########...','..##......##..','..#........#..','..#........#..','####..##..####','####..##..####','..#........#..','..#........#..','..##......##..','...########...','......##......','......##......'],
+  search:  ['..............','...#####......','..##...##.....','.##.....##....','.#.......#....','.#.......#....','.#.......#....','.##.....##....','..##...##.....','...########...','........####..','.........####.','..........###.','...........#..'],
+  cleared: ['..............','..............','...........##.','..........###.','.........###..','........###...','.##....###....','.###..###.....','..######......','...####.......','....##........','..............','..............','..............'],
+};
+function laneIcon(type) {
+  return '<svg class="lane-icon" aria-hidden="true" viewBox="0 0 14 14"><path d="' + LANE_ART[type].map((row, y) => [...row].map((v, x) => v === '#' ? 'M' + x + ' ' + y + 'h1v1h-1z' : '').join('')).join('') + '"/></svg>';
+}
+const LANE_INK = { hostile: '#f56a5b', safe: '#88c990', unknown: '#b3a88b' };
+const LANE_DASH = { hostile: '6 4', safe: '0', unknown: '2 5' };
+function drawLanes(nodesEl, svg) {
+  const cards = document.getElementById('ovmap-lanes');
+  cards.innerHTML = '';
+  const cur = STATE.byId[STATE.currentId], here = nextAvailableNodes(), mark = id => nodesEl.querySelector('[data-node="' + id + '"]');
+  for (const fork of STATE.nodes.filter(n => n.node_type === 'fork')) {
+    const open = fork.id === cur.id && !branchPick(); // the choice is on screen
+    for (const key of ['alpha', 'beta']) {
+      const first = STATE.byId[fork.connects_to[key][0]], disp = branchFlavorDisplay(first);
+      if (disp.state === 'hidden') continue;
+      const type = disp.state === 'uncharted' ? 'unknown' : LANE_INK[first.branch_flavor] ? first.branch_flavor : 'other';
+      const badge = mark(first.id).querySelector('.map-branch-flavor');
+      if (type !== 'other') { badge.classList.add('lane-badge'); badge.insertAdjacentHTML('afterbegin', laneIcon(type)); }
+      const lane = [];
+      for (let n = first; n && n.branch; n = STATE.byId[connectionsOf(n)[0]]) lane.push(n);
+      // A lane already passed by goes back to the plain line.
+      const live = open || here.has(first.id) || lane.some(n => n.id === cur.id) || (!STATE.visited.has(fork.id) && fork.id !== cur.id);
+      const ink = LANE_INK[type] || getComputedStyle(badge).color;
+      if (live && type !== 'other') {
+        for (const leg of [[fork.id, first.id], ...lane.map(n => [n.id, connectionsOf(n)[0]])]) {
+          const line = svg.querySelector('[data-leg="' + leg.join('>') + '"]');
+          if (!line || (STATE.visited.has(leg[0]) && leg[0] !== cur.id && (STATE.visited.has(leg[1]) || leg[1] === cur.id))) continue; // flown: stays gold
+          line.setAttribute('stroke', ink); line.setAttribute('stroke-width', '2'); line.setAttribute('stroke-dasharray', LANE_DASH[type]);
+        }
+      }
+      if (!open) continue;
+      for (const n of lane) { const el = mark(n.id); el.classList.add('lane-stop'); el.style.setProperty('--halo', ink); }
+      const sc = STATE.scouted && STATE.scouted[first.id], tag = mark(first.id).querySelector('.map-scanned');
+      const next = sc && tag ? 'Next stop: ' + tag.textContent + (sc.pirate ? ' + ARMED' : '') + ' · ' : '';
+      if (next) { tag.remove(); mark(first.id).classList.remove('is-scanned'); } // said on the card, clear of the badge
+      const [name, risk, a, b] = type === 'hostile' ? ['HOSTILE', 'HIGH RISK', 'Pirate contact expected. You can negotiate.', next ? 'Contraband possible.' : 'Extra salvage possible, including contraband.']
+        : type === 'safe' ? ['SAFE', 'LOW RISK', 'Pirates are less likely to intercept you.', 'Standard salvage.']
+        : type === 'unknown' ? ['???', 'RISK UNKNOWN', 'No reliable report for this route.', 'A clean scan one stop earlier could have shown it.']
+        : [disp.text, 'NORMAL RISK', 'Pirates pass through here now and then.', 'Standard salvage.'];
+      cards.insertAdjacentHTML('beforeend', '<div class="lane-card" style="--ink:' + ink + '">' + laneIcon(type) + '<div><h3>' + (key === 'alpha' ? 'PORT' : 'STARBOARD') + ' · ' + escapeHTML(name) + '<span>' + risk + '</span></h3><p>' + a + '</p><p>' + next + b + '</p></div></div>');
+    }
+  }
+}
+/* The active warrant on the map: a red reticle where the target is known
+   to be, amber magnifiers where they may be, a tick on a site already
+   swept. The words are in the hover title and in the line under the header. */
+const WARRANT_WORDS = { target: 'TARGET', search: 'SEARCH', cleared: 'CLEARED' };
+function drawWarrant(nodesEl) {
+  const marks = Bounty.markers(), k = Bounty.active(), line = document.getElementById('ovmap-warrant');
+  line.textContent = '';
+  if (!k) return;
+  for (const [id, how] of Object.entries(marks)) {
+    const el = nodesEl.querySelector('[data-node="' + id + '"]');
+    if (!el) continue;
+    el.insertAdjacentHTML('beforeend', '<div class="map-warrant ' + how + '" role="img" aria-label="' + WARRANT_WORDS[how] + '">' + laneIcon(how) + '</div>');
+    el.title += ' — warrant: ' + WARRANT_WORDS[how].toLowerCase();
+  }
+  const how = k.hunt === 'search' ? 'search' : 'target';
+  line.className = how;
+  line.innerHTML = laneIcon(how) + escapeHTML((how === 'search' ? 'SEARCH · ' : 'TARGET · ') + Pirates.captain(k.target).name + ' · ' + Bounty.place(k));
 }
 
 /* connections_to may be an array (normal node) or an object keyed by
@@ -4853,6 +4992,7 @@ function stationPrice(g) { return Math.max(1, Math.round(g * stationPriceMult())
 // and the price written in the choice text all agree.
 function eventGoldMult() {
   const node = STATE.byId && STATE.byId[STATE.currentId];
+  if (STATE.currentEvent && STATE.currentEvent.pirate_scene) return 1; // a pirate's price is not a station's
   return (STATE.currentEvent && node && node.node_type === 'station') ? stationPriceMult() : 1;
 }
 function eventGold(g) { return eventGoldMult() < 1 ? Math.max(1, Math.round(g * eventGoldMult())) : g; }
@@ -4904,12 +5044,15 @@ function legTravelCost() {
   };
 }
 
-/* The one arrival projection: Orders' ARRIVAL and the behind_schedule
-   trigger both read it, so the warning fires exactly when Orders shows a
-   day past the deadline. Days so far, plus the legs still to fly (the
-   shortest route from here) at the pace given (default: the pace in
-   force), each leg its travel days plus a typical stop's time. */
-const AVG_STOP_DAYS = 2; // estimation only; the mechanics never use it
+/* The one arrival projection: Orders' ARRIVAL, the warrants, hunts and
+   wrecks. Days so far, plus the legs still to fly (the shortest route from
+   here) at the pace given (default: the pace in force), each leg its travel
+   days plus a typical stop's time; rounded once, at the end.
+   Ruling 157: an Interstellar stop takes longer than the others, so what is
+   shown there counts STOP_DAYS_SHOWN. The behind_schedule trigger keeps
+   AVG_STOP_DAYS on every trail: this is a forecast, not a rule. */
+const AVG_STOP_DAYS = 2;
+const STOP_DAYS_SHOWN = { interstellar: 2.4 };
 function remainingLegs() {
   if (!STATE.byId || !STATE.currentId) return 1;
   const seen = new Set([STATE.currentId]);
@@ -4927,13 +5070,35 @@ function remainingLegs() {
   }
   return Math.max(1, depth);
 }
-function projectedLegDays(paceIdx) {
+function projectedLegDays(paceIdx, stopDays = STOP_DAYS_SHOWN[STATE.trail] || AVG_STOP_DAYS) {
   const pace = paceDef(ORDERS_PACE[paceIdx]) || ordersPace();
-  return Math.max(1, travelDayBudget() / pathLegs()) * pace.etaMult + AVG_STOP_DAYS;
+  return Math.max(1, travelDayBudget() / pathLegs()) * pace.etaMult + stopDays;
 }
-function projectedArrivalDay(paceIdx) {
+function projectedArrivalDay(paceIdx, stopDays) {
   if (paceIdx == null) paceIdx = ORDERS_PACE.findIndex(p => p.id === ordersPace().id);
-  return STATE.daysElapsed + Math.max(1, Math.round(remainingLegs() * projectedLegDays(paceIdx)));
+  return STATE.daysElapsed + Math.max(1, Math.round(remainingLegs() * projectedLegDays(paceIdx, stopDays)));
+}
+/* Ruling 156: what a hunt or a fight's ending does to the delivery, in the
+   same estimate Orders shows (every lane of a fork is as long as the next, so
+   the legs left are the same whichever is picked). left: days to the
+   deadline; travel: days still to fly, a typical stop included; spare: what
+   that leaves. At the destination nothing is left to fly. */
+function deliveryOutlook() {
+  const here = STATE.byId && STATE.byId[STATE.currentId], left = STATE.baseDays - STATE.daysElapsed;
+  const travel = here && !connectionsOf(here).length ? 0 : projectedArrivalDay() - STATE.daysElapsed;
+  return { left, travel, spare: left - travel };
+}
+const dayCount = n => n + (n === 1 ? ' day' : ' days');
+/* What taking lo to hi more days risks, or null. Advice only: nothing is
+   refused, and a late ship still delivers. */
+function deadlineRisk(lo, hi) {
+  if (!(hi > 0) || !(STATE.baseDays > 0)) return null;
+  const { left, travel, spare } = deliveryOutlook(), about = travel ? 'about ' : '';
+  if (left < 0) return 'The deadline passed ' + dayCount(-left) + ' ago. This adds ' + (lo === hi ? '' : 'up to ') + dayCount(hi) + '.';
+  if (spare < 0) return 'Already on course to arrive ' + about + dayCount(-spare) + ' late. This adds ' + (lo === hi ? '' : 'up to ') + dayCount(hi) + '.';
+  if (lo > spare) return (travel ? 'Likely to make' : 'Makes') + ' the delivery late, by ' + about + dayCount(lo - spare) + (lo === hi ? '' : ' or more') + '.';
+  if (hi > spare) return 'Could make the delivery late: ' + about + dayCount(spare) + ' to spare, and this can take ' + hi + '.';
+  return null;
 }
 
 /* THE one day-advancement helper — every site that passes days routes
@@ -5257,6 +5422,8 @@ function arriveAtNode(node, opts) {
   // the node's event slot, and Push Engines can't outrun it.
   const crisis = node.node_type === 'station' ? dueDelayedCrisis() : null;
 
+  Bounty.sweep(node, !!opts.skipEvent && !crisis); // a warrant that can't be met any more is over
+
   // Push Engines (pilot active skill) — the leg is flown, the node's
   // event is skipped entirely. Straight back to the hub.
   if (opts.skipEvent && !crisis) {
@@ -5276,6 +5443,22 @@ function arriveAtNode(node, opts) {
   const ev = crisis || (scouted !== undefined ? scouted : selectEvent(node));
   if (ev !== crisis) noteEventDrawn(ev); // the repeat cooldown counts from here (a delayed crisis is never pool-drawn)
   STATE.scanIntelEvent = (ev && scouted === ev && scoutRec && scoutRec.intel) ? ev.id : null;
+  // Ruling 155: pirates may come first (pirates.js holds the stop's own event
+  // back, and plays it when they are gone).
+  if (!Pirates.arrive(node, ev, { crisis: !!crisis, scouted: scoutRec })) playStop(node, ev, crisis);
+  // Post-combat aftermath window shrinks one leg per node traveled —
+  // decremented AFTER the draw and the event entry, so the trigger
+  // state the draw saw is the same state the fired event observes
+  // (the fuzz harness's draw audit caught the mid-draw decrement
+  // producing a decision/state mismatch on the window's last leg).
+  // The event's entry save was written before it: write it again, or a
+  // reload mid-event stretched the window by a leg.
+  if ((STATE.postCombatLegs || 0) > 0) { STATE.postCombatLegs--; if (STATE.currentEvent) resaveEventProgress(); else saveRun(); }
+}
+
+/* A stop's own business: the station approach, the event drawn for it, or
+   nothing at all. */
+function playStop(node, ev, crisis) {
   // Station stop (owner ruling 2026-10-11, demo station_approach): every
   // stop opens on the bridge with the approach — HAIL / DOCK / the wave-off
   // warning — and the stop's one drawn event plays before it, on DOCK, or
@@ -5290,17 +5473,9 @@ function arriveAtNode(node, opts) {
     if (node.node_type === 'station') stationBerth(node);
     // No event matched this node/trigger combination. Just register the
     // visit and return to the hub so the player can advance again.
-    STATE.visited.add(nodeId);
+    STATE.visited.add(node.id);
     returnToHub();
   }
-  // Post-combat aftermath window shrinks one leg per node traveled —
-  // decremented AFTER the draw and the event entry, so the trigger
-  // state the draw saw is the same state the fired event observes
-  // (the fuzz harness's draw audit caught the mid-draw decrement
-  // producing a decision/state mismatch on the window's last leg).
-  // The event's entry save was written before it: write it again, or a
-  // reload mid-event stretched the window by a leg.
-  if ((STATE.postCombatLegs || 0) > 0) { STATE.postCombatLegs--; if (STATE.currentEvent) resaveEventProgress(); else saveRun(); }
 }
 
 /* ────────────────────────────────────────────────────────────────
@@ -5350,7 +5525,8 @@ function enterEvent(node, ev, opts) {
   STATE.npcCtx = ev.npc ? resolveNpc(ev) : null;
   STATE.lastSpeaker = null;
   // Ruling 153: the voyage has met pirates (The Third Pulse asks after it).
-  if (pirateEncounter(ev)) STATE.flags.add('met_pirates');
+  // A target only sighted (precontact) has not been met yet.
+  if (pirateEncounter(ev) && !ev.precontact) { STATE.flags.add('met_pirates'); Pirates.met(STATE.npcCtx, ev.id); }
 
   // Educational tie-in (Bible §18's reserved link schema): events can
   // author science_link {url, label, text} — filed in the cruise AI log
@@ -5507,7 +5683,8 @@ function resolveLayerNpc(spec, evId, layerId) {
   if (STATE.npcCache[key]) return STATE.npcCache[key];
   const twin = !spec.species && !spec.displayName && stationCrewHere(spec.disposition, spec.job);
   if (twin) { STATE.npcCache[key] = twin; return twin; }
-  const species = spec.species || rollNpcSpecies(spec.disposition);
+  let species = spec.species || rollNpcSpecies(spec.disposition);
+  if (spec.disposition === 'pirate') species = Pirates.speciesFor(spec, evId) || (spec.species ? species : Pirates.livingSpecies(species));
   const jobNames = { captain: 'STATION CAPTAIN', medic: 'STATION MEDIC', engineer: 'STATION ENGINEER', botanist: 'STATION BOTANIST', janitor: 'JANITOR', security: 'STATION SECURITY', bartender: 'BARTENDER' };
   const ctx = {
     species, disposition: spec.disposition, job: spec.job || null,
@@ -5520,6 +5697,7 @@ function resolveLayerNpc(spec, evId, layerId) {
   if (Number.isInteger(spec.variant)) ctx.variant = spec.variant; // pinned sprite folder (resolveNpc)
   ctx.portraitId = key;
   npcNewcomerFace(ctx, spec);
+  Pirates.identify(ctx, spec, null, evId); // ruling 155: every pirate is one of the 35
   STATE.npcCache[key] = ctx;
   return ctx;
 }
@@ -5561,15 +5739,15 @@ function interpolateStowawayTokens(text) {
     const fork = STATE.byId && STATE.byId[STATE.currentId];
     const firstId = fork && fork.connects_to && fork.connects_to[key] && fork.connects_to[key][0];
     const first = firstId && STATE.byId[firstId];
-    return !first || first.branch_hidden || !first.branch_flavor ? 'unmarked' : m;
+    return !first || (first.branch_hidden && !first.branch_read) || !first.branch_flavor ? 'unmarked' : m;
   });
   if (text && text.indexOf('{branch.') !== -1) text = text.replace(/\{branch\.(alpha|beta)\.(label|first)\}/g, (m, key, part) => {
     const fork = STATE.byId && STATE.byId[STATE.currentId];
     const firstId = fork && fork.connects_to && fork.connects_to[key] && fork.connects_to[key][0];
     const first = firstId && STATE.byId[firstId];
     if (!first) return part === 'label' ? 'unmarked' : 'somewhere';
-    if (part === 'label') return first.branch_hidden ? 'unmarked' : String(first.branch_flavor || 'unmarked').replace(/_/g, ' ').toUpperCase();
-    if (first.branch_hidden) return 'nothing the scanners will commit to';
+    if (part === 'label') return first.branch_hidden && !first.branch_read ? 'unmarked' : String(first.branch_flavor || 'unmarked').replace(/_/g, ' ').toUpperCase();
+    if (first.branch_hidden && !first.branch_read) return 'nothing the scanners will commit to';
     const A = { station: 'a station', planet: 'a planet', asteroid_field: 'an asteroid field', derelict: 'a derelict', nebula: 'a nebula', void: 'empty void', anomaly: 'an anomaly' };
     return A[first.node_type] || 'somewhere';
   });
@@ -5693,6 +5871,8 @@ function fitEncDialog(tries) {
    is already painted). onDone fires when it lands; a re-render cancels
    silently; someone else writing the element (combat's setNarrCombat)
    makes it stand down and leave their text alone. Returns finish(). */
+// An invisible mark in a spoken line: the voice takes a beat there (CHIP, mid-thought; ruling 155).
+const BEAT = '\u2063';
 function typeInto(el, text, ms, onDone) {
   ms = Math.max(4, Math.round((ms || TYPE_MS.narrator) * textSpeedMult()));
   text = String(text == null ? '' : text);
@@ -5706,7 +5886,7 @@ function typeInto(el, text, ms, onDone) {
   el.insertBefore(cursor, pending);
   typed.textContent = '';
   pending.textContent = text;
-  let i = 0, timer = null, finished = false;
+  let i = 0, timer = null, finished = false, rest = 0;
   const finish = (silent, foreign) => {
     if (finished) return;
     finished = true;
@@ -5721,9 +5901,10 @@ function typeInto(el, text, ms, onDone) {
   const perTick = 1;
   if (!text.length) { finish(false); return finish; }
   timer = setInterval(() => {
-    if (PauseBus.paused) return;
+    if (PauseBus.paused || performance.now() < rest) return;
     if (typed.parentNode !== el) { finish(true, true); return; }
     i += perTick;
+    if (text[i - 1] === BEAT) rest = performance.now() + 650 * textSpeedMult();
     typed.textContent = text.slice(0, i);
     pending.textContent = text.slice(i);
     // Follow the cursor in a scrolling panel (the narrative scrolls past
@@ -5883,6 +6064,7 @@ function renderEncounterState(opts) {
   // crew_id (layer or event) puts one of our OWN crew in the frame
   // (demo's growbay_visit archetype — CREW_SHEETS talking head).
   let layerNpcCtx = (layer && layer.npc) ? resolveLayerNpc(layer.npc, ev.id, layerId) : null;
+  if (layerNpcCtx && layerNpcCtx.disposition === 'pirate') Pirates.met(layerNpcCtx, ev.id);
   if (layerNpcCtx && layerNpcCtx.disposition === 'pirate') STATE.flags.add('met_pirates'); // a pirate met partway through an encounter (ruling 154)
   const crewId = (layer && layer.crew_id) || ev.crew_id || null;
   const crewRole = crewId && ROLE_OF_CREWID[crewId];
@@ -5914,8 +6096,9 @@ function renderEncounterState(opts) {
   // (role → body; "any" covers the rest).
   if (layer && layer.body_by_speaker && STATE.eventSpeaker) body = layer.body_by_speaker[STATE.eventSpeaker] || layer.body_by_speaker.any || body;
   // An undecoded signal uses the dialogue panel without rolling a person.
-  if (ev.transmission && !layerNpcCtx && !STATE.npcCtx) {
-    layerNpcCtx = { signal: true, displayName: ev.transmission };
+  // A layer's own transmission keeps whoever is out there off the screen (a warrant's target, before the hail).
+  if ((layer && layer.transmission) || (ev.transmission && !layerNpcCtx && !STATE.npcCtx)) {
+    layerNpcCtx = { signal: true, displayName: (layer && layer.transmission) || ev.transmission };
   }
   let line    = layer ? layer.line : ev.line;
   let choices = layer ? layer.choices : ev.choices;
@@ -5944,7 +6127,9 @@ function renderEncounterState(opts) {
     body = variant.body || body;
     choices = variant.choices || [];
   }
-  choices = choices || [];
+  choices = Pirates.dress(choices || []); // a warrant on this captain: OPEN FIRE says what it pays
+  // Ruling 155: at a fork the two lanes are compared on the map before either is picked.
+  if (node.node_type === 'fork' && !branchPick() && choices.length) choices = choices.concat([{ text: 'View the map', sub: 'Compare the lanes', open_map: true }]);
 
   _renderGen++;
   // ⏱ on forced / timed crises (demo: '⏱ HULL BREACH — DECK 2').
@@ -6284,7 +6469,8 @@ function renderChoices(choices) {
 function choiceShown(ch) {
   return !(ch.requires_flag && !STATE.flags.has(ch.requires_flag)) &&
     !(ch.hideFlag && [].concat(ch.hideFlag).some(f => STATE.flags.has(f))) && // a flag or a list
-    !(ch.unless_item && STATE.items.includes(ch.unless_item)); // ruling 122: a row for when it is gone
+    !(ch.unless_item && STATE.items.includes(ch.unless_item)) && // ruling 122: a row for when it is gone
+    !(ch.bounty_board && !Bounty.reachable()); // ruling 157: no row where no notices are posted
 }
 function renderChoicesInner(choices) {
   const col = document.getElementById('enc-choices');
@@ -6406,7 +6592,7 @@ function renderChoicesInner(choices) {
     }
     // Ruling 129: a big water or food cost goes on the row for everyone,
     // unless the preview already says it.
-    const bigCost = !locked && bigSupplyCost(ch);
+    const bigCost = !locked && !ch.terms && bigSupplyCost(ch);
     // What the cost pushes along the row may end in "…": the tooltip keeps it whole.
     let pushedOn = null;
     if (bigCost && !(subText || '').includes(bigCost)) { pushedOn = subText || null; subText = subText ? bigCost + ' · ' + subText : bigCost; } // first, so a long line never clips it
@@ -6704,6 +6890,7 @@ function outcomeFacts(o, tax) {
     else if (g > 0) facts.push({ text: '+' + g + ' ' + m.toUpperCase() + ' (HOLD FULL)', weight: g * 2, good: true });
     else facts.push({ text: 'NO ROOM FOR ' + m.toUpperCase(), weight: 4, good: false });
   }
+  if (o.demand) facts.push({ text: 'DEMAND +' + o.demand + ' GOLD', weight: 6, good: false }); // ruling 155: a failed talk puts the price up
   if (o.fabricator_repair) facts.push({ text: o.fabricator_repair === 'full' ? 'FAB GOOD AS NEW' : 'FAB REPAIRED', weight: 12, good: true });
   // Only a real outbreak is cleared (a clean bay has nothing to show).
   if (o.clears_pest && STATE.cropGrowth && STATE.cropGrowth.pest) facts.push({ text: 'PESTS CLEARED', weight: 10, good: true });
@@ -6757,7 +6944,7 @@ function fitPreview(prefix, facts) {
 }
 function choicePreviews(choices) {
   const out = new Map();
-  const cands = choices.filter(ch => !lockReason(ch) && choiceOutcome(ch));
+  const cands = choices.filter(ch => !ch.terms && !lockReason(ch) && choiceOutcome(ch)); // terms: the row already says all of it (ruling 155)
   if (!cands.length) return out;
   // Posted terms (choice field preview: true — the station botanist's
   // counter): the choice always shows exactly what it does, gold aside
@@ -7070,7 +7257,7 @@ function choiceTipSpec(ch, x) {
     for (const t of shared) s.costs.push({ t, c: tipFactTone(t) });
     s.odds = { head: 'CHANCE DECIDES', rows: info.rows.map(r => {
       const fx = r.facts.filter(f => !shared.includes(f.text)).slice(0, 3).flatMap(tipChips); // the three biggest facts (a morale fact may carry its role's figure)
-      return { p: r.p, t: r.o.title || 'ANOTHER WAY', tone: tone(r.o), fx: fx.length ? fx : [{ t: 'nothing changes', c: 'n' }] };
+      return { p: r.p, t: r.o.tip_title || r.o.title || 'ANOTHER WAY', tone: tone(r.o), fx: fx.length ? fx : [{ t: 'nothing changes', c: 'n' }] };
     }) };
   } else if (eff && eff.check) {
     const p = Math.round(eff.chance * 100), failO = failOutcomeOf(ch);
@@ -7099,6 +7286,9 @@ function choiceTipSpec(ch, x) {
     const w = supplyWarnings(s.time.hi, so && so.resources);
     if (w.length) s.warn = w;
   }
+  // Ruling 156: with pirates, the days are weighed against the deadline too.
+  const ev = STATE.currentEvent, span = ch.pirate_days || (s.time && ev && (ev.pirate_scene || ev.bounty) ? [s.time.lo, s.time.hi] : null), late = span && deadlineRisk(span[0], span[1]);
+  if (late) s.warn = (s.warn || []).concat(late);
   // A risky step with nothing else to show (it opens another layer): the tag, said.
   if (s.risky && !s.time && !s.effort && !s.costs.length && !s.notes.length && !s.odds && !s.preview) s.notes.push('It can go badly.');
   return s;
@@ -7120,6 +7310,7 @@ function lockReason(choice) {
   if (choice.consume && STATE.consumedActions && STATE.consumedActions[consumeKey(choice)]) {
     return choice.consumedLabel || 'Already done';
   }
+  if (choice.pirate_lock) return choice.pirate_lock; // pirates.js: what this captain would need
   if (choice.station_locked) return choice.station_locked; // a dock room already done this visit (station.js)
   // Every unmet requirement, listed (Bible §18: "Need: Diplomat + 20g") —
   // it used to name only the first one, so a player who hired the
@@ -7264,7 +7455,7 @@ function resolveNpc(ev) {
   STATE.npcCache = STATE.npcCache || {};
   // One face per stop (owner ruling 2026-10-11): the same event at a new
   // stop rolls a new NPC; a reload at this stop keeps the one you met.
-  const npcKey = ev.id + '@' + STATE.currentId;
+  const npcKey = ev.id + '@' + STATE.currentId + (ev.npc.pirate_id ? '#' + ev.npc.pirate_id : ''); // two warrants flown from one berth: two captains
   if (STATE.npcCache[npcKey]) return STATE.npcCache[npcKey];
   // npc.recall (scenes pass 2026-10-11, demo returning_pirate "FAMILIAR
   // CAPTAIN"): the NPC who was on screen when that flag was set comes
@@ -7277,7 +7468,8 @@ function resolveNpc(ev) {
   // One crew member per station job per stop (station approach): the dockmaster who hailed you is the one at the desk.
   const twin = !ev.npc.species && !ev.npc.displayName && !met && stationCrewHere(ev.npc.disposition, ev.npc.job);
   if (twin) { STATE.npcCache[npcKey] = twin; return twin; }
-  const species = ev.npc.species || (met && met.species) || rollNpcSpecies(ev.npc.disposition);
+  let species = ev.npc.species || (met && met.species) || rollNpcSpecies(ev.npc.disposition);
+  if (ev.npc.disposition === 'pirate' && ev.npc.roster !== false) species = Pirates.speciesFor(ev.npc, ev.id) || (ev.npc.species || met ? species : Pirates.livingSpecies(species));
   const disposition = ev.npc.disposition;
   const coloring = MOD.flavor && MOD.flavor.npc_species_coloring && MOD.flavor.npc_species_coloring[species];
   const quirkPool = coloring && Array.isArray(coloring.quirks) && coloring.quirks.length ? coloring.quirks : null;
@@ -7304,6 +7496,7 @@ function resolveNpc(ev) {
     if (met.portraitVariant) ctx.portraitVariant = met.portraitVariant;
   }
   npcNewcomerFace(ctx, ev.npc);
+  Pirates.identify(ctx, ev.npc, met, ev.id); // ruling 155: name, face and ship of one of the 35
   STATE.npcCache[npcKey] = ctx;
   return ctx;
 }
@@ -7334,6 +7527,7 @@ function rememberFlagNpc(flag) {
     species: npc.species, disposition: npc.disposition, quirk: npc.quirk,
     portraitId: npc.portraitId, portraitVariant: npc.portraitVariant, variant: npc.variant,
     artKey: npc.artKey || (STATE.currentEvent.id + '@' + (node ? node.id : STATE.currentId)),
+    pirateId: npc.pirateId,
   };
 }
 
@@ -7414,7 +7608,7 @@ function colorNpcLine(line, species) {
    nothing for that slot. */
 function interpolateNpcTokens(text, npc) {
   if (!text || !npc) return text;
-  return text
+  return Pirates.words(text, npc.pirateId) // {he asks|they ask}: this captain's own pronoun (ruling 155)
     .replace(/\{npc\.species\}/g, npc.species)
     .replace(/\{npc\.disposition\}/g, npc.disposition)
     .replace(/\{npc\.quirk\}/g, npc.quirk)
@@ -7451,7 +7645,10 @@ function aiChip(el, name, line) {
   el.style.display = namesTheAI(String(line || '')) ? 'none' : '';
 }
 
-function handleChoiceClick(choice) {
+function handleChoiceClick(choice, sure) {
+  // A lane that leaves an open warrant's target behind: said first (ruling 155).
+  const lane = !sure && Bounty.laneChosen(choice), loses = lane && Bounty.warning(lane);
+  if (loses) { Bounty.ask(loses).then(yes => { if (yes) handleChoiceClick(choice, true); }); return; }
   // Whatever was still typing lands first (a direct call while the text
   // runs, e.g. a combat hijack, must not leave beats running under it).
   snapDelivery();
@@ -7460,6 +7657,9 @@ function handleChoiceClick(choice) {
   STATE.joinNote = null;
   STATE.findNote = null;
   STATE.goneNames = null;
+  if (choice.pirate && Pirates.act(choice)) return;
+  if (choice.bounty_board) { window.openBountyBoard(); return; } // Market Row's notices
+  if (choice.open_map) { showOverlay('overlay-map'); renderMapOverlay(); return; } // a fork's two lanes
   STATE.halfEffect = choiceStandIn(choice);
   const eff = choiceEffort(choice);
   STATE.effortScale = eff ? eff.ratio : 1;
@@ -7570,6 +7770,7 @@ function handleChoiceClick(choice) {
   }
   if (outcomeId) {
     const outcome = ev.outcomes[outcomeId];
+    Pirates.settled(choice); // what the captain makes of it; a warrant's file
     const slog = ShipLog.begin(); // Ship's Log: choice + outcome + real effects
     applyOutcomeEffects(outcome);
     if (slog) ShipLog.resolved(slog, ev, choice, outcome, { line: outcome && (outcome.body || outcome.narrative) });
@@ -7641,6 +7842,9 @@ function healReach(ce) {
    somebody else (combat.js triggerCombat asks pirateEncounter). Rocks and
    mishaps never did. */
 function pirateEvent(ev) { return !!ev && (ev.pirates === true || !!(ev.npc && ev.npc.disposition === 'pirate')); }
+// …with one of the 35 captains (ruling 155). npc.roster: false is somebody else: Eleven Seconds Unattended's claims
+// officer sets met_pirates as ever, and is nothing to the scheduler, the lanes, the warrants or Most Wanted.
+function captainEvent(ev) { return pirateEvent(ev) && !(ev.npc && ev.npc.roster === false); }
 // The encounter on screen is with pirates: the event's own word, or who is speaking now.
 function pirateEncounter(ev) { return pirateEvent(ev || STATE.currentEvent) || !!(STATE.npcCtx && STATE.npcCtx.disposition === 'pirate'); }
 const XENO_CANNON = 'xenoplasma_cannon';
@@ -8153,6 +8357,7 @@ function resolveChoice(choice) {
     return;
   }
   const o = choice.outcome || {};
+  Pirates.settled(choice);
   const slog = ShipLog.begin(); // Ship's Log: choice + outcome + real effects
   applyOutcomeEffects(o);
   if (slog) ShipLog.resolved(slog, STATE.currentEvent, choice, o);
@@ -8211,7 +8416,9 @@ function advanceAfterEvent() {
   // Forks are unchanged in effect: the branch flag the fork event set
   // makes Resume's single next node the chosen branch.
   // A station visit routes on: arrival event → approach, room → dock (station.js).
+  if (Pirates.afterEvent()) return; // the stop's own event, held up by pirates; a find; the berth
   if (StationVisit.afterEvent()) return;
+  if (Pirates.afterEvent()) return; // the ship has cast off: who waited outside the station
   STATE.visited.add(STATE.currentId);
   returnToHub();
 }
@@ -8275,6 +8482,7 @@ function checkFailure(opts) {
    ENDING / ARRIVAL
    ──────────────────────────────────────────────────────────────── */
 function triggerArrival(node) {
+  if (Pirates.finale(node)) return; // ruling 155: one last thing, before anything is scored
   window.tickCropGrowth(); // score the crop as of today
   // A bracket+tone random draw among the matching endings.
   const bracket = scoreBracket();

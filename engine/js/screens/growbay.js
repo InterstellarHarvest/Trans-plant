@@ -1403,6 +1403,7 @@
     // bricks pressed from the rest, the morale the crew really gained.
     const gotFood = Math.round(STATE.resources.food - f0);
     const gotMo = Math.round(gotMorale);
+    if (gotFood > 0 || banked) Pirates.noteHarvest(); // food in the hold: something to bargain with
     const cropWord = STATE.crop.replace(/_/g, ' ').toUpperCase();
     const bricks = banked ? banked + ' ration brick' + (banked > 1 ? 's' : '') : '';
     let logGain, burstText;

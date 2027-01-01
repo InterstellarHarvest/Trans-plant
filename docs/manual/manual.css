@@ -1,4 +1,9 @@
 /* Trans-plant manual — the game's palette and pixel headings, readable body text. */
+
+/* The pixel fonts are kept beside the page (SIL OFL, licences in fonts/), so it reads the same offline. */
+@font-face { font-family: 'Press Start 2P'; src: url(fonts/press-start-2p-latin-400.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'VT323'; src: url(fonts/vt323-latin-400.woff2) format('woff2'); font-display: swap; }
+
 :root {
   --bg: #0e1118;
   --panel: #151b26;
@@ -67,7 +72,7 @@ strong { color: #fff; }
   padding: 64px 0 36px;
   border-bottom: 1px solid var(--line);
 }
-.cover img { max-width: 100%; border: 1px solid var(--line); image-rendering: auto; }
+.cover img { max-width: 100%; height: auto; border: 1px solid var(--line); image-rendering: auto; }
 .cover .sub { font-family: 'VT323', monospace; font-size: 26px; color: var(--muted); margin-top: 8px; }
 .cover .links { margin-top: 18px; font-size: 15px; }
 .cover .links a { margin: 0 10px; }
@@ -115,6 +120,7 @@ figure { margin: 22px 0; }
 figure img {
   display: block;
   max-width: 100%;
+  height: auto;
   border: 1px solid var(--line);
   border-radius: 4px;
   image-rendering: pixelated;
@@ -123,6 +129,7 @@ figure.photo img { image-rendering: auto; }
 figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .shots figure { margin: 0; }
+.shots.wide { grid-template-columns: 1fr; }
 
 /* ── Callouts ──────────────────────────────────────────────────── */
 .note, .tip, .warn {
@@ -149,29 +156,57 @@ tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
 .res.o2 { color: var(--res-o2); } .res.hull { color: var(--res-hull); } .res.morale { color: var(--res-mor); } .res.gold { color: var(--res-gold); }
 .pips { font-family: monospace; letter-spacing: 1px; color: var(--gold); }
 
-/* ── Diagrams (Mermaid, rendered in the page) ──────────────────── */
+/* ── Diagrams (drawn from the source when the manual is built, and kept in the page as SVG) ── */
 .diagram {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 16px;
   margin: 20px 0;
-  overflow-x: auto;
-  text-align: center;
 }
-.diagram .mermaid { display: block; min-width: 0; }
-.diagram .mermaid svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
-.diagram + figcaption, .diagram figcaption { text-align: left; }
+.diagram .dg { overflow-x: auto; }
+.diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.diagram svg foreignObject { overflow: visible; }
+.dg-text { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.dg-text summary { cursor: pointer; }
+.dg-text strong { color: var(--text); font-weight: 600; }
+.dg-text ul { margin: 8px 0 0; }
+
+/* ── Narrow windows: wide things scroll in their own box ───────── */
+@media (max-width: 760px) {
+  h1 { font-size: 20px; }
+  .part-title h1 { font-size: 16px; }
+  h2 { font-size: 14px; }
+  h1, h2, h3 { overflow-wrap: anywhere; }
+  .diagram svg { max-width: none; width: var(--dg-w); }
+  table { display: block; overflow-x: auto; }
+}
 
 /* ── Print / PDF ───────────────────────────────────────────────── */
 @media print {
-  body { font-size: 12.5px; }
+  /* A named face, not the system one: San Francisco prints well but its text
+     comes out of the PDF backwards when it is searched or copied. */
+  body { font-size: 12.5px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
   .wrap { max-width: none; padding: 0; }
   h2 { break-before: page; border-top: none; margin-top: 0; }
   .part-title { break-before: page; }
   figure, .diagram, table, .tip, .note, .warn { break-inside: avoid; }
-  nav.toc { break-after: page; }
+  nav.toc { break-after: page; break-inside: avoid; }
+  nav.toc ol ol { columns: 2; column-gap: 24px; }
+  /* A heading stays with what it introduces, and a table row stays whole. */
+  h1, h2, h3, h4 { break-after: avoid; }
+  tr, li, figcaption { break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  thead { display: table-header-group; }
+  .part-title + h2, .part-title + * + h2 { break-before: avoid; }
+  /* A full screen at a little under full width leaves room for its text. */
+  table.long { break-inside: auto; }
+  figure:not(.diagram) > img { max-width: 152mm; }
+  .shots:not(.wide) figure > img { max-width: 100%; }
+  .cover figure > img { margin: 0 auto; }
+  /* No diagram is taller than its page. */
+  .dg svg { max-height: 196mm; }
   a { color: var(--res-water); text-decoration: none; }
-  .cover .links { display: none; }
+  .cover .links, .dg-text { display: none; }
 }
 @page { size: A4; margin: 14mm 12mm; background: #0e1118; }
