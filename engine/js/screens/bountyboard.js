@@ -167,6 +167,8 @@
     const o = host();
     o.setAttribute('aria-label', title);
     o.innerHTML = `<header class="bb-top"><strong>${esc(title)}</strong><span>${esc(trailName())} / ${esc(side)}</span><b>${STATE.goldAmount} GOLD</b></header><section class="bb-stage ${cls || ''}">${body}</section><footer class="bb-foot"><span>${esc(left)}</span><div class="bb-actions">${right}</div></footer>`;
+    const where = o.querySelector('.bb-top span');
+    if (where.scrollWidth > where.clientWidth) { where.tabIndex = 0; where.dataset.tipDescription = where.textContent; where.onfocus = () => Tooltip.show(where); where.onblur = () => Tooltip.hide(); } // cut short: the whole of it on hover or Tab
     printStills(o);
   }
   const sideText = () => (Bounty.isLast(STATE.byId[STATE.currentId]) ? 'FINAL STATION' : 'MARKET ROW');

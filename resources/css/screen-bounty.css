@@ -15,9 +15,11 @@
 
 .bb-top, .bb-foot { height: 54px; display: flex; align-items: center; gap: 14px; padding: 0 18px; background: #161e2b; border-top: 3px solid #445164; border-bottom: 3px solid #060a12; }
 .bb-top::before { content: ''; width: 20px; height: 24px; background: repeating-linear-gradient(-60deg, #ceab5b 0 5px, transparent 5px 9px); }
-.bb-top strong { font: 16px 'Press Start 2P', monospace; letter-spacing: 1px; color: #f2d082; margin-right: auto; }
-.bb-top span { color: #73d7d2; }
-.bb-top b { font-weight: normal; color: #ffda75; border-left: 2px solid #455369; padding-left: 18px; }
+.bb-top strong { flex: none; font: 16px 'Press Start 2P', monospace; letter-spacing: 1px; color: #f2d082; margin-right: auto; }
+/* A long place name gives way, never the title or the gold; cut short, its tooltip has the whole of it. */
+.bb-top span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #73d7d2; }
+.bb-top span:focus-visible { outline: 2px solid #69efe0; outline-offset: 2px; }
+.bb-top b { flex: none; font-weight: normal; color: #ffda75; border-left: 2px solid #455369; padding-left: 18px; }
 .bb-foot { justify-content: space-between; }
 .bb-foot > span { color: #cfd4cf; font-size: 20px; }
 .bb-stage { height: 532px; position: relative; display: flex; align-items: center; justify-content: center; gap: 30px; background: #35231a url('../sprites/interface/bounty/board.png') center / 100% 100%; }

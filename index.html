@@ -4428,7 +4428,7 @@ function drawLanes(nodesEl, svg) {
       if (next) { tag.remove(); mark(first.id).classList.remove('is-scanned'); } // said on the card, clear of the badge
       const [name, risk, a, b] = type === 'hostile' ? ['HOSTILE', 'HIGH RISK', 'Pirate contact expected. You can negotiate.', next ? 'Contraband possible.' : 'Extra salvage possible, including contraband.']
         : type === 'safe' ? ['SAFE', 'LOW RISK', 'Pirates are less likely to intercept you.', 'Standard salvage.']
-        : type === 'unknown' ? ['???', 'RISK UNKNOWN', 'No reliable report for this route.', 'Scan to identify the lane.']
+        : type === 'unknown' ? ['???', 'RISK UNKNOWN', 'No reliable report for this route.', 'A clean scan one stop earlier could have shown it.']
         : [disp.text, 'NORMAL RISK', 'Pirates pass through here now and then.', 'Standard salvage.'];
       cards.insertAdjacentHTML('beforeend', '<div class="lane-card" style="--ink:' + ink + '">' + laneIcon(type) + '<div><h3>' + (key === 'alpha' ? 'PORT' : 'STARBOARD') + ' · ' + escapeHTML(name) + '<span>' + risk + '</span></h3><p>' + a + '</p><p>' + next + b + '</p></div></div>');
     }
