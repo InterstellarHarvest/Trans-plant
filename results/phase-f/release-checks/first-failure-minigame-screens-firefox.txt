@@ -1,0 +1,83 @@
+— A1: engine-room REPAIR — reload mid-repair is a quit, untouched is a free cancel
+  ✓ REPAIR offered (hull 50, 4 metal + 2 scrap)
+  ✓ walking out before any fault is fixed: free cancel (tax 66 → 70, day 0 → 0)
+  ✓ REPAIR again
+  ✓ the first cleared fault saves the job as begun (pendingAbandon {"verb":"REPAIR","days":1})
+  ✓ reload mid-repair: the day is spent (0 → 1)
+  ✓ …the effort tax stands (morale 66, was 70 before the click)
+  ✓ …nothing kept: hull 50, metal 4, scrap 2 (unspent)
+  ✓ abandoned line in the log, back at the hub
+— ruling 31: the end report is the demo card; A2: no score extras on a failure
+  ✓ title is the tier stinger, not the module title ("MOSTLY\nMADE IT")
+  ✓ …in the tier colour (rgb(140, 200, 144) = --tier-good-color #8cc890)
+  ✓ one arrival line leads ("Mars wheat: enough for one harvest festi…")
+  ✓ the tier quote under it
+  ✓ title, line, quote, Run Report, expander and Back / New Run all visible inside the card
+  ✓ no scrolling needed (card 600×486 in the 960×640 frame)
+  ✓ demo card size: 600 wide, 486 tall (demo ≈ 400 + the expander row, up to two quote lines)
+  ✓ the module paragraphs are there but folded away
+  ✓ expander reads "READ THE COLONY REPORT ▾"
+  ✓ the Ship's Record folds away with the report
+  ✓ READ THE COLONY REPORT opens "Colony Report Filed" and its paragraphs
+  ✓ …with the Ship's Record; button now "HIDE THE COLONY REPORT ▴"
+  ✓ opened: the report scrolls into view, Back / New Run stay in the frame
+  ✓ it folds back, and every visit to the report starts folded
+  ✓ arrival with soil surveys: SOIL SURVEYS extras show (score counts them)
+  ✓ lunar sweet potato legendary: MADE IT, its line, all in view (600×464)
+  ✓ every failure's cinematic title wears its own --fail-* colour (no_fuel, hull_zero, crew_gone, captain_lost, mutiny, crop_dead, starvation, dehydration, suffocation)
+  ✓ no two failures share a colour
+  ✓ captain_lost "Command Vacant": muted rose rgb(180, 120, 140), with a report
+  ✓ captain_lost report title + card border in its colour
+  ✓ hull-zero: one dry sentence on the cinematic ("The hull came apart between heartbeats.")
+  ✓ hull-zero: + its quote (the epitaph)
+  ✓ crew_gone "Autopilot" stays cinematic-only (captain died alone)
+  ✓ failure reports in their colours (no_fuel, captain_lost, mutiny, crop_dead, starvation, dehydration, suffocation)
+  ✓ failure reports lead with the first paragraph; the rest is behind the expander
+  ✓ failure expander reads READ THE FULL REPORT
+  ✓ A2: no SOIL SURVEYS / CROP BONUS extras on any failure report (soil surveys = 3)
+— mining: upright status, MINING MODE chip, SESSION row, scanlines
+  ✓ B1: AI-bar status text upright (font-style normal; "TRACTOR BEAM READY · STANDBY")
+  ✓ B2: MINING MODE chip shown inside the AI bar (134px)
+  ✓ B2: …followed by the SECTOR chip, both inside the bar
+  ✓ B2: no dead 200px padding (padding-right 12px); the bar still stops short of the HUD (right 200px)
+  ✓ screen-mining.css no longer carries an unscoped #crt-overlay rule
+  ✓ scanlines over mining = the demo-mining value (0.06, game-wide overlay z 200 over the mining overlay z 60)
+  ✓ first run of the session: no SESSION row (it would repeat the run)
+  ✓ B3: SESSION row counts this session's runs ("— SESSION · 2 RUNS —", voyage total 11)
+  ✓ B3: …and its numbers are this session's, not the voyage's (0 / 0 / 0 / INSUFFICIENT)
+  ✓ the voyage totals (saved miningLifetime) ride the MINE log line: "[INSUFFICIENT · dense field · KAZUKI assisting (+YIELD) · 11 runs this voyage, 120 materials]"
+— B5 WALKED OUT kept; B6 alien forage poison = ruling 3 medium
+  ✓ MEDICAL fedup reads WALKED OUT, and the code says why (ABANDONED = a player quit)
+  ✓ …the event quit outcome is the one titled ABANDONED
+  ✓ alien FORAGE poison: −20 HP, the medium of 10/20/35 (got −20; "fungus nobody can name. Nobody has asked to keep it, which is a first.")
+  ✓ the constant is ruling 3's medium (ALIEN_POISON_HP = 20)
+— ruling 45: hull-breach OXYGEN bar pale ice, orange/red low-O2 warnings kept
+  ✓ OXYGEN bar starts pale ice #b8e6ee (rgb(184, 230, 238))
+  ✓ low O2 turns the bar orange (--orange #e88830) ["var(--res-o2)","var(--orange)"]
+  ✗ lower still: red (--red #cc3333, rgb(232, 136, 48)), pulsing
+— ruling 38: engine_fault → the Simon ENGINE REPAIR minigame
+  ✓ event_crisis_025 "Engine Fault" launches the engine minigame (launchers: event_shipboard_021, event_void_010, event_crisis_025, event_crisis_032, event_crisis_042, event_voyage_edge_001, event_voyage_pair_002, event_voyage_quest_054, event_voyage_ruins_007)
+  ✓ eligible at an ordinary stop, once per run, perfect/good/poor outcomes, engine-room art
+  ✓ Engine Fault draws with the minigame pull
+  ✓ the pool draws it at ordinary stops (1.2% a stop; ≈0.20 chance a run over 18 stops)
+  ✓ the leave row is locked: "CAN'T LEAVE (DRIVE DOWN)"
+  ✓ restart sequence + limp mode offered
+  ✓ the engineer's rebuild is locked without an engineer (true:Engineer powers down the coil and rebuilds it●●●○○Need: Engineer)
+  ✓ opens the Simon minigame (ENGINE REPAIR)
+  ✓ played the watched sequence 0-3-2-1 back: EXCELLENT
+  ✓ perfect: +3 morale to every crew member via addCrewMorale, less the 4 effort tax (49), nothing lost
+  ✓ perfect: the low time cost (2 days)
+  ✓ three wrong clicks → limp mode: fuel −6, hull −4, morale −3 and the effort tax (INSUFFICIENT; 54/66/43)
+  ✓ poor: limp mode costs the medium time (4 days)
+  ✓ ✕ QUIT = the poor outcome, never better: fuel 54, hull 66, morale 43, +4 days
+  ✓ LIMP MODE: fuel −2, the effort-1 tax (−1 morale), 2 days (58/49, +2 days)
+  ✓ engineer aboard: FIELD REPAIR rebuilds the coil — no losses, 6 days (owner ruling 56; +6 days)
+  ✓ the outcome shows the fixed engine room
+— 46b: the mining overlay is the route
+  ✓ MINE opens the mining overlay directly; no asteroid_mining wrapper event exists
+  ✓ mining.js records the overlay as the route (no wrapper claimed)
+  ✓ no page errors
+
+test_b4_mini: 71 passed, 1 failed
+
+(exit 1)

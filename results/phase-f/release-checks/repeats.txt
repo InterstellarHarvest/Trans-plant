@@ -1,0 +1,92 @@
+cand = candidate, prod = production
+
+Alone, one at a time
+test_title_menu chromium cand run 1: exit 0 80 ok; 
+test_title_menu firefox cand run 1: exit 0 80 ok; 
+test_b4_mini firefox cand run 1: exit 0 72 ok; 
+test_title_menu chromium prod run 1: exit 0 80 ok; 
+test_title_menu firefox prod run 1: exit 0 80 ok; 
+test_b4_mini firefox prod run 1: exit 0 72 ok; 
+test_title_menu chromium cand run A1: exit 0 80 ok; 
+test_title_menu firefox cand run A1: exit 0 80 ok; 
+test_title_menu chromium cand run A2: exit 0 80 ok; 
+test_title_menu firefox cand run A2: exit 0 80 ok; 
+
+Meant to be alone, but overlapped the load test below, so not counted as alone
+test_title_menu chromium cand run 2: exit 1 7 ok; 
+test_title_menu firefox cand run 2: exit 1 79 ok;   ✗ Space skips and does not press NEW GAME
+test_b4_mini firefox cand run 2: exit 0 72 ok; 
+(the Chromium one was stopped by hand after 7 checks)
+test_title_menu chromium prod run 2: exit 0 80 ok; 
+test_title_menu firefox prod run 2: exit 0 80 ok; 
+test_b4_mini firefox prod run 2: exit 0 72 ok;
+
+Firefox control sweep, alone
+cand run 1: FLAGS: none ERRORS: none
+cand run 2: FLAGS: none ERRORS: none
+cand run 3: FLAGS: none ERRORS: none
+prod run 1: FLAGS: none ERRORS: none
+prod run 2: FLAGS: none ERRORS: none
+prod run 3: FLAGS: none ERRORS: none
+
+Same tests on both builds at once, 18 jobs together
+test_b4_mini firefox cand run L1: exit 1 70 ok;   ✗ low O2 turns the bar orange (--orange #e88830) ["var(--res-o2)"]
+  ✗ lower still: red (--red #cc3333, rgb(184, 230, 238)), pulsing
+test_b4_mini firefox prod run L3: exit 1 70 ok;   ✗ low O2 turns the bar orange (--orange #e88830) ["var(--res-o2)"]
+  ✗ lower still: red (--red #cc3333, rgb(184, 230, 238)), pulsing
+test_b4_mini firefox cand run L2: exit 1 70 ok;   ✗ low O2 turns the bar orange (--orange #e88830) ["var(--res-o2)"]
+  ✗ lower still: red (--red #cc3333, rgb(184, 230, 238)), pulsing
+test_b4_mini firefox cand run L3: exit 1 70 ok;   ✗ low O2 turns the bar orange (--orange #e88830) ["var(--res-o2)"]
+  ✗ lower still: red (--red #cc3333, rgb(184, 230, 238)), pulsing
+test_b4_mini firefox prod run L2: exit 1 70 ok;   ✗ low O2 turns the bar orange (--orange #e88830) ["var(--res-o2)"]
+  ✗ lower still: red (--red #cc3333, rgb(184, 230, 238)), pulsing
+test_b4_mini firefox prod run L1: exit 1 70 ok;   ✗ low O2 turns the bar orange (--orange #e88830) ["var(--res-o2)"]
+  ✗ lower still: red (--red #cc3333, rgb(184, 230, 238)), pulsing
+test_title_menu chromium cand run L2: exit 1 79 ok;   ✗ Space skips and does not press NEW GAME
+test_title_menu chromium cand run L1: exit 1 78 ok;   ✗ Space skips and does not press NEW GAME
+  ✗ a double-click where NEW GAME will appear skips but does not press it
+test_title_menu chromium prod run L1: exit 1 77 ok;   ✗ Enter skips to the menu: NEW GAME focused, not yet armed
+  ✗ a held Enter (repeat) does not press NEW GAME
+  ✗ Space skips and does not press NEW GAME
+test_title_menu chromium prod run L3: exit 1 78 ok;   ✗ Enter skips to the menu: NEW GAME focused, not yet armed
+  ✗ Space skips and does not press NEW GAME
+test_title_menu chromium prod run L2: exit 1 76 ok;   ✗ the poster key does not also skip the intro
+  ✗ Enter skips to the menu: NEW GAME focused, not yet armed
+  ✗ a held Enter (repeat) does not press NEW GAME
+  ✗ Space skips and does not press NEW GAME
+test_title_menu firefox prod run L3: exit 1 76 ok;   ✗ the poster key does not also skip the intro
+  ✗ Enter skips to the menu: NEW GAME focused, not yet armed
+  ✗ a held Enter (repeat) does not press NEW GAME
+  ✗ Space skips and does not press NEW GAME
+test_title_menu firefox prod run L2: exit 1 78 ok;   ✗ Enter skips to the menu: NEW GAME focused, not yet armed
+  ✗ Space skips and does not press NEW GAME
+test_title_menu firefox cand run L3: exit 1 75 ok;   ✗ the poster key does not also skip the intro
+  ✗ Enter skips to the menu: NEW GAME focused, not yet armed
+  ✗ a held Enter (repeat) does not press NEW GAME
+  ✗ Space skips and does not press NEW GAME
+  ✗ the displays have powered down and the frame is fading out (fade 0.17 at ≈1.85 s)
+test_title_menu firefox cand run L1: exit 1 79 ok;   ✗ Space skips and does not press NEW GAME
+test_title_menu firefox cand run L2: exit 1 78 ok;   ✗ Enter skips to the menu: NEW GAME focused, not yet armed
+  ✗ Space skips and does not press NEW GAME
+test_title_menu firefox prod run L1: exit 1 76 ok;   ✗ the poster key does not also skip the intro
+  ✗ Enter skips to the menu: NEW GAME focused, not yet armed
+  ✗ a held Enter (repeat) does not press NEW GAME
+  ✗ Space skips and does not press NEW GAME
+test_title_menu chromium cand run L3: exit 1 6 ok; 
+(candidate, Chromium, L3: hung at the start with 6 checks done; stopped after 28 minutes)
+
+Again with the control sweep, 14 jobs together
+sweep cand A (74s): 16 ok |   ✗ [overlay-orders] looks ENABLED but inert — LIGHT SPEED;
+sweep cand B (74s): 16 ok | 
+sweep cand C (80s): 16 ok | 
+sweep prod A (80s): 16 ok | 
+sweep prod B (78s): 16 ok |   ✗ [overlay-orders] looks ENABLED but inert — LIGHT SPEED;  ✗ [overlay-orders] looks ENABLED but inert — RIDICULOUS;  ✗ [overlay-orders] looks ENABLED but inert — RIDICULOUS;
+sweep prod C (76s): 16 ok | 
+title cand A (150s): 77 ok |   ✗ Enter skips to the menu: NEW GAME focused, not yet armed;  ✗ Space skips and does not press NEW GAME;  ✗ a double-click where NEW GAME will appear skips but does not press it;
+title cand B (152s): 78 ok |   ✗ Enter skips to the menu: NEW GAME focused, not yet armed;  ✗ Space skips and does not press NEW GAME;
+title cand C (142s): 78 ok |   ✗ Space skips and does not press NEW GAME;  ✗ a double-click where NEW GAME will appear skips but does not press it;
+title cand D (152s): 77 ok |   ✗ Enter skips to the menu: NEW GAME focused, not yet armed;  ✗ Space skips and does not press NEW GAME;  ✗ a double-click where NEW GAME will appear skips but does not press it;
+title prod A (160s): 78 ok |   ✗ Enter skips to the menu: NEW GAME focused, not yet armed;  ✗ Space skips and does not press NEW GAME;
+title prod B (152s): 78 ok |   ✗ Space skips and does not press NEW GAME;  ✗ a double-click where NEW GAME will appear skips but does not press it;
+title prod C (160s): 77 ok |   ✗ Enter skips to the menu: NEW GAME focused, not yet armed;  ✗ Space skips and does not press NEW GAME;  ✗ a double-click where NEW GAME will appear skips but does not press it;
+title prod D (160s): 77 ok |   ✗ Enter skips to the menu: NEW GAME focused, not yet armed;  ✗ Space skips and does not press NEW GAME;  ✗ a double-click where NEW GAME will appear skips but does not press it;

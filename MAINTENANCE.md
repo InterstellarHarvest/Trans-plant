@@ -5,6 +5,7 @@ Local candidate, not pushed, not merged, not deployed. This branch holds review 
 ## Summary
 
 - **A. Fonts:** both pixel fonts are now served by the game. Every text box on 39 screens matches production with its online fonts. Offline clipping in Most Wanted is gone.
+  - *Correction, Phase F (2027-01-01):* seven of those 39 pictures (orders, hold, fabricator, growbay, map, both Ship's Log pages) had really caught the pause screen, and the black-market panel was not open, in both builds. The comparison was repeated in Phase F with each screen confirmed, and matches: see [PHASE-F.md](PHASE-F.md#correction-to-the-a-d-screen-comparison).
 - **B. Backdrops:** the game no longer asks for backdrops that do not exist (321 addresses in an exhaustive check, now 0). Every scene picks the same picture as before.
 - **C. Tests:** the three intermittent failures are traced to the tests and corrected. No save defect, no game change, no threshold raised.
 - **D. Simulator:** simulated players now use Repair Kits through the real interface, as a versioned policy. The 16,700 recorded voyages are untouched.

@@ -12,6 +12,7 @@ One Google Fonts stylesheet (Press Start 2P, VT323) and two preconnects in `inde
 - Requests to outside hosts in the screen sweep: 3 before, 0 after.
 - Cold start from disk with the browser offline, both browsers: all 8 faces load, no HTTP requests, boot 480 ms (Chromium) and 768 ms (Firefox).
 - 39 screens, production with online fonts against the candidate with the network blocked: every visible text element has the same box (Chromium 2,125/2,125, Firefox 2,106/2,106). See `../../maintenance/comparisons/`.
+  - *Correction, Phase F (2027-01-01):* seven of those 39 pictures (orders, hold, fabricator, growbay, map, both Ship's Log pages) had really caught the pause screen, and the black-market panel was not open, in both builds. The comparison was repeated in Phase F with each screen confirmed, and matches: see [PHASE-F.md](../../PHASE-F.md#correction-to-the-a-d-screen-comparison).
 - Symbols outside the two fonts (arrows, stars, icons) use system fonts, as before.
 
 ## Most Wanted, all 35 captains
