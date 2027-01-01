@@ -1,0 +1,43 @@
+Firefox frame timing, test_pirate_guns alone on the machine: four complete runs of each build (1,147 checks a run)
+
+candidate run 1 (first pass): (exit 1)
+  ✗ reptile/3, first turn: the volley leaves from the guns of the frame on screen (2 of 4 frames show a muzzle, 0 plain-beam strokes)
+  ✗ reptile/3, first turn: read from the frame being shown, as the ship moves on (2 ship frames, 4/4 in step)
+  ✗ reptile/3, first turn: the volley plays for its 680 ms and stops (219 ms)
+
+candidate run 2: 1145 passed, 2 failed
+  ✗ reptile/3, first turn: the effects cost no smoothness (typical frame 128 ms, 70 ms with nothing firing; 95% within 199 ms)
+  ✗ water/4: the ship keeps its pace through a volley, 12 frames a second (9.0 before, 6.8 through; page frames 210 ms)
+
+candidate run 3: 1142 passed, 5 failed
+  ✗ reptile/3, first turn: the volley leaves from the guns of the frame on screen (2 of 4 frames show a muzzle, 0 plain-beam strokes)
+  ✗ reptile/3, first turn: read from the frame being shown, as the ship moves on (2 ship frames, 4/4 in step)
+  ✗ reptile/3, first turn: the volley plays for its 680 ms and stops (221 ms)
+  ✗ reptile/3, first turn: the effects cost no smoothness (typical frame 136 ms, 71 ms with nothing firing; 95% within 218 ms)
+  ✗ water/4: the ship keeps its pace through a volley, 12 frames a second (9.0 before, 7.2 through; page frames 141 ms)
+
+candidate run 4: 1147 passed, 0 failed
+
+live run 1: 1145 passed, 2 failed
+  ✗ reptile/3: the ship keeps its pace through a volley, 12 frames a second (9.5 before, 7.6 through; page frames 140 ms)
+  ✗ unknown/5: the ship keeps its pace through a volley, 12 frames a second (9.5 before, 7.6 through; page frames 139 ms)
+
+live run 2: 1144 passed, 3 failed
+  ✗ water/4, first turn: the volley leaves from the guns of the frame on screen (4 of 4 frames show a muzzle, 0 plain-beam strokes)
+  ✗ water/4, first turn: read from the frame being shown, as the ship moves on (2 ship frames, 4/4 in step)
+  ✗ water/4, first turn: the volley plays for its 680 ms and stops (219 ms)
+
+live run 3: 1146 passed, 1 failed
+  ✗ robot/2, first turn: the effects cost no smoothness (typical frame 132 ms, 71 ms with nothing firing; 95% within 217 ms)
+
+live run 4: 1147 passed, 0 failed
+
+test_parity_combat alone: candidate parity_combat: 94 passed, 0 failed, live parity_combat: 94 passed, 0 failed
+
+Three ships, 11 further rounds of each build in turn. Frames drawn in a volley and how long it was seen (ms), first and second turn of each round:
+human/2    candidate  mean 10.2 frames, 771 ms, fewest 8; 9/739 10/742 10/748 10/819 10/812 11/833 12/808 10/734 10/754 11/824 12/824 9/748 8/591 11/816 10/748 10/745 10/786 10/740 10/811 11/820 10/833 10/677
+human/2    live       mean 10.3 frames, 769 ms, fewest 9; 10/748 10/745 11/815 11/828 9/660 10/745 10/810 10/668 10/805 11/823 11/809 10/836 11/806 11/750 10/744 10/741 9/732 11/748 10/739 11/818 10/737 10/819
+insect/5   candidate  mean 11.0 frames, 844 ms, fewest 10; 11/884 11/812 12/888 11/905 11/879 11/880 12/887 10/732 10/814 12/888 10/808 11/810 12/891 13/952 10/813 10/819 12/886 10/813 10/737 11/824 10/817 11/824
+insect/5   live       mean 10.6 frames, 828 ms, fewest 9; 10/810 10/808 11/828 11/881 10/748 10/816 11/827 10/750 11/883 11/886 12/965 11/734 9/733 11/882 10/815 11/816 10/808 12/888 11/826 11/824 10/813 11/886
+reptile/3  candidate  mean 6.5 frames, 448 ms, fewest 5; 7/518 5/295 7/445 7/526 5/367 6/369 7/453 6/440 6/453 7/520 7/445 6/374 8/515 7/444 7/516 6/442 7/517 5/295 6/370 6/517 7/527 7/514
+reptile/3  live       mean 6.6 frames, 462 ms, fewest 5; 5/371 7/527 8/531 7/515 6/442 6/444 7/516 7/441 7/455 7/530 5/365 8/515 6/439 6/367 6/452 6/438 7/442 7/443 7/518 7/518 6/451 7/448

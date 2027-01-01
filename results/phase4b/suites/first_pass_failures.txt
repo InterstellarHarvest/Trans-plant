@@ -1,0 +1,37 @@
+First-pass failures on 434490b, as the tests printed them
+
+== chromium test_audit5_engine
+  ✗ a solo arrival reads 1 / 1, one full pip ({"val":"","pips":0,"filled":0,"crewLeft":0})
+  ✗ one crew lost: 2 / 3 ({"val":"","pips":0,"filled":0,"crewLeft":1})
+35 passed, 2 failed
+
+
+== chromium test_parity_finish
+  ✗ each flavor its own colour (lucrative rgb(255, 172, 0), hostile rgb(255, 121, 105), safe rgb(153, 219, 160), corporate rgb(53, 198, 191), derelict_heavy rgb(93, 90, 97), scientific rgb(140, 127, 200), agricultural rgb(203, 156, 93))
+parity_finish: 46 passed, 1 failed
+
+
+== firefox test_title_menu
+  ✗ Space skips and does not press NEW GAME
+title_menu: 79 passed, 1 failed
+
+
+== firefox test_save_fuzz
+  ✗ interstellar#0 greedy {"trail":"interstellar","ai":"ajoy","captain":"engineer","crew":["medic"],"crop":"soybean","ship":"Fuzz"} (SAVE_FUZZ_SEED=143691387): mid-event (event_station_013, layer intro) the save on disk is behind the live run (step 35):
+      .pirates.board.stops.node_spine_4: undefined → {"offers":[{"target":"BW-14","hunt":"intercept","node":"node_spine_8"},{"target":"BW-16","
+  ✗ interstellar#0 greedy {"trail":"interstellar","ai":"ajoy","captain":"engineer","crew":["medic"],"crop":"soybean","ship":"Fuzz"} (SAVE_FUZZ_SEED=143691387): mid-event (event_station_013, layer intro) the save on disk is behind the live run (step 38):
+      .pirates.board.stops.node_spine_4: undefined → {"offers":[{"target":"BW-14","hunt":"intercept","node":"node_spine_8"},{"target":"BW-16","
+  ✗ interstellar#0 greedy {"trail":"interstellar","ai":"ajoy","captain":"engineer","crew":["medic"],"crop":"soybean","ship":"Fuzz"} (SAVE_FUZZ_SEED=143691387): mid-event (event_station_013, layer intro) the save on disk is behind the live run (step 222):
+      .pirates.board.stops.node_branch_5_beta_1: undefined → {"offers":[{"target":"BW-12","hunt":"local"},{"target":"BW-06","hunt":"local"}],"last":fal
+save_fuzz: 91 passed, 3 failed
+
+
+== on 92c8bbd, before (run stopped early: the build was about to change)
+FAIL fuzz.file: NO SUMMARY (exit 1, 77s) [3/178 at 77s]
+FAIL fuzz.file: NO SUMMARY (exit 1, 78s) [3/178 at 78s]
+FAIL fuzz.http: NO SUMMARY (exit 1, 117s) [4/178 at 117s]
+FAIL fuzz.http: NO SUMMARY (exit 1, 83s) [4/178 at 83s]
+FAIL sweep.file: FLAGS: [ (exit 1, 57s) [2/178 at 57s]
+FAIL sweep.file: FLAGS: [ (exit 1, 70s) [1/178 at 70s]
+FAIL sweep.http: FLAGS: [ (exit 1, 56s) [1/178 at 56s]
+FAIL sweep.http: FLAGS: [ (exit 1, 70s) [2/178 at 70s]

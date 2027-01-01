@@ -1,0 +1,70 @@
+ README.md                                        |   66 ++++--
+ docs/manual/Trans-plant-Manual.pdf               |  Bin 10334444 -> 17919543 bytes
+ docs/manual/fonts/OFL-PressStart2P.txt           |   93 ++++++++
+ docs/manual/fonts/OFL-VT323.txt                  |   93 ++++++++
+ docs/manual/fonts/press-start-2p-latin-400.woff2 |  Bin 0 -> 4704 bytes
+ docs/manual/fonts/vt323-latin-400.woff2          |  Bin 0 -> 7192 bytes
+ docs/manual/img/play/mg-combat.png               |  Bin 214206 -> 573623 bytes
+ docs/manual/img/play/s-backroom.png              |  Bin 95407 -> 50587 bytes
+ docs/manual/img/play/s-board.png                 |  Bin 0 -> 254155 bytes
+ docs/manual/img/play/s-bounties.png              |  Bin 0 -> 208929 bytes
+ docs/manual/img/play/s-burnout.png               |  Bin 0 -> 611348 bytes
+ docs/manual/img/play/s-choices-gates.png         |  Bin 21437 -> 54744 bytes
+ docs/manual/img/play/s-deal.png                  |  Bin 0 -> 490271 bytes
+ docs/manual/img/play/s-fab-cannon.png            |  Bin 0 -> 217192 bytes
+ docs/manual/img/play/s-fab.png                   |  Bin 67248 -> 210787 bytes
+ docs/manual/img/play/s-hit.png                   |  Bin 0 -> 543093 bytes
+ docs/manual/img/play/s-launch.png                |  Bin 0 -> 158324 bytes
+ docs/manual/img/play/s-log.png                   |  Bin 60983 -> 107815 bytes
+ docs/manual/img/play/s-map-fork.png              |  Bin 0 -> 231119 bytes
+ docs/manual/img/play/s-map-search.png            |  Bin 0 -> 236112 bytes
+ docs/manual/img/play/s-map-target.png            |  Bin 0 -> 224930 bytes
+ docs/manual/img/play/s-map-uncharted.png         |  Bin 0 -> 207782 bytes
+ docs/manual/img/play/s-map.png                   |  Bin 111918 -> 190508 bytes
+ docs/manual/img/play/s-market.png                |  Bin 228413 -> 498013 bytes
+ docs/manual/img/play/s-mishap.png                |  Bin 122405 -> 104283 bytes
+ docs/manual/img/play/s-most-wanted.png           |  Bin 0 -> 119311 bytes
+ docs/manual/img/play/s-pirate.png                |  Bin 0 -> 484810 bytes
+ docs/manual/img/play/s-receipt.png               |  Bin 0 -> 217701 bytes
+ docs/manual/img/play/s-records.png               |  Bin 195133 -> 166758 bytes
+ docs/manual/img/play/s-scan.png                  |  Bin 0 -> 188583 bytes
+ docs/manual/img/play/s-warrant.png               |  Bin 0 -> 245563 bytes
+ docs/manual/img/play/w-docked.png                |  Bin 201761 -> 740590 bytes
+ docs/manual/img/play/w-map.png                   |  Bin 108744 -> 183193 bytes
+ docs/manual/index.html                           | 1104 +++++++++++++++++++++++++++++++++++-----------------------------------------------------
+ docs/manual/manual.css                           |   55 ++++-
+ docs/readme/combat.jpg                           |  Bin 235438 -> 0 bytes
+ docs/readme/encounter.jpg                        |  Bin 236835 -> 0 bytes
+ docs/readme/growbay.png                          |  Bin 182991 -> 220497 bytes
+ engine/js/bounty.js                              |  564 +++++++++++++++++++++++++++++++++++++++++++++
+ engine/js/combat.js                              |  119 ++++++++--
+ engine/js/pirates.js                             |  939 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ engine/js/portable_data.js                       |    4 +-
+ engine/js/scene_art.js                           |   23 +-
+ engine/js/screens/bountyboard.js                 |  410 +++++++++++++++++++++++++++++++++
+ engine/js/screens/crew.js                        |    5 +-
+ engine/js/screens/cruise.js                      |   11 +-
+ engine/js/screens/endings.js                     |    5 +-
+ engine/js/screens/growbay.js                     |    1 +
+ engine/js/screens/inventory.js                   |    1 +
+ engine/js/screens/orders.js                      |    6 +-
+ engine/js/screens/records.js                     |    9 +-
+ engine/js/station.js                             |    5 +-
+ index.html                                       |  304 +++++++++++++++++++++----
+ modules/events/events_general.json               |    8 +-
+ modules/events/events_mystery.json               |    3 +-
+ modules/events/events_species.json               |  165 +++++++-------
+ modules/events/events_station.json               |    5 +
+ modules/items/items.json                         |    4 +-
+ modules/maps/map_rules.json                      |    2 +-
+ modules/pirates/captains.json                    | 1103 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ modules/pirates/encounters.json                  | 1275 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ modules/pirates/lines.json                       |  176 ++++++++++++++
+ modules/pirates/rules.json                       |   50 ++++
+ resources/css/screen-bounty.css                  |  182 +++++++++++++++
+ resources/css/screen-records.css                 |    2 +-
+ resources/css/shared.css                         |    1 +
+ resources/shared.js                              |    1 +
+ resources/sprites/interface/bounty/board.png     |  Bin 0 -> 58045 bytes
+ resources/sprites/interface/menu/code/menu.js    |    2 +-
+ 69 files changed, 5912 insertions(+), 884 deletions(-)

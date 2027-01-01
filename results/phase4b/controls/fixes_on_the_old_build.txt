@@ -1,0 +1,17 @@
+The new tests on 92c8bbd, the build before the fixes: each fault shows itself
+— clicks
+  ✗ a search site: Scan, Follow the markers and Continue journey, by mouse and by key, with and without an event behind them: one press each, no day spent — [["mouse, scanned, alone","the way on",{"row":"Follow the markersBack on course · no time","moved":false},{"screen":"screen-encounter","ev":"event_bounty_search","day":4,"node":"node_spine_5","seen":false,"over":true,"ended":false}],["mouse, scanned, with an event behind it","the way on",{"row":"Follow the markersBack on course · no time","moved":false},{"screen":"screen-encounter","ev":"event_bounty_search","day":4,"node":"node_spine_5","seen":false,"over":true,"ended":false}],["mouse, unscanned, alone","the way on",{"row":"CONTINUE JOURNEYUnscanned · no time","moved":false},{"screen":"screen-encounter","ev":"event_bounty_search","day":4,"node":"node_spine_5","seen":false,"over":true,"ended":false}],["mouse, unscanned, with a
+3 passed, 1 failed
+— threads
+  ✗ old friends wave an ordinary demand through, and the meeting is over — {"screen":"screen-encounter","ev":"event_pirate_intercept_human_001","queue":["stop"],"c":"contact","fight":false,"over":null,"met":1}
+  ✗ a reload there goes on to the event the pirates held up — {"screen":"screen-cruise","ev":null,"queue":["stop"],"c":null,"want":"event_general_019"}
+  ✗ a warrant’s target is never waved through: Open fire is a fight, under its warrant — {"fight":false,"open":true}
+  ✗ a reload in an event’s minigame: whoever waited behind the event is met — {"screen":"screen-cruise","ev":null,"queue":["contact"],"c":null,"job":"event_nebula_009"}
+  ✗ the crop dies as you pay, Keep flying: the stop’s own event still plays — {"ended":true,"screen":"screen-cruise","ev":null,"queue":["stop"],"c":null,"want":"event_general_019"}
+  ✗ the crop dies on a failed talk, Keep flying: the same scene goes on, met once — {"ended":true,"screen":"screen-cruise","ev":null,"queue":[],"c":null,"tried":1,"same":null,"met":[1,1],"supp":[1,1]}
+  ✗ the crop dies on the day a pursuit launches, Keep flying: the hunt is flown, paid once, and the berth is there after it — {"ended":true,"fuel":3,"days":1,"screen":"screen-cruise","ev":null,"queue":[],"c":null,"docked":true}
+  ✗ a talk costs what its own row says, whatever the last job left behind — ["[1,300,{\"fuel\":80,\"food\":79.33,\"water\":79.62,\"o2\":79.59,\"hull\":90},[72,72],0,\"talked\"]","[5,300,{\"fuel\":80,\"food\":76.67,\"water\":78.11,\"o2\":77.94,\"hull\":90},[70,70],0,\"talked\"]"]
+  ✗ whoever waits outside the station is still there after a local pursuit — {"during":{"screen":"screen-encounter","ev":"event_bounty_hunt","queue":["berth"],"c":"hunt"},"berth":{"docked":true,"screen":"screen-encounter","ev":"event_station_014","queue":[],"c":null},"left":[{"screen":"screen-cruise","ev":null,"queue":[],"c":null},{"screen":"screen-cruise","ev":null,"queue":[],"c":null},{"screen":"screen-cruise","ev":null,"queue":[],"c":null},{"screen":"screen-cruise","ev":null,"queue":[],"c":null}]}
+  ✗ the notices are saved as the board opens, and a reload posts the same ones — [{"ev":"event_station_013","n":2,"before":null,"saved":false,"again":true},{"ev":"event_station_013","n":2,"before":null,"saved":false,"again":true}]
+  ✗ a day’s haggling is owed from the berth and from the hub alike — [1,2,1,1]
+2 passed, 11 failed

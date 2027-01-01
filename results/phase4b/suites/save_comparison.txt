@@ -1,0 +1,39 @@
+Random voyages with the save compared to the running game at every step. Six voyages a session; the number is the seed.
+
+== candidate 9bb1613
+seed 11: save_fuzz: 194 passed, 1 failed
+    differs: .npcCache.event_encounter_trader_001@node_spine_7.portraitVariant: undefined → 4
+seed 22: save_fuzz: 167 passed, 0 failed
+seed 33: save_fuzz: 131 passed, 0 failed
+seed 44: save_fuzz: 204 passed, 1 failed
+    differs: .npcCache.event_encounter_trader_003@node_spine_9.portraitVariant: undefined → 1
+
+== live build
+seed 11: save_fuzz: 179 passed, 0 failed
+seed 22: save_fuzz: 173 passed, 0 failed
+seed 33: save_fuzz: 148 passed, 1 failed
+    differs: .npcCache.event_species_unknown_004@node_spine_10.portraitVariant: undefined → 3
+seed 44: save_fuzz: 169 passed, 0 failed
+seed 55: save_fuzz: 173 passed, 0 failed
+seed 66: save_fuzz: 204 passed, 1 failed
+    differs: .npcCache.event_voyage_station_004@node_spine_9.portraitVariant: undefined → 4
+seed 77: save_fuzz: 157 passed, 0 failed
+seed 88: save_fuzz: 165 passed, 0 failed
+
+== earlier phase 4B build 92c8bbd
+seed 11: save_fuzz: 141 passed, 2 failed
+    differs: .npcCache.event_encounter_trader_001@node_spine_7.portraitVariant: undefined → 4
+    differs: .npcCache.event_mystery_012@node_branch_0_alpha_0.portraitVariant: undefined → 4
+seed 22: save_fuzz: 161 passed, 2 failed
+    differs: .pirates.board: null → {"stops":{"node_branch_2_alpha_1":{"offers":[{"target":"BW-31","hunt":"local"}],"l
+    differs: .pirates.board: null → {"stops":{"node_branch_0_alpha_2":{"offers":[{"target":"BW-27","hunt":"intercept",
+seed 33: save_fuzz: 159 passed, 4 failed
+    differs: .pirates.board.stops.node_spine_8: undefined → {"offers":[{"target":"BW-18","hunt":"local"}],"last":true}
+    differs: .npcCache.event_encounter_trader_003@node_spine_7.portraitVariant: undefined → 2
+    differs: .pirates.board: null → {"stops":{"node_branch_1_beta_0":{"offers":[{"target":"BW-23","hunt":"intercept","
+    differs: .pirates.board: null → {"stops":{"node_branch_1_beta_0":{"offers":[{"target":"BW-23","hunt":"intercept","
+seed 44: save_fuzz: 162 passed, 1 failed
+    differs: .pirates.board: null → {"stops":{"node_spine_8":{"offers":[{"target":"BW-15","hunt":"local"},{"target":"B
+
+portraitVariant: the portrait finished loading between the test's two readings; the same on every build.
+pirates.board: the notices reached the save one step late; gone in 9bb1613.

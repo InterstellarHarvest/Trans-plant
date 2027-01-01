@@ -1,0 +1,90 @@
+diff -ru  tools/tests/test_audit4.js
+---  00:21:50.000000000 -0500
++++ tools/tests/test_audit4.js	2027-01-01 00:21:50.000000000 -0500
+@@ -141,6 +141,7 @@
+     const r = await page.evaluate(() => {
+       const last = STATE.nodes.find(n => connectionsOf(n).length === 0);
+       STATE.cropGrowth.health = 80; STATE.cropGrowth.lastTickDay = STATE.daysElapsed;
++      if (window.Pirates) Pirates.S().final = { hit: false, done: true }; // ruling 155: this voyage rolled no last pirate (test_pirates_bounty.js meets one)
+       triggerArrival(last);
+       window.showEndReport();
+       return { body: document.getElementById('end-report-body').textContent, crewVal: document.getElementById('end-crew-val').textContent, pips: document.querySelectorAll('#end-crew-pips .crew-pip').length };
+diff -ru  tools/tests/test_audit5_engine.js
+---  00:21:50.000000000 -0500
++++ tools/tests/test_audit5_engine.js	2027-01-01 00:21:50.000000000 -0500
+@@ -267,6 +267,7 @@
+       if (prep === 'lose1') { releaseCrewRole(STATE.crew[0]); STATE.flags.add('crew_lost'); }
+       const last = STATE.nodes.find(n => connectionsOf(n).length === 0);
+       STATE.cropGrowth.health = 80; STATE.cropGrowth.lastTickDay = STATE.daysElapsed;
++      if (window.Pirates) Pirates.S().final = { hit: false, done: true }; // ruling 155: this voyage rolled no last pirate (test_pirates_bounty.js meets one)
+       triggerArrival(last);
+       window.showEndReport();
+       return { val: document.getElementById('end-crew-val').textContent, pips: document.querySelectorAll('#end-crew-pips .crew-pip').length, filled: document.querySelectorAll('#end-crew-pips .crew-pip.filled').length, crewLeft: STATE.crew.length };
+diff -ru  tools/tests/test_flagpayoffs.js
+---  00:21:50.000000000 -0500
++++ tools/tests/test_flagpayoffs.js	2027-01-01 00:21:50.000000000 -0500
+@@ -45,6 +45,7 @@
+   const rec = await page.evaluate(() => {
+     for (const f of ['departed', 'made_contact', 'ate_space_cheese', 'entered_combat', 'returned_seed_pod', 'scanned_anomaly', 'flew_through_anomaly']) STATE.flags.add(f);
+     STATE.cropGrowth.lastTickDay = STATE.daysElapsed;
++    if (window.Pirates) Pirates.S().final = { hit: false, done: true }; // ruling 155: this voyage rolled no last pirate (test_pirates_bounty.js meets one)
+     triggerArrival(STATE.nodes.find(n => connectionsOf(n).length === 0));
+     window.showEndReport();
+     document.getElementById('end-report-more').click(); // the record sits behind READ THE COLONY REPORT (owner ruling 31)
+diff -ru  tools/tests/test_hotfix_depriv.js
+---  00:21:50.000000000 -0500
++++ tools/tests/test_hotfix_depriv.js	2027-01-01 00:21:50.000000000 -0500
+@@ -46,6 +46,7 @@
+     const pay = MOD.flavor.flag_payoffs;
+     Object.keys(pay).slice(0, 12).forEach(f => STATE.flags.add(f));
+     STATE.daysElapsed = 100;
++    if (window.Pirates) Pirates.S().final = { hit: false, done: true }; // ruling 155: this voyage rolled no last pirate (test_pirates_bounty.js meets one)
+     triggerArrival(STATE.nodes.find(n => connectionsOf(n).length === 0));
+   });
+   await page.waitForTimeout(800);
+diff -ru  tools/tests/test_hunt3c.js
+---  00:21:50.000000000 -0500
++++ tools/tests/test_hunt3c.js	2027-01-01 00:21:50.000000000 -0500
+@@ -25,6 +25,7 @@
+ const toPenultimate = page => page.evaluate(() => {
+   const last = STATE.nodes.find(n => connectionsOf(n).length === 0);
+   const prev = STATE.nodes.find(n => connectionsOf(n).some(c => (c.id || c) === last.id) || (Array.isArray(n.connects_to) && n.connects_to.includes(last.id)));
++  if (window.Pirates) Pirates.S().final = { hit: false, done: true }; // ruling 155: this voyage rolled no last pirate (test_pirates_bounty.js meets one)
+   STATE.currentId = prev.id;
+   return { last: last.id, prev: prev.id };
+ });
+diff -ru  tools/tests/test_hunt6.js
+---  00:21:50.000000000 -0500
++++ tools/tests/test_hunt6.js	2027-01-01 00:21:50.000000000 -0500
+@@ -178,6 +178,7 @@
+     const page = await boot();
+     const r = await page.evaluate(() => {
+       STATE.soilSurveys = 2;
++      if (window.Pirates) Pirates.S().final = { hit: false, done: true }; // ruling 155: this voyage rolled no last pirate (test_pirates_bounty.js meets one)
+       triggerArrival(STATE.nodes.find(n => connectionsOf(n).length === 0));
+       window.showEndReport();
+       return document.getElementById('end-report-score').innerText;
+diff -ru  tools/tests/test_hunt7.js
+---  00:21:50.000000000 -0500
++++ tools/tests/test_hunt7.js	2027-01-01 00:21:50.000000000 -0500
+@@ -67,6 +67,7 @@
+     STATE.stowaway = { identity: MOD.flavor.stowaway_identities.find(s => !s.join_role), revealed: true };
+     applyOutcomeEffects({ stowaway_resolve: 'welcome' });
+     const dest = STATE.nodes.find(n => n.connects_to && (Array.isArray(n.connects_to) ? !n.connects_to.length : !Object.keys(n.connects_to).length));
++    if (window.Pirates) Pirates.S().final = { hit: false, done: true }; // ruling 155: this voyage rolled no last pirate (test_pirates_bounty.js meets one)
+     triggerArrival(dest);
+     await w(1500);
+     const vb = [...document.querySelectorAll('#screen-end button')].find(x => /View Report/i.test(x.textContent));
+diff -ru  tools/tests/test_parity_finish.js
+---  00:21:50.000000000 -0500
++++ tools/tests/test_parity_finish.js	2027-01-01 00:21:50.000000000 -0500
+@@ -224,7 +224,8 @@
+       ok(r.after[1].text === '???' && r.after[1].color === 'rgb(211, 196, 140)', `after: the uncharted branch reads cream ??? in its red frame — owner ruling 47a (${r.after[1].text} ${r.after[1].color})`);
+       const p = r.after[0];
+       ok(p.bw === '1px' && p.bs === 'solid' && p.radius === '3px' && p.bg === 'rgba(14, 21, 32, 0.7)' && p.pad === '3px 6px' && /Press Start 2P/.test(p.font), `pill chrome: 1px border, 3px radius, navy glass, 3×6 padding, pixel font (${p.bw} ${p.radius} ${p.bg} ${p.pad})`);
+-      const want = { lucrative: 'rgb(255, 172, 0)', hostile: 'rgb(203, 47, 52)', safe: 'rgb(140, 200, 144)', corporate: 'rgb(53, 198, 191)', derelict_heavy: 'rgb(93, 90, 97)', scientific: 'rgb(140, 127, 200)', agricultural: 'rgb(203, 156, 93)' };
++      // HOSTILE and SAFE carry the approved lane badges' brighter inks (ruling 155, index.html .lane-badge).
++      const want = { lucrative: 'rgb(255, 172, 0)', hostile: 'rgb(255, 121, 105)', safe: 'rgb(153, 219, 160)', corporate: 'rgb(53, 198, 191)', derelict_heavy: 'rgb(93, 90, 97)', scientific: 'rgb(140, 127, 200)', agricultural: 'rgb(203, 156, 93)' };
+       ok(Object.keys(want).every(f => r.colours[f] === want[f]), `each flavor its own colour (${Object.entries(r.colours).map(([k, v]) => k + ' ' + v).join(', ')})`);
+       ok(r.here && r.here.lines === 4 && /YOU\s*ARE\s*HERE\s*▼/.test(r.here.text) && r.here.color === 'rgb(255, 172, 0)' && /Press Start 2P/.test(r.here.font) && r.here.size === '8px',
+         `YOU / ARE / HERE / ▼ stacked, amber, 8px pixel font (${r.here && JSON.stringify(r.here.text)} ${r.here && r.here.color})`);
