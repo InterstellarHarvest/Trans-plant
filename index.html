@@ -1724,7 +1724,7 @@ const RES_CRITICAL = 12;
 // crisis (demo-crew).
 const MORALE_LOW = 30;
 // behind_schedule trigger (rulings 82, 108): the run is projected to arrive
-// late — Orders' ARRIVAL (projectedArrivalDay) past the deadline — checked
+// late (projectedArrivalDay, at AVG_STOP_DAYS a stop, past the deadline), checked
 // once SCHEDULE_CHECK_FROM of the trail is flown (early stops swing it).
 const SCHEDULE_CHECK_FROM = 0.25;
 // engine_strain trigger (ruling 83): each leg flown at PLAID rolls for strain,
@@ -3574,10 +3574,12 @@ function activeTriggers() {
   if (frac <= 0.15 || legs <= 2) active.add('journey_start');
   if (frac >= 0.85 || P - legs <= 2) active.add('journey_end');
   if (frac >= JOURNEY_MID_FROM && frac <= JOURNEY_MID_TO) active.add('journey_mid');
-  // Behind schedule (rulings 82, 108): Orders' own ARRIVAL projection
+  // Behind schedule (rulings 82, 108): the arrival projection
   // (projectedArrivalDay: the legs left at the pace in force) lands past
-  // the deadline. Only once a quarter of the trail is flown.
-  if (frac >= SCHEDULE_CHECK_FROM && STATE.baseDays > 0 && projectedArrivalDay() > STATE.baseDays) active.add('behind_schedule');
+  // the deadline. Only once a quarter of the trail is flown. Always at
+  // AVG_STOP_DAYS: what Orders shows can be corrected without changing
+  // which scenes are drawn (ruling 157).
+  if (frac >= SCHEDULE_CHECK_FROM && STATE.baseDays > 0 && projectedArrivalDay(null, AVG_STOP_DAYS) > STATE.baseDays) active.add('behind_schedule');
   // Engine strain (ruling 83): a PLAID leg's strain roll came up.
   if (STATE.engineStrain) active.add('engine_strain');
   // Crop state — thresholds from the selected crop's own crops.json
@@ -5041,12 +5043,15 @@ function legTravelCost() {
   };
 }
 
-/* The one arrival projection: Orders' ARRIVAL and the behind_schedule
-   trigger both read it, so the warning fires exactly when Orders shows a
-   day past the deadline. Days so far, plus the legs still to fly (the
-   shortest route from here) at the pace given (default: the pace in
-   force), each leg its travel days plus a typical stop's time. */
-const AVG_STOP_DAYS = 2; // estimation only; the mechanics never use it
+/* The one arrival projection: Orders' ARRIVAL, the warrants, hunts and
+   wrecks. Days so far, plus the legs still to fly (the shortest route from
+   here) at the pace given (default: the pace in force), each leg its travel
+   days plus a typical stop's time; rounded once, at the end.
+   Ruling 157: an Interstellar stop takes longer than the others, so what is
+   shown there counts STOP_DAYS_SHOWN. The behind_schedule trigger keeps
+   AVG_STOP_DAYS on every trail: this is a forecast, not a rule. */
+const AVG_STOP_DAYS = 2;
+const STOP_DAYS_SHOWN = { interstellar: 2.4 };
 function remainingLegs() {
   if (!STATE.byId || !STATE.currentId) return 1;
   const seen = new Set([STATE.currentId]);
@@ -5064,13 +5069,13 @@ function remainingLegs() {
   }
   return Math.max(1, depth);
 }
-function projectedLegDays(paceIdx) {
+function projectedLegDays(paceIdx, stopDays = STOP_DAYS_SHOWN[STATE.trail] || AVG_STOP_DAYS) {
   const pace = paceDef(ORDERS_PACE[paceIdx]) || ordersPace();
-  return Math.max(1, travelDayBudget() / pathLegs()) * pace.etaMult + AVG_STOP_DAYS;
+  return Math.max(1, travelDayBudget() / pathLegs()) * pace.etaMult + stopDays;
 }
-function projectedArrivalDay(paceIdx) {
+function projectedArrivalDay(paceIdx, stopDays) {
   if (paceIdx == null) paceIdx = ORDERS_PACE.findIndex(p => p.id === ordersPace().id);
-  return STATE.daysElapsed + Math.max(1, Math.round(remainingLegs() * projectedLegDays(paceIdx)));
+  return STATE.daysElapsed + Math.max(1, Math.round(remainingLegs() * projectedLegDays(paceIdx, stopDays)));
 }
 /* Ruling 156: what a hunt or a fight's ending does to the delivery, in the
    same estimate Orders shows (every lane of a fork is as long as the next, so
