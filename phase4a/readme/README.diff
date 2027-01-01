@@ -1,0 +1,130 @@
+diff --git a/README.md b/README.md
+index 5dd72bb..18423a1 100644
+--- a/README.md
++++ b/README.md
+@@ -10,7 +10,7 @@ Free. No install, no account, no download. One click and you're in orbit.
+ 
+ ### 📖 [Read the manual](https://interstellarharvest.github.io/Trans-plant/docs/manual/) · [PDF version](https://interstellarharvest.github.io/Trans-plant/docs/manual/Trans-plant-Manual.pdf)
+ 
+-How to play, every screen explained, and (behind a spoiler fence) how the whole engine fits together.
++How to play, every screen explained, and (behind a spoiler fence) how the whole engine fits together. Both versions also read offline from a downloaded copy.
+ 
+ ![The Trans-plant title menu on the observation deck](docs/readme/title.png)
+ 
+@@ -37,14 +37,16 @@ funnier than a trip this doomed has any right to be.
+ 
+ | | |
+ |---|---|
+-| **500** hand-written events | so a run rarely repeats itself |
++| **More than 550** hand-written events | so a run rarely repeats itself |
+ | **3** trails | from a gentle lunar hop to ten months past the edge of the charts |
+ | **3** ships | a truck full of Mason jars, a retired diner, and two flowerpots with engines |
+ | **7** species | each with its own grammar, its own customs, and its own idea of a bribe |
++| **35** pirate captains | each with a name, a ship and a grievance, and all of them collectible |
+ | **11** multi-stop quests | five that can turn up on any run, and one for each alien species, offered only in its space |
+ | **5** ship AIs, **10** captains, **7** crew | and a lot of strong opinions about each other |
+-| **9** hands-on minigames | plus turn-based ship combat |
++| **9** hands-on minigames | plus turn-based ship combat, with guns you can buy, find or build |
+ | **10** people who can turn up mid-trip | 7 stowaways and 3 people worth rescuing |
++| **Hundreds** of animated faces, ships and stations | drawn in pixels, some of them even pleased to see you |
+ | **12** endings | and **9** ways to never arrive at all |
+ 
+ ---
+@@ -59,7 +61,9 @@ funnier than a trip this doomed has any right to be.
+ 
+ Each trail is a freshly generated map of stations, planets, derelicts,
+ asteroid fields, nebulae, anomalies and the void. Forks in the route are
+-real decisions, and there's no going back.
++real decisions, and there's no going back. Some lanes are marked **SAFE**,
++some are marked **HOSTILE**, and some are marked with a question mark,
++which is the honest answer. Scan ahead, or guess.
+ 
+ ## Pick a ship. They're all greenhouses. Technically they all fly.
+ 
+@@ -99,15 +103,17 @@ You can do better. You can also do much worse.
+ 
+ ## Out there, things happen
+ 
+-![A pirate encounter](docs/readme/encounter.jpg)
++![A robot pirate captain hails from a ship with a wrecking ball and lists the ways you might settle this](docs/manual/img/play/s-pirate.png)
+ 
+ Along the way you'll meet pirates, traders, drifters, bartenders, a
+-janitor with information, and a navigation buoy with opinions. **Five
+-hundred hand-written events** draw from a weighted, rule-driven pool that
++janitor with information, and a navigation buoy with opinions. **More than
++550 hand-written events** draw from a weighted, rule-driven pool that
+ reads your situation: who's aboard, what's in the hold, what your captain
+ used to do for a living, which AI is talking, and what you did three stops
+ ago. Spare a pirate and they may remember you. Answer a mayday and someone
+ may answer yours. Lose a ship on one run, and a later captain may find it.
++And now and then something drifts past that nobody aboard can explain. It
++goes in the log as a mystery, because it is one.
+ 
+ ### Every trip crosses somebody's space
+ 
+@@ -170,17 +176,43 @@ engineer nursing a drink in a bar at the end of the lane. Bring them
+ aboard and they'll take a place on the crew, or ride along as passengers
+ until the next port (eating your food the whole way).
+ 
+-### When talking fails
++### Pirates: a professional courtesy
+ 
+-**Turn-based ship combat** takes over: fire, evade, patch the hull, or
+-charge the FTL and pray. Some species never surrender. Some pirates only
+-want your fuel. Ramming is an option. It is rarely the best one.
++There are **thirty-five pirate captains** out there, each with their own
++ship and their own reason for stopping yours. Most will talk. Pay them, trade
++with them, out-argue them, or leave at speed: every offer shows its price,
++and anything with a chance in it shows the odds. Captains remember how it
++went for the rest of the trip, so leave them with something nice to remember.
+ 
+-![Turn-based ship combat](docs/readme/combat.jpg)
++When talking fails, **turn-based ship combat** takes over: fire, evade, patch
++the hull, or charge the FTL and pray. Keep an eye on the calendar, because
++fights take days and so does picking over the wreck. Some captains surrender.
++Some never will.
++
++![Turn-based ship combat: your turn, their ship in the window](docs/manual/img/play/mg-combat.png)
++
++You leave Earth with one laser. Stations sell a better one, the back room
++sells a cheaper one, and somewhere on the trail there is a blueprint for
++something alien you can build yourself. Guns from the back room work
++perfectly until the shot when they don't.
++
++### Wanted: dead, alive, or at least located
++
++Stations post warrants. Take one from the **Bounty Board** and go after a
++captain on purpose: cut them off further down your route, chase them out from
++the dock, or search the two or three places where somebody thinks they saw
++them.
++Bring them in alive for the better fee, or send proof. Then work out whether
++you still have time to deliver a plant.
++
++![The Bounty Board at a station, with three wanted posters](docs/manual/img/play/s-board.png)
++
++Everyone you meet goes on file in the **Most Wanted**, which you keep from one
++voyage to the next. Reading the poster doesn't count.
+ 
+ ## Keep the plant alive. Keep everyone else alive. In that order.
+ 
+-![The growbay](docs/readme/growbay.png)
++![The growbay: a tomato plant nearly ready, Dr. Osei with a clipboard, and a pest problem](docs/readme/growbay.png)
+ 
+ - **The Growbay.** Water, treat, inspect and assign a tender. Pests,
+   disease, drought and a split water supply mean the crop and the crew are
+@@ -193,11 +225,11 @@ want your fuel. Ramming is an option. It is rarely the best one.
+   worlds, triage wounded crew, brace for solar storms, weld a hull breach
+   shut, salvage derelicts, chase down an engine fault, and crawl through
+   the engine room flipping breakers in the dark.
+-- **The Fabricator.** Turn scrap into hull patches, fuel cells and oxygen,
+-  until it breaks.
++- **The Fabricator.** Turn scrap into hull patches, fuel cells, oxygen and,
++  with the right blueprint, artillery. It works until it breaks.
+ - **The Ship's Log.** A journal of everything that happened, with real
+-  science behind the jokes, and a memorial page for the ones who didn't
+-  make it.
++  science behind the jokes, a page for your bounty work, and a memorial
++  page for the ones who didn't make it.
+ 
+ ## How does it end?
+ 

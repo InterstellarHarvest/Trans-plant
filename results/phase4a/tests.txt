@@ -1,0 +1,49 @@
+Manual checks: Chromium and Firefox, from a web server and from disk, four window sizes
+(1920x1080, 1366x768, 1024x768, 600x900), every address outside the manual blocked.
+
+Each window: 64 pictures loaded and undistorted, all with a description; 31 diagrams, each labelled and
+with a text version; 73 links inside the page find their target; no repeated ids; both fonts loaded;
+nothing wider than the window; no script; no request to the outside; no error; no failed request.
+At 1366x768 the 22 entries of the contents were clicked and each landed on its heading.
+
+FINAL RUN
+chromium http contents entries followed: 22
+chromium http {"images":64,"anchors":73,"svg":31,"heads":140,"skip":0,"fonts":["Press Start 2P loaded","VT323 loaded"],"shortalt":[],"files":["Trans-plant-Manual.pdf","fonts/OFL-PressStart2P.txt","fonts/OFL-VT323.txt"]}
+chromium http 90 checks, 0 failed
+chromium file contents entries followed: 22
+chromium file {"images":64,"anchors":73,"svg":31,"heads":140,"skip":0,"fonts":["Press Start 2P loaded","VT323 loaded"],"shortalt":[],"files":["Trans-plant-Manual.pdf","fonts/OFL-PressStart2P.txt","fonts/OFL-VT323.txt"]}
+chromium file 90 checks, 0 failed
+firefox http contents entries followed: 22
+firefox http {"images":64,"anchors":73,"svg":31,"heads":140,"skip":0,"fonts":["\"Press Start 2P\" loaded","\"VT323\" loaded"],"shortalt":[],"files":["Trans-plant-Manual.pdf","fonts/OFL-PressStart2P.txt","fonts/OFL-VT323.txt"]}
+firefox http 90 checks, 0 failed
+firefox file contents entries followed: 22
+firefox file {"images":64,"anchors":73,"svg":31,"heads":140,"skip":0,"fonts":["\"Press Start 2P\" loaded","\"VT323\" loaded"],"shortalt":[],"files":["Trans-plant-Manual.pdf","fonts/OFL-PressStart2P.txt","fonts/OFL-VT323.txt"]}
+firefox file 90 checks, 0 failed
+
+FIRST RUN (the same in all four): 30 of 90 failed
+chromium http {"images":64,"anchors":73,"svg":31,"heads":140,"skip":0,"fonts":["Press Start 2P loaded","VT323 loaded"],"shortalt":[],"files":["Trans-plant-Manual.pdf","fonts/OFL-PressStart2P.txt","fonts/OFL-VT323.txt"]}
+chromium http 90 checks, 30 failed
+  ✗ 1920x1080: images 64
+  ✗ 1920x1080: duplicate ids edge0,edge1,edge2,edge4,edge5,edge6
+  ✗ 1366x768: images 64
+  ✗ 1366x768: duplicate ids edge0,edge1,edge2,edge4,edge5,edge6
+  ✗ 1366x768: contents #eng-ai lands at 100521.828125
+  ✗ 1024x768: images 64
+  ✗ 1024x768: duplicate ids edge0,edge1,edge2,edge4,edge5,edge6
+  ✗ 600x900: images 64
+  ✗ 600x900: duplicate ids edge0,edge1,edge2,edge4,edge5,edge6
+
+  - Repeated ids: real. Some diagrams numbered their lines alike. Fixed in the build step.
+  - Pictures: the test expected 65. There are 64. Test corrected.
+  - Contents: the test measured before the page had finished its smooth scroll. Test corrected to wait for it.
+SECOND RUN: 360 of 360. Repeated after the last text change: 360 of 360 (above).
+
+PDF, by reading its text and links back out with a different program
+  first build    113 pages; three links held this computer's folder path; the text read backwards
+  final          102 pages, 76 links inside, 3 outside (two font licences, Mermaid), 140 outline entries,
+                 no local path, 0 reversed lines (the live PDF: 842 of them)
+
+README: 10 links and pictures, every file present with its exact name. ok
+Existing test that reads the manual (rulings 136/137): 17 passed, 0 failed
+  (its first start found no server on its port; it was started and the test run again)
+Disk bundle: 35 of 35 data files match. No file of the game changed since 4347b01.
