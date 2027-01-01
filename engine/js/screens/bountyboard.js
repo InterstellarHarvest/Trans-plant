@@ -143,6 +143,7 @@
     from = document.activeElement;
     showOverlay('overlay-bounty');
     paint();
+    if (view === 'board') resaveEventProgress(); // the notices just posted are in the save too
     focusFirst(host());
   }
   function closeBoard() {
