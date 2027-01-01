@@ -92,13 +92,15 @@
   /* ── The board at a station ─────────────────────────────────────── */
   // Market Row is open to this ship: at the dock, or from the bridge after leaving it.
   const visit = () => { const v = STATE.stationVisit, n = here(); return n && n.node_type === 'station' && v && v.node === n.id && ['docked', 'left'].includes(v.phase) ? v : null; };
-  /* Ruling 156: a station with no visit of its own (a crisis took the stop, or the voyage starts here) trades from the
-     bridge all the same: TRADE opens its Market Row, so its board is open too. Not before the crisis is dealt with. */
+  // Where the voyage starts: its market trades, but no notices are posted there (ruling 157). By id: names can repeat.
+  const isDeparture = n => !!n && n.id === STATE.nodes[0].id;
+  /* Ruling 156: a station with no visit of its own (a crisis took the stop) trades from the bridge all the same:
+     TRADE opens its Market Row, so its board is open too. Not before the crisis is dealt with. */
   const fromBridge = () => { const v = STATE.stationVisit, n = here(), ev = STATE.currentEvent; return !!n && n.node_type === 'station' && connectionsOf(n).length > 0 && !(v && v.node === n.id) && !STATE.pendingArrival && (!ev || ev.id === 'event_station_013'); };
   const docked = () => { const v = visit(); return !!(v && v.phase === 'docked' && !v.wavedOff); };
   // The last station's desk still answers by radio when its services are closed to you.
   const remote = () => { const v = visit(); return !!(v && v.wavedOff && isLast(here())); };
-  const reachable = () => { const v = visit(); return P.ready() && !STATE.ended && (v ? !v.wavedOff || isLast(here()) : fromBridge()); };
+  const reachable = () => { const v = visit(); return P.ready() && !STATE.ended && !isDeparture(here()) && (v ? !v.wavedOff || isLast(here()) : fromBridge()); };
 
   function pickTarget(node, taken, key) {
     const b = desk(), seen = S().hist, odds = rules().tier_odds[P.tr()];

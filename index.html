@@ -6463,7 +6463,8 @@ function renderChoices(choices) {
 function choiceShown(ch) {
   return !(ch.requires_flag && !STATE.flags.has(ch.requires_flag)) &&
     !(ch.hideFlag && [].concat(ch.hideFlag).some(f => STATE.flags.has(f))) && // a flag or a list
-    !(ch.unless_item && STATE.items.includes(ch.unless_item)); // ruling 122: a row for when it is gone
+    !(ch.unless_item && STATE.items.includes(ch.unless_item)) && // ruling 122: a row for when it is gone
+    !(ch.bounty_board && !Bounty.reachable()); // ruling 157: no row where no notices are posted
 }
 function renderChoicesInner(choices) {
   const col = document.getElementById('enc-choices');
