@@ -165,7 +165,7 @@
     const perDay = ORDERS_BASE.foodPerDay * ORDERS_RATIONS[rationsIdx].foodMult
       * foodBurnMult()  // chef / cargo bay
       * mouthsMult();   // crew size
-    return STATE.daysElapsed + Math.floor(STATE.resources.food / perDay);
+    return STATE.daysElapsed + daysOfStock(STATE.resources.food, perDay);
   }
   function cropMatureDay(plantPct) {
     const m = cropMeta();

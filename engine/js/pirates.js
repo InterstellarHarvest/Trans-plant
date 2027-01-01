@@ -486,7 +486,7 @@
     const mo = crewMoraleRaw();
     if (mo != null && mo + (d.morale || 0) <= 0) return false;
     for (const [res, dep] of Object.entries(DEPRIVATION)) {
-      const have = Math.max(0, r[res] - (d[res] || 0)), lasts = draw[res] > 0 ? Math.floor(have / draw[res]) : 99;
+      const have = Math.max(0, r[res] - (d[res] || 0)), lasts = draw[res] > 0 ? daysOfStock(have, draw[res]) : 99;
       const dry = Math.max(0, d.days - lasts);
       if (!dry) continue;
       const was = (STATE.deprived && STATE.deprived[res]) || 0;
