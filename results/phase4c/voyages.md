@@ -1,4 +1,4 @@
-| Trail | Browser | Ended | Day / due | Warrants closed | Reloaded and continued | Record kept after restart | Script errors |
+| Trail | Browser | Ended | Day / due | Captains met and warrants | Reloaded and continued | Record kept after restart | Script errors |
 |---|---|---|---|---|---|---|---|
 | Lunar | Chromium | MOSTLY MADE IT | 99 / 100 | BW-09 destroyed 28g; BW-06 met | yes | yes | 0 |
 | Lunar | Firefox | BARELY MADE IT | 105 / 100 | BW-03 captured 32g; BW-12 destroyed | yes | yes | 0 |

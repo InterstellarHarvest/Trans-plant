@@ -44,7 +44,7 @@ To spare the site, each test browser downloaded a published file once and then r
 
 Each was played on the live site with a real mouse from the title screen, took a warrant where one was offered, and was reloaded in the middle of a scene. Every one continued from the same place, and its record was still there after a restart. There were no script errors.
 
-| Trail | Browser | Ended | Day / due | Warrants closed | Reloaded and continued | Record kept after restart | Script errors |
+| Trail | Browser | Ended | Day / due | Captains met and warrants | Reloaded and continued | Record kept after restart | Script errors |
 |---|---|---|---|---|---|---|---|
 | Lunar | Chromium | MOSTLY MADE IT | 99 / 100 | BW-09 destroyed 28g; BW-06 met | yes | yes | 0 |
 | Lunar | Firefox | BARELY MADE IT | 105 / 100 | BW-03 captured 32g; BW-12 destroyed | yes | yes | 0 |
