@@ -1,0 +1,152 @@
+— threads
+{
+ "friends": {
+  "screen": "screen-encounter",
+  "ev": "event_pirate_intercept_human_001",
+  "queue": [
+   "stop"
+  ],
+  "c": "contact",
+  "fight": false,
+  "over": "over",
+  "met": 1
+ },
+ "friendsReload": {
+  "screen": "screen-encounter",
+  "ev": "event_general_019",
+  "queue": [],
+  "c": null,
+  "want": "event_general_019"
+ },
+ "wanted": {
+  "fight": true,
+  "contract": "w1",
+  "open": true
+ },
+ "quit": {
+  "screen": "screen-encounter",
+  "ev": "event_pirate_intercept_human_001",
+  "queue": [],
+  "c": "contact",
+  "job": "event_nebula_009",
+  "scene": "event_pirate_intercept_human_001"
+ },
+ "cropPaid": {
+  "ended": true,
+  "screen": "screen-encounter",
+  "ev": "event_general_019",
+  "queue": [],
+  "c": null,
+  "want": "event_general_019"
+ },
+ "cropTalk": {
+  "ended": true,
+  "screen": "screen-encounter",
+  "ev": "event_pirate_intercept_human_001",
+  "queue": [],
+  "c": "contact",
+  "tried": 1,
+  "same": true,
+  "met": [
+   1,
+   1
+  ],
+  "supp": [
+   1,
+   1
+  ]
+ },
+ "cropLaunch": {
+  "ended": true,
+  "fuel": 3,
+  "days": 1,
+  "screen": "screen-encounter",
+  "ev": "event_bounty_hunt",
+  "queue": [
+   "berth"
+  ],
+  "c": "hunt",
+  "docked": true
+ },
+ "cropFinal": {
+  "ended": true,
+  "kind": true,
+  "after": {
+   "screen": "screen-end",
+   "ev": null,
+   "queue": [],
+   "c": null
+  },
+  "arrived": true
+ },
+ "talk": [
+  "[1,300,{\"fuel\":80,\"food\":79.33,\"water\":79.62,\"o2\":79.59,\"hull\":90},[72,72],0,\"talked\"]",
+  "[1,300,{\"fuel\":80,\"food\":79.33,\"water\":79.62,\"o2\":79.59,\"hull\":90},[72,72],0,\"talked\"]"
+ ],
+ "wait": {
+  "during": {
+   "screen": "screen-encounter",
+   "ev": "event_bounty_hunt",
+   "queue": [
+    "berth",
+    "contact"
+   ],
+   "c": "hunt"
+  },
+  "berth": {
+   "docked": true,
+   "screen": "screen-encounter",
+   "ev": "event_station_014",
+   "queue": [
+    "contact"
+   ],
+   "c": null
+  },
+  "left": [
+   {
+    "screen": "screen-encounter",
+    "ev": "event_pirate_intercept_human_001",
+    "queue": [],
+    "c": "contact"
+   }
+  ]
+ },
+ "haggle": [
+  1,
+  2,
+  1,
+  2
+ ],
+ "posted": [
+  {
+   "ev": "event_station_013",
+   "n": 2,
+   "before": null,
+   "saved": true,
+   "again": true
+  },
+  {
+   "ev": "event_station_013",
+   "n": 2,
+   "before": null,
+   "saved": true,
+   "again": true
+  }
+ ]
+}
+  ✓ old friends wave an ordinary demand through, and the meeting is over
+  ✓ a reload there goes on to the event the pirates held up
+  ✓ a warrant’s target is never waved through: Open fire is a fight, under its warrant
+  ✓ a reload in an event’s minigame: whoever waited behind the event is met
+  ✓ the crop dies as you pay, Keep flying: the stop’s own event still plays
+  ✓ the crop dies on a failed talk, Keep flying: the same scene goes on, met once
+  ✓ the crop dies on the day a pursuit launches, Keep flying: the hunt is flown, paid once, and the berth is there after it
+  ✓ the crop dies in the last approach: the arrival still follows
+  ✓ a talk costs what its own row says, whatever the last job left behind
+  ✓ whoever waits outside the station is still there after a local pursuit
+  ✓ the notices are saved as the board opens, and a reload posts the same ones
+  ✓ a day’s haggling is owed from the berth and from the hub alike
+  (18.2s)
+  ✓ no page errors
+
+13 passed, 0 failed
