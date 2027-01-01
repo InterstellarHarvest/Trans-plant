@@ -3,9 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>TRANS-PLANT</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="resources/css/fonts.css" rel="stylesheet">
 <link href="resources/css/shared.css" rel="stylesheet">
 <link href="resources/sprites/interface/menu/code/menu.css" rel="stylesheet">
 <link href="resources/sprites/interface/menu/code/background-effects.css" rel="stylesheet">
@@ -32,6 +30,9 @@
    (tools/build_portable.js). Parser-inserted so window.TP_PORTABLE
    exists before any engine script runs. Over http it is never loaded. */
 if (location.protocol === 'file:') document.write('<script src="engine/js/portable_data.js"><\/script>');
+/* Ask for both pixel fonts at once, so a canvas never draws its first words in
+   a fallback. Nothing waits on them: a missing file leaves the CSS fallbacks. */
+if (document.fonts) ['8px "Press Start 2P"', '16px VT323'].forEach(f => document.fonts.load(f).catch(() => {}));
 </script>
 <script src="resources/shared.js"></script>
 <script src="sprites/minigames/forage/sprites.js"></script>
