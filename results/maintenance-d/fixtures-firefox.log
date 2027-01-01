@@ -1,0 +1,72 @@
+thresholds and counts
+  ok full hull / cautious  {"hull":[100,100],"kits":[2,2]}
+  ok full hull / typical  {"hull":[100,100],"kits":[2,2]}
+  ok full hull / aggressive  {"hull":[100,100],"kits":[2,2]}
+  ok full hull / study  {"hull":[100,100],"kits":[2,2]}
+  ok minor damage / cautious  {"hull":[95,95],"kits":[2,2]}
+  ok minor damage / typical  {"hull":[95,95],"kits":[2,2]}
+  ok minor damage / aggressive  {"hull":[95,95],"kits":[2,2]}
+  ok minor damage / study  {"hull":[95,95],"kits":[2,2]}
+  ok moderate damage / cautious  {"hull":[72,82],"kits":[3,2]}
+  ok moderate damage / typical  {"hull":[72,72],"kits":[3,3]}
+  ok moderate damage / aggressive  {"hull":[72,72],"kits":[3,3]}
+  ok moderate damage / study  {"hull":[72,72],"kits":[3,3]}
+  ok serious damage / cautious  {"hull":[45,65],"kits":[2,0]}
+  ok serious damage / typical  {"hull":[45,65],"kits":[2,0]}
+  ok serious damage / aggressive  {"hull":[45,45],"kits":[2,2]}
+  ok serious damage / study  {"hull":[45,45],"kits":[2,2]}
+  ok one hull / cautious  {"hull":[1,31],"kits":[3,0]}
+  ok one hull / typical  {"hull":[1,31],"kits":[3,0]}
+  ok one hull / aggressive  {"hull":[1,31],"kits":[3,0]}
+  ok one hull / study  {"hull":[1,31],"kits":[3,0]}
+  ok just above the emergency line / cautious  {"hull":[25,45],"kits":[2,0]}
+  ok just above the emergency line / typical  {"hull":[25,45],"kits":[2,0]}
+  ok just above the emergency line / aggressive  {"hull":[25,25],"kits":[2,2]}
+  ok just above the emergency line / study  {"hull":[25,25],"kits":[2,2]}
+  ok below the emergency line / cautious  {"hull":[24,34],"kits":[1,0]}
+  ok below the emergency line / typical  {"hull":[24,34],"kits":[1,0]}
+  ok below the emergency line / aggressive  {"hull":[24,34],"kits":[1,0]}
+  ok below the emergency line / study  {"hull":[24,34],"kits":[1,0]}
+  ok empty hold / cautious  {"hull":[30,30],"kits":[0,0]}
+  ok empty hold / typical  {"hull":[30,30],"kits":[0,0]}
+  ok empty hold / aggressive  {"hull":[30,30],"kits":[0,0]}
+  ok empty hold / study  {"hull":[30,30],"kits":[0,0]}
+  ok more kits than needed / cautious  {"hull":[60,80],"kits":[8,6]}
+  ok more kits than needed / typical  {"hull":[60,70],"kits":[8,7]}
+  ok more kits than needed / aggressive  {"hull":[60,60],"kits":[8,8]}
+  ok more kits than needed / study  {"hull":[60,60],"kits":[8,8]}
+real clicks: the controls the layer presses are the ones a player can press
+  ok USE reads +10 HULL with the Stop menu open
+  ok real mouse: +10 hull, one kit  {"hull":40,"kits":0}
+beside the other ways to mend
+  ok a patch that is enough goes first, the kit stays  {"hull":87,"kits":1}
+  ok patch not enough: kit, then patch  {"hull":65}
+  ok at a station: free kits before any paid repair  {"hull":70,"day":0}
+  ok the station repair job was not bought as well
+no opportunity, no action
+  ok in a scene  "in a scene or a fight"
+  ok in a fight  "in a scene or a fight"
+  ok a mishap waiting  "a mishap waits"
+  ok a forced event waiting  "a forced event waits"
+  ok a wait running  "waiting"
+  ok the ship destroyed  "hull 0"
+  ok no hold button on the encounter screen (real page)
+a lost fight
+  ok defeat leaves hull 1; back at the hub, kits are used / cautious  {"fought":true,"hubHull":1,"kitsAtHub":2,"after":21}
+  ok defeat leaves hull 1; back at the hub, kits are used / typical  {"fought":true,"hubHull":1,"kitsAtHub":2,"after":21}
+  ok defeat leaves hull 1; back at the hub, kits are used / aggressive  {"fought":true,"hubHull":1,"kitsAtHub":2,"after":21}
+  ok defeat leaves hull 1; back at the hub, kits are used / study  {"fought":true,"hubHull":1,"kitsAtHub":2,"after":21}
+something first
+  ok a queued scene comes first: no repair possible  "screen-encounter"
+  ok then at the hub it is  11
+save and reload
+  ok the voyage saves
+  ok kits and damage come back after a reload  {"hull":30,"kits":2}
+  ok a used kit stays used after a reload  {"hull":40,"kits":1}
+switched off
+  ok without the layer the older player never opens a kit (phase3b-2)  2
+the log
+  ok a use is written down with its reason and costs  {"leg":7,"node":"node_spine_3","policy":"typical","why":"hull 55 below 65","hullBefore":55,"hullAfter":65,"kitsBefore":1,"kitsAfter":0,"days":0,"gold":0}
+  ok no page errors  []
+
+61 passed, 0 failed
