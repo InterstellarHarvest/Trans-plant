@@ -634,6 +634,12 @@
   }
   // A diagram that fits at its drawn size or larger needs no controls. Any other opens readable, larger than in the page, and scrolls.
   function arrange() { box.zoom.hidden = false; var f = fit(); box.zoom.hidden = f >= 1; now.scale = 0; size(f >= 1 ? Math.min(f, 2) : Math.max(f >= 0.8 ? f : 0.9, now.was * 1.2)); }
+  // It opens where the diagram begins: at its first box.
+  function start() {
+    var r = box.room, n = now.svg.querySelector('g.node'); r.scrollTop = r.scrollLeft = 0; if (!n) return;
+    var a = n.getBoundingClientRect(), b = r.getBoundingClientRect();
+    r.scrollLeft = a.left + a.width / 2 - b.left - r.clientWidth / 2; r.scrollTop = a.top + a.height / 2 - b.top - r.clientHeight / 2;
+  }
   function open(fig, by) {
     if (now) return; if (!box) make();
     var dg = fig.querySelector('.dg'), svg = dg.querySelector('svg'), v = svg.viewBox.baseVal, gap = el('div'), r = svg.getBoundingClientRect();
@@ -641,7 +647,7 @@
     box.name.textContent = fig.closest('article').querySelector('h2').textContent; box.says.textContent = fig.querySelector('figcaption').textContent;
     gap.style.width = r.width + 'px'; gap.style.height = r.height + 'px'; gap.style.margin = '0 auto'; dg.replaceChild(gap, svg); svg.style.maxWidth = 'none'; box.room.append(svg);
     var words = fig.querySelector('.dg-text ul, .dg-text ol'); words.id = words.id || svg.id + '-words'; box.room.setAttribute('aria-describedby', words.id);
-    box.showModal(); arrange(); box.room.scrollTop = 0; box.room.scrollLeft = Math.max(0, (box.room.scrollWidth - box.room.clientWidth) / 2);
+    box.showModal(); arrange(); start();
   }
   function back() {
     var n = now; if (!n) return; now = null;
