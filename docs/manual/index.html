@@ -596,5 +596,64 @@
     menu.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } }); }
 })();
 </script>
+<script>
+/* Enlarge a diagram. The page's own drawing moves into the dialog and back, so nothing is copied or loaded.
+   Without this script the page reads as before: the ENLARGE buttons are made here. */
+(function () {
+  if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+  var box, now = null;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function button(text, label, act) { var b = el('button', '', text); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.addEventListener('click', act); return b; }
+  function make() {
+    box = el('dialog', 'dg-view'); box.setAttribute('aria-labelledby', 'dg-view-name'); box.setAttribute('aria-describedby', 'dg-view-says');
+    var bar = el('div', 'dg-bar'); box.name = el('h2'); box.name.id = 'dg-view-name'; box.says = el('p'); box.says.id = 'dg-view-says';
+    box.zoom = el('div', 'dg-zoom'); box.zoom.setAttribute('role', 'group'); box.zoom.setAttribute('aria-label', 'Diagram size');
+    box.less = button('−', 'Smaller', function () { size(now.scale / 1.25); }); box.more = button('+', 'Larger', function () { size(now.scale * 1.25); });
+    box.zoom.append(box.less, button('Fit', 'Fit the whole diagram', function () { size(fit()); }), box.more);
+    var shut = button('Close', '', function () { box.close(); }); shut.className = 'dg-close'; shut.autofocus = true;
+    box.room = el('div', 'dg-room'); box.room.tabIndex = 0; box.room.setAttribute('role', 'region'); box.room.setAttribute('aria-label', 'Enlarged diagram');
+    bar.append(box.name, box.zoom, shut); box.append(bar, box.room, box.says); document.body.append(box);
+    box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+    box.addEventListener('close', back);
+    box.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || box.zoom.hidden) return;
+      if (e.key === '+' || e.key === '=') size(now.scale * 1.25); else if (e.key === '-') size(now.scale / 1.25); else if (e.key === '0') size(fit()); else return;
+      e.preventDefault();
+    });
+    addEventListener('resize', function () { if (now) arrange(); });
+    addEventListener('beforeprint', function () { if (now) box.close(); });
+    addEventListener('popstate', function () { if (now) { now.stay = false; box.close(); } });
+  }
+  function fit() { var r = box.room, s = getComputedStyle(r); return Math.min((r.clientWidth - parseFloat(s.paddingLeft) * 2) / now.w, (r.clientHeight - parseFloat(s.paddingTop) * 2) / now.h); }
+  // Around the middle of what is seen.
+  function size(to) {
+    var r = box.room, was = now.scale || to, x = (r.scrollLeft + r.clientWidth / 2) / was, y = (r.scrollTop + r.clientHeight / 2) / was, low = Math.min(fit(), 1);
+    now.scale = Math.max(low, Math.min(3, to)); now.svg.style.width = now.w * now.scale + 'px'; now.svg.style.height = now.h * now.scale + 'px';
+    r.scrollLeft = x * now.scale - r.clientWidth / 2; r.scrollTop = y * now.scale - r.clientHeight / 2;
+    box.less.disabled = now.scale <= low * 1.001; box.more.disabled = now.scale >= 2.999;
+  }
+  // A diagram that fits at its drawn size or larger needs no controls. Any other opens readable, larger than in the page, and scrolls.
+  function arrange() { box.zoom.hidden = false; var f = fit(); box.zoom.hidden = f >= 1; now.scale = 0; size(f >= 1 ? Math.min(f, 2) : Math.max(f >= 0.8 ? f : 0.9, now.was * 1.2)); }
+  function open(fig, by) {
+    if (now) return; if (!box) make();
+    var dg = fig.querySelector('.dg'), svg = dg.querySelector('svg'), v = svg.viewBox.baseVal, gap = el('div'), r = svg.getBoundingClientRect();
+    now = { dg: dg, svg: svg, by: by, css: svg.getAttribute('style'), w: v.width, h: v.height, was: r.width / v.width, gap: gap, left: dg.scrollLeft, x: scrollX, y: scrollY, stay: true };
+    box.name.textContent = fig.closest('article').querySelector('h2').textContent; box.says.textContent = fig.querySelector('figcaption').textContent;
+    gap.style.width = r.width + 'px'; gap.style.height = r.height + 'px'; gap.style.margin = '0 auto'; dg.replaceChild(gap, svg); svg.style.maxWidth = 'none'; box.room.append(svg);
+    var words = fig.querySelector('.dg-text ul, .dg-text ol'); words.id = words.id || svg.id + '-words'; box.room.setAttribute('aria-describedby', words.id);
+    box.showModal(); arrange(); box.room.scrollTop = 0; box.room.scrollLeft = Math.max(0, (box.room.scrollWidth - box.room.clientWidth) / 2);
+  }
+  function back() {
+    var n = now; if (!n) return; now = null;
+    n.svg.setAttribute('style', n.css); n.dg.replaceChild(n.svg, n.gap); n.dg.scrollLeft = n.left; n.by.focus({ preventScroll: true });
+    if (n.stay) scrollTo({ left: n.x, top: n.y, behavior: 'instant' });
+  }
+  document.querySelectorAll('.curtain .diagram').forEach(function (fig) {
+    var dg = fig.querySelector('.dg'), cap = fig.querySelector('figcaption'), b = button('Enlarge', 'Enlarge the diagram: ' + cap.textContent, function () { open(fig, b); });
+    b.className = 'dg-open'; b.setAttribute('aria-haspopup', 'dialog'); dg.after(b); dg.classList.add('dg-can');
+    dg.addEventListener('click', function (e) { if (e.target.closest('svg') && !String(getSelection())) open(fig, b); });
+  });
+})();
+</script>
 </body>
 </html>

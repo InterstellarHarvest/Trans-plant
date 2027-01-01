@@ -339,9 +339,33 @@ main { min-width: 0; }
 .curtain .adv-toc h3 { margin:20px 0 8px; font-size:13px; line-height:1.55; }
 .curtain .adv-toc a { display:block; }
 .curtain .btc-alias { display:block; height:0; }
+/* The enlarged view of a diagram. */
+.curtain .dg-can svg { cursor:zoom-in; }
+.dg-open,.dg-view button { background:#26374a; border:1px solid #c8a85a; border-radius:3px; color:#ffe5a4; font:20px/1 'VT323',monospace; text-transform:uppercase; padding:6px 12px; cursor:pointer; }
+.dg-open { float:right; margin:8px 0 4px 14px; }
+.dg-open:hover,.dg-view button:hover { background:#34495f; }
+.dg-view button:disabled { opacity:.45; cursor:default; }
+.dg-open:focus-visible,.dg-view :focus-visible { outline:2px solid #ffd585; outline-offset:2px; }
+.curtain .dg-text { clear:both; }
+.dg-view { box-sizing:border-box; width:calc(100vw - 24px); height:calc(100vh - 24px); height:calc(100dvh - 24px); max-width:none; max-height:none; margin:auto; padding:0; border:1px solid #435062; border-radius:6px; background:#0e1118; color:#d1d5db; overflow:hidden; }
+.dg-view[open] { display:flex; flex-direction:column; }
+.dg-view::backdrop { background:rgba(5,7,11,.82); }
+.dg-bar { display:flex; align-items:center; gap:10px 14px; padding:10px 14px; background:#1a2331; border-bottom:1px solid #435062; }
+.dg-bar h2 { flex:1; min-width:0; margin:0; padding:0; border:0; font-size:13px; line-height:1.5; overflow-wrap:break-word; }
+.dg-zoom { display:flex; gap:6px; }
+.dg-zoom[hidden] { display:none; }
+.dg-room { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:16px; display:flex; background:#151b26; }
+.dg-room:focus-visible { outline-offset:-3px; }
+.dg-room svg { flex:none; margin:auto; display:block; }
+.dg-room svg foreignObject { overflow:visible; }
+.dg-view > p { margin:0; padding:9px 14px; font-size:14px; line-height:1.45; color:#a9b8c8; border-top:1px solid #2a3546; }
 /* On a small screen a wide diagram keeps readable words and scrolls in its own frame. */
 @media screen and (max-width:1100px) { .curtain .dg svg { min-width:calc(var(--dg-w) * .75); } }
 @media(max-width:600px) {
+  .dg-view { width:100vw; height:100vh; height:100dvh; border-radius:0; border:0; }
+  .dg-bar { flex-wrap:wrap; padding:8px 10px; }
+  .dg-bar h2 { flex-basis:100%; font-size:11px; }
+  .dg-close { margin-left:auto; }
   .curtain .btc-scroll :is(th,td) { overflow-wrap:break-word; } /* columns keep whole words */
   .curtain .part-title h1 { font-size:clamp(14px,4vw,18px); line-height:1.65; }
   .curtain .adv-toc { padding:14px; }
@@ -351,7 +375,7 @@ main { min-width: 0; }
   .curtain .btc-two th[scope=row] { width:32%; }
 }
 @media print {
-  .curtain .btc-nav { display:none; }
+  .curtain .btc-nav,.dg-open,.dg-view { display:none!important; }
   .curtain .btc-scroll,.curtain .dg { overflow:visible; }
   .curtain .adv-toc { break-inside:auto; }
   .curtain .btc-scroll table { min-width:0; }
