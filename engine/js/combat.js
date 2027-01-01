@@ -2453,7 +2453,10 @@
     // one journey leg — COMBAT_SYSTEM_HANDOFF §5): the same crew, met
     // again before the next station, wave you through instead.
     const sp = (STATE.npcCtx && STATE.npcCtx.species) || 'human';
-    if (!opts.ramFailed && STATE.flags.has('friendly_with_pirate_' + sp)) {
+    // Never a warrant's target: the button names a fee, and this fight is theirs.
+    const wanted = STATE.npcCtx && STATE.npcCtx.pirateId && Bounty.contractFor(STATE.npcCtx.pirateId);
+    if (!opts.ramFailed && !wanted && STATE.flags.has('friendly_with_pirate_' + sp)) {
+      Pirates.settled({}); // the meeting is over: a reload goes on from here
       const o = { time_cost: 'trivial', resources: { morale: 2 },
         narrative: 'Their weapons stay cold. Comms crackle: someone is still talking about the cookies. They wave you through and ask, quietly, whether there are more.' };
       const slog = ShipLog.begin(); // Ship's Log: waved through

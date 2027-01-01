@@ -254,14 +254,17 @@
   function launch() {
     if (!canLaunch()) return false;
     const k = active(), n = here(), q = launchCost();
-    if (docked() && StationVisit.settleShopping()) return true;
+    if (StationVisit.settleShopping()) return true; // from the berth, or the hub's Market Row
     STATE.resources.fuel = clamp(STATE.resources.fuel - q.fuel, 0, resMax('fuel'));
     passDays(q.days);
     log('◆ Local pursuit launched: −' + q.fuel + ' fuel, ' + q.days + ' day, a day’s provisions.');
     renderHUD();
+    // First back to the berth, then whoever already waits outside. Set before the check: a crop
+    // that dies today, and "Keep flying", still flies the hunt that was paid for (pirates.js pressOn).
+    S().queue.unshift({ kind: 'berth', docked: docked() });
+    const hunt = S().contact = huntContact(k, n);
     if (checkFailure()) return true;
-    S().queue = [{ kind: 'berth', docked: docked() }];
-    openHunt(n, huntContact(k, n));
+    openHunt(n, hunt);
     return true;
   }
   function berth(q) {
@@ -394,7 +397,7 @@
     if (op === 'on') {
       if (!k.passed.includes(c.node)) k.passed.push(c.node);
       c.over = 'on';
-      runChoiceAction(advanceAfterEvent);
+      advanceAfterEvent(); // (already inside the click's own lock: a second one would swallow it)
       return true;
     }
     if (op === 'sweep') {

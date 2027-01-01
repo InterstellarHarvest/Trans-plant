@@ -2243,6 +2243,7 @@ function loadRun(key) {
       window.pushCruiseLog('◆ ' + (qev.title || 'The job') + ' — abandoned partway. Whatever was in hand stays behind, and the time is spent all the same.' + (quit.hurt ? ' ' + quit.hurt : ''));
       renderHUD(); renderCruise();
       if (checkFailure()) return true;
+      if (Pirates.resume()) return true; // whoever waited for this to be over
       // A station's arrival event leads on to the approach, as ✕ QUIT's
       // Continue does (StationVisit.afterEvent).
       if (StationVisit.afterQuit(qev.id)) return true;

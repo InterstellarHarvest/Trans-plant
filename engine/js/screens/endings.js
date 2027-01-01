@@ -594,11 +594,12 @@
     const node = STATE.byId && STATE.byId[STATE.currentId];
     const arriving = !!node && connectionsOf(node).length === 0;
     if (checkFailure({ arriving })) return;
+    const pa = STATE.pendingArrival, due = pa && node && pa.id === node.id;
+    if (!due && Pirates.pressOn()) return; // it landed during a pirate scene: that, or what the scene held up
     if (arriving) { triggerArrival(node); return; }
     // The failure stopped the leg before the stop played: play it now (its
     // event, or the station approach), never skipped.
-    const pa = STATE.pendingArrival;
-    if (pa && node && pa.id === node.id) { arriveAtNode(node, { skipEvent: pa.skipEvent }); return; }
+    if (due) { arriveAtNode(node, { skipEvent: pa.skipEvent }); return; }
     returnToHub();
   }
 

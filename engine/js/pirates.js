@@ -704,6 +704,7 @@
     let u = seededRoll('check|' + c.n + '|' + i) * tot;
     const pick = choice.roll.find(r => (u -= r.weight) < 0) || choice.roll[choice.roll.length - 1];
     const ev = STATE.currentEvent, k = scene(c.scene).checks[i], o = ev.outcomes[pick.outcome], won = o.tone === 'success';
+    STATE.halfEffect = false; STATE.effortScale = 1; STATE.effortCon = null; // nothing left over from an earlier job
     const slog = ShipLog.begin();
     c.tried.push(i);
     if (won) { c.over = 'talked'; setRel(c.id, k.leaves || 'familiar'); }
@@ -782,6 +783,16 @@
     else if (STATE.stationVisit && STATE.stationVisit.node === STATE.currentId && STATE.stationVisit.phase !== 'left' && !s.queue.some(q => q.kind === 'berth')) return false;
     STATE.currentEvent = null; STATE.outcomeMode = false;
     return playNext();
+  }
+
+  /* "Keep flying" after the crop died in the middle of it: the scene goes on
+     where it was, or what it held up comes next. */
+  function pressOn() {
+    const s = peek(), c = s && s.contact, node = STATE.byId[STATE.currentId];
+    if (!s || !ready()) return false;
+    if (!c || c.over || (c.node && c.node !== node.id)) return resume();
+    if (c.kind === 'hunt') Bounty.openHunt(node, c); else open(node, c);
+    return true;
   }
 
   /* ── One last thing: the destination in the window ──────────────── */
@@ -918,7 +929,7 @@
 
   const Pirates = {
     S, peek, reset, captain, scene, words, rowTerms, fightMinds, ready, tr, rules: R, lines: L, once, trace, hist, alive, tell: (text, said) => splitLine(paras(text, ...spoken(said))), setRel, retire, weigh, between, nextLine, contact, recognition, castScene, start, open, repaint,
-    arrive, scoutPirate, finale, afterEvent, act, settled, restore, resume, identify, speciesFor, livingSpecies, met, laneOf, isProtected, critical, canFight, dress, noteHarvest, holdChanged,
+    arrive, scoutPirate, finale, afterEvent, act, settled, restore, resume, pressOn, identify, speciesFor, livingSpecies, met, laneOf, isProtected, critical, canFight, dress, noteHarvest, holdChanged,
     fightStart, fight, fightDays, fightClosed, endOutcome, activeContact, checkOdds, demand, build, survives, splitLine, crewHas, half,
   };
   Object.assign(window, {
