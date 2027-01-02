@@ -1,0 +1,96 @@
+— locked art: files, served bytes, poster
+  ✓ scene_master_leafclear_v1_1536x1024.png sha256 129557686e92…
+  ✓ foreground_TIGHT_leafclear_v1_1536x1024.png sha256 a369451fa256…
+  ✓ foreground_CONSERVATIVE_leafclear_v1_1536x1024.png sha256 e01f99b94b94…
+  ✓ window_matte_tight_1536x1024.png sha256 84a8f2f7f555…
+  ✓ window_matte_conservative_1536x1024.png sha256 bb72b0cd9054…
+  ✓ poster-title.jpg is the approved poster ea87e1c0…
+  ✓ the title paints Earth through the universal overlay, one 1536×1024 composite (blob:https://interstel…); the master is never requested
+— display registration and painting fidelity
+  ✓ both display planes land on their measured corners (max 0.003 stage px)
+  ✓ the painting fills the frame and never transforms, filters or animates
+  · painting pixel check skipped (set PY to a python with numpy + Pillow)
+— poster → displays power on → intro → menu
+  ✓ opens on the poster
+  ✓ power-on waits for the poster: upper display at 0.60 s, lower at 0.72 s (the poster fades in 0.6 s)
+  ✓ no display light while the poster is still showing
+  ✓ the intro types only after both displays are on (first letter at 1483 ms)
+  ✓ the menu comes up by itself once the intro has typed (7924 ms)
+  ✓ menu: buttons up, NEW GAME focused
+  ✓ the intro dim lifts in the menu
+— skip safety
+  ✓ the poster key does not also skip the intro
+  ✓ the intro dims the room (30%)
+  ✓ Enter skips to the menu: NEW GAME focused, not yet armed
+  ✓ a held Enter (repeat) does not press NEW GAME
+  ✓ Space skips and does not press NEW GAME
+  ✓ still in the intro
+  ✓ a double-click where NEW GAME will appear skips but does not press it
+— NEW GAME → departure → the real setup wizard, and BACK
+  ✓ NEW GAME plays the departure first (status: Departure authorised)
+  ✓ the displays have powered down and the frame is fading out (fade 0.50 at ≈1.85 s)
+  ✓ then the real setup wizard (startNewGame) opens at its first step
+  ✓ setup BACK returns to the menu: buttons up, frame clear, NEW GAME focused
+  ✓ after three round trips one ArrowDown still moves exactly one button
+  ✓ a key skips the departure straight into setup
+  ✓ the title idles once it is not on screen
+— CONTINUE → departure → the real saved voyage
+  ✓ CONTINUE lit; SHIP STATUS reads the real save (Saved voyage: MARS, day 12. Records on file.)
+  ✓ CONTINUE plays the departure (Resuming voyage.)
+  ✓ then loadRun() resumes the saved voyage on the cruise screen (mars, day 12)
+  ✓ resuming leaves the records as they were
+— invalid and corrupted saves
+  ✓ not JSON: CONTINUE dark, the game clears the save (hasSave), status says so, Enter/click do nothing
+  ✓ no map: CONTINUE dark, the game clears the save (hasSave), status says so, Enter/click do nothing
+  ✓ old version: CONTINUE dark, the game clears the save (hasSave), status says so, Enter/click do nothing
+  ✓ a save that breaks while the menu is up: CONTINUE re-checks, stays on the menu and goes dark
+— RECORDS: open, focus, close, persistence
+  ✓ no records: RECORDS dark, no flat tooltip
+  ✓ dark RECORDS opens nothing
+  ✓ Enter on RECORDS opens the real panel with the stored voyage (1), focus on ×
+  ✓ Tab and Shift+Tab stay inside the panel (rec-wanted → rec-clear → rec-x → rec-wanted → rec-x)
+  ✓ Esc closes it, focus back on RECORDS, no pause terminal
+  ✓ × closes it, focus back on RECORDS
+  ✓ a click outside the card closes it, focus back on RECORDS
+  ✓ records persist across a reload
+  ✓ CLEAR asks first, focus on KEEP
+  ✓ YES clears them, focus stays in the panel
+  ✓ cleared records stay cleared after a reload
+— keyboard and pointer through the perspective mapping
+  ✓ 960×640 (scale 1.000): pointer hits follow the mapped buttons (20/20 in, 8/8 out), no scrollbars
+  ✓ 960×640: a real click on mapped RECORDS opens it
+  ✓ 960×640: arrows wrap, Home/End jump (handbook new continue new handbook new)
+  ✓ 1280×800 (scale 1.250): pointer hits follow the mapped buttons (20/20 in, 8/8 out), no scrollbars
+  ✓ 1280×800: a real click on mapped RECORDS opens it
+  ✓ 1280×800: arrows wrap, Home/End jump (handbook new continue new handbook new)
+  ✓ 1920×1080 (scale 1.688): pointer hits follow the mapped buttons (20/20 in, 8/8 out), no scrollbars
+  ✓ 1920×1080: a real click on mapped RECORDS opens it
+  ✓ 1920×1080: arrows wrap, Home/End jump (handbook new continue new handbook new)
+  ✓ 2560×1440 (scale 2.250): pointer hits follow the mapped buttons (20/20 in, 8/8 out), no scrollbars
+  ✓ 2560×1440: a real click on mapped RECORDS opens it
+  ✓ 2560×1440: arrows wrap, Home/End jump (handbook new continue new handbook new)
+— station navigation lights
+  ✓ three lights on their anchors: antenna, docking arm, lower spire (max 0.019 stage px)
+  ✓ the tested timings (5.2 / 9.4 / 7.7 s), opacity only (title-nav-blink:5200, title-nav-pulse:9400, title-nav-strobe:7700)
+  ✓ painting → lights → intro dim → fade: the lights dim with the room, never over the interface
+  ✓ restrained peaks as approved (0.595 / 0.85 / 0.85)
+  ✓ reduced motion: no lights at all
+— pause terminal, hidden tab, other screens
+  ✓ lights run on the menu
+  ✓ ESC on the menu opens the pause terminal; the title's motion pauses
+  ✓ closing it resumes
+  ✓ a hidden tab pauses the title's motion
+  ✓ visible again: running
+  ✓ a departure lands at once if the tab is hidden
+  ✓ typing on the setup screen reaches its field (the title takes no keys off-screen)
+  ✓ leaving mid-intro stops its timers (no menu, no focus grab off-screen)
+— reduced motion
+  ✓ lines appear whole, no CSS animation runs on the title
+  ✓ the departure is a short fade (466 ms) into the real setup
+— opened from disk, and offline
+  ✓ file:// with the network blocked: portable data, the painting (composited from the bundled images: composite) and the menu fonts all load from disk (true/true/true/true)
+  ✓ file://: NEW GAME reaches setup
+  ✓ the only network requests are the game's existing Google Fonts link (0; the menu needs none)
+  ✓ page errors: 
+
+title_menu: 80 passed, 0 failed
