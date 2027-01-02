@@ -151,8 +151,8 @@
    perspective. They come up one after another when the menu appears and
    take clicks once .visible (title.js: the menu is up). */
 #screen-title #title-buttons {
-  position: absolute; left: calc(26px - var(--gx)); right: calc(12px + var(--gx)); top: 78px;
-  display: flex; flex-direction: column; gap: 10px;
+  position: absolute; left: calc(26px - var(--gx)); right: calc(12px + var(--gx)); top: 73px;
+  display: flex; flex-direction: column; gap: 7px;
   pointer-events: none;
 }
 #screen-title #title-buttons.visible { pointer-events: auto; }
@@ -161,11 +161,11 @@
 
 /* Indicator lamp at the left; the label centred in the space right of
    it. Lit = available (New Game always; Continue with a valid save;
-   Records with records on file); dark = not. */
+   Records with records on file; Handbook always); dark = not. */
 #screen-title .title-btn {
   position: relative;
   display: flex; align-items: center; justify-content: center;
-  height: 45px; padding: 0 9px 0 31px;
+  height: 37px; padding: 0 9px 0 31px;
   font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 17px; line-height: 1;
   letter-spacing: 1.2px; text-transform: uppercase; text-align: center; white-space: nowrap;
   border-radius: 7px; border: 1.5px solid #5c4a2c;
