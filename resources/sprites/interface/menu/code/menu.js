@@ -7,12 +7,13 @@
    A key or click dismisses the poster (once the view behind it is ready:
    background-views.js composites it behind the poster); once it has faded the two painted
    terminal displays power on and the intro types (a key or click shows it
-   whole). The menu is three real buttons on the upper display — NEW GAME,
-   CONTINUE, RECORDS (ruling 89) — and SHIP STATUS on the lower one. NEW
+   whole). The menu is four real buttons on the upper display — NEW GAME,
+   CONTINUE, RECORDS (ruling 89), HANDBOOK — and SHIP STATUS on the lower one. NEW
    GAME and CONTINUE play the departure (skippable), then hand over to
    startNewGame() / loadRun(); RECORDS opens the records panel
-   (engine/js/screens/records.js). Coming back (setup's BACK) shows the
-   menu again.
+   (engine/js/screens/records.js); HANDBOOK opens the manual in a new tab
+   (shared.js tpOpenHandbook) and leaves the menu as it is. Coming back
+   (setup's BACK) shows the menu again.
 
    The menu is live HTML mapped onto the painting's displays: each display
    is a flat box carried by a matrix3d homography onto its measured corners,
@@ -243,7 +244,7 @@
     b.addEventListener('focus', () => { if (stage === 'menu' && b.matches(':focus-visible')) showHint(b); });
     b.addEventListener('blur', () => { if (stage === 'menu') showHint(null); });
   });
-  // Arrow keys move between the three; Home/End jump.
+  // Arrow keys move between the buttons; Home/End jump.
   $('title-buttons').addEventListener('keydown', e => {
     const list = btns(), i = list.indexOf(document.activeElement);
     if (i < 0) return;
@@ -258,6 +259,7 @@
     if (!armed()) return;
     if (readEligibility().save) startDeparture('continue'); else refreshButtons();
   });
+  $('btn-handbook').addEventListener('click', () => { if (armed()) tpOpenHandbook(); });
   // RECORDS: records.js opens the panel (when there are records). This
   // guard runs first, in the capture phase: a click into a menu that hasn't
   // armed yet, or during the departure, never reaches it.
