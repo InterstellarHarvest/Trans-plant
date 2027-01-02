@@ -8,9 +8,9 @@
 
 Free. No install, no account, no download. One click and you're in orbit.
 
-### 📖 [Read the manual](https://interstellarharvest.github.io/Trans-plant/docs/manual/) · [PDF version](https://interstellarharvest.github.io/Trans-plant/docs/manual/Trans-plant-Manual.pdf)
+### 📖 [Captain's Handbook (PDF)](https://interstellarharvest.github.io/Trans-plant/docs/manual/Trans-plant-Handbook.pdf) · [Online manual](https://interstellarharvest.github.io/Trans-plant/docs/manual/) · [Complete manual (PDF)](https://interstellarharvest.github.io/Trans-plant/docs/manual/Trans-plant-Manual.pdf)
 
-How to play, every screen explained, and (behind a spoiler fence) how the whole engine fits together. Both versions also read offline from a downloaded copy.
+The handbook is 17 pages on how to play, with quick answers for emergencies. The online and complete manuals add (behind a spoiler fence) how the whole engine fits together. All three read offline from a downloaded copy.
 
 ![The Trans-plant title menu on the observation deck](docs/readme/title.png)
 

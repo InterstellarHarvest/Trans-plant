@@ -3,9 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>TRANS-PLANT</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="resources/css/fonts.css" rel="stylesheet">
 <link href="resources/css/shared.css" rel="stylesheet">
 <link href="resources/sprites/interface/menu/code/menu.css" rel="stylesheet">
 <link href="resources/sprites/interface/menu/code/background-effects.css" rel="stylesheet">
@@ -32,8 +30,12 @@
    (tools/build_portable.js). Parser-inserted so window.TP_PORTABLE
    exists before any engine script runs. Over http it is never loaded. */
 if (location.protocol === 'file:') document.write('<script src="engine/js/portable_data.js"><\/script>');
+/* Ask for both pixel fonts at once, so a canvas never draws its first words in
+   a fallback. Nothing waits on them: a missing file leaves the CSS fallbacks. */
+if (document.fonts) ['8px "Press Start 2P"', '16px VT323'].forEach(f => document.fonts.load(f).catch(() => {}));
 </script>
 <script src="resources/shared.js"></script>
+<script src="engine/js/art_inventory.js"></script><!-- the backdrops that exist (probeArt) -->
 <script src="sprites/minigames/forage/sprites.js"></script>
 <script src="sprites/minigames/forage/anchors.js"></script>
 <script>
@@ -91,6 +93,12 @@ function probeImage(path) {
     img.onerror = () => resolve(null);
     img.src = path;
   });
+}
+// probeImage for backdrops, whose pools are found by trying names: a name the
+// art inventory does not list is not there, so it is never requested. A listed
+// picture is still loaded, and one that fails is still reported by the browser.
+function probeArt(path) {
+  return window.ART_FILES && !ART_FILES.has(path) ? Promise.resolve(null) : probeImage(path);
 }
 </script>
 <style>
@@ -2061,6 +2069,7 @@ function writeSnapshot(key, extra) {
   if (new URLSearchParams(location.search).has('debug')) return false;
   try {
     const snap = Object.assign({ v: 1, ts: Date.now() }, extra || {});
+    endDrySpells(); // a refill saved before the screen caught up
     syncItemValues(); // every trade good in the hold is saved with its value
     syncItemPickups(); // …and every copy with its NEW / pickup-order mark
     for (const k of SAVED_FIELDS) snap[k] = STATE[k];
@@ -4140,6 +4149,7 @@ function hudRowsHTML() {
 }
 function renderHUD() {
   const r = STATE.resources;
+  endDrySpells();
   // An upgrade sold/jettisoned/lost takes its headroom with it.
   for (const k of ['fuel', 'hull', 'food']) if (r[k] > resMax(k)) r[k] = resMax(k);
   const html = hudRowsHTML();
@@ -5145,10 +5155,23 @@ function deprivationFailure() {
   for (const [res, d] of Object.entries(DEPRIVATION)) if ((dep[res] || 0) >= d.failAfter) return d.fail;
   return null;
 }
+/* Ruling 160: any refill of food, water or air, however small and wherever
+   it comes from, ends that supply's run of days without. Settled where the
+   ship's state is next shown, saved or spent (renderHUD, writeSnapshot,
+   passDays), so no refill has to remember to. A count already at its limit
+   stands: that failure has happened, and checkFailure is about to say so. */
+function endDrySpells() {
+  const dep = STATE.deprived || (STATE.deprived = {});
+  for (const [res, d] of Object.entries(DEPRIVATION)) if (STATE.resources[res] > 0 && dep[res] < d.failAfter) dep[res] = 0;
+}
+/* Whole days a stock lasts at a daily draw. 0.6 at 0.2 a day divides to
+   2.9999999999999996: the hair makes an exact three days three, and is far
+   below the 0.01 a supply is counted in. */
+const daysOfStock = (stock, draw) => Math.floor(stock / draw + 1e-9);
 /* Ruling 147: a choice's hover box warns, in red, when the days it takes
    would run out food, water or air, or when a supply already gone would
    end the run before they are up. Same arithmetic as passDays: the stock
-   lasts floor(stock / draw) days; a supply that runs out within a span
+   lasts daysOfStock(stock, draw) days; a supply that runs out within a span
    can't end the run in that span (the onset grace), so only one already
    at 0 can, after failAfter days at 0 in all. delta: what the choice
    itself adds or takes first (CRACK THE WATER's third of the tanks). */
@@ -5162,7 +5185,7 @@ function supplyWarnings(days, delta) {
     const stock = Math.max(0, (r[res] || 0) + ((delta && delta[res]) || 0));
     if (stock > 0) {
       if (!(draw[res] > 0)) continue;
-      const lasted = Math.floor(stock / draw[res]);
+      const lasted = daysOfStock(stock, draw[res]);
       if (lasted < days) out.push(SUPPLY_NAME[res] + ' runs out ' + (lasted ? 'after ' + n(lasted) : 'on the first day') + '. Every day without it hurts everyone aboard.');
     } else if ((dep[res] || 0) > 0) {
       const left = Math.max(1, d.failAfter - dep[res]);
@@ -5226,6 +5249,7 @@ function passDays(days, opts) {
   // only the days spent at 0, not the whole span (a leg is 6–10 days, longer
   // than the O2/water limits: counting every day ended runs on the leg a
   // resource merely ran out on).
+  endDrySpells();
   const before = { food: r.food, water: r.water, o2: r.o2 };
   const draw = dailyDraw();
   // RATIONS — food burn + morale drift, every day.
@@ -5255,13 +5279,12 @@ function passDays(days, opts) {
   // day at 0 food / water / O2 hurts everyone aboard, the captain too
   // (medic-softened; the captain's death ends the run first) and drains morale
   // (mutiny), and enough consecutive days at 0 is its own failure
-  // (checkFailure: starvation / dehydration / suffocation). The counter
-  // resets the moment the resource is above 0 again.
-  if (!STATE.deprived) STATE.deprived = {};
+  // (checkFailure: starvation / dehydration / suffocation). A refill ends
+  // the count, whatever the days after it use up (endDrySpells).
   for (const [res, d] of Object.entries(DEPRIVATION)) {
     if (r[res] > 0) { STATE.deprived[res] = 0; continue; }
     // Days of this span actually spent at 0 (the stock lasted the rest).
-    const lasted = before[res] > 0 && draw[res] > 0 ? Math.floor(before[res] / draw[res]) : 0;
+    const lasted = before[res] > 0 && draw[res] > 0 ? daysOfStock(before[res], draw[res]) : 0;
     let dry = Math.max(0, days - lasted);
     if (!dry) continue;
     const onset = !STATE.deprived[res];

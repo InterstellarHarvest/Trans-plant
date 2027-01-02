@@ -612,7 +612,7 @@ function invResourceStats(key) {
     perDay = dailyDraw().water; // the crop's saving (botanist / purifier) included
     tip = 'Drawn every day; crew and crop share the tank.';
   }
-  const daysLeft = perDay > 0 ? Math.floor(level / perDay) : null;
+  const daysLeft = perDay > 0 ? daysOfStock(level, perDay) : null;
   // Fuel burns per leg, not per day: the tile shows it per leg, and its
   // EMPTY day is Orders' projection (legs left x a leg's days with the
   // usual stop time), so the two screens agree.
