@@ -907,7 +907,7 @@ const PauseMenu = (() => {
     { id: 'load',     label: 'LOAD',       icon: 'load.png'     },
     { id: 'log',      label: "SHIP'S LOG", icon: 'log.png'      },
     { id: 'help',     label: 'HELP',       icon: 'help.png'     },
-    { id: 'handbook', label: 'HANDBOOK',   icon: 'log.png'      }, // the book icon; HELP sits between it and SHIP'S LOG
+    { id: 'handbook', label: 'HANDBOOK',   icon: 'handbook.png' },
     { id: 'quit',     label: 'QUIT',       icon: 'quit.png'     },
   ];
 
