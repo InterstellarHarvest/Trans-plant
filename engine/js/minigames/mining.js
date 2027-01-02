@@ -444,6 +444,8 @@
     STATE.miningSectors = STATE.miningSectors || {};
     MSTATE.sector = STATE.miningSectors[STATE.currentId] ||
       (STATE.miningSectors[STATE.currentId] = rollSector());
+    MSTATE.geology = AsteroidArt.fieldAt(STATE.currentId); // looks only
+    AsteroidArt.preload(MSTATE.geology);
     MSTATE.seenMaterials = new Set();
     MSTATE.crewAssist = null;
     MSTATE.stats = { clicks: 0, hits: 0, currentChain: 0, bestChain: 0, fragmentsLost: 0 };
@@ -796,7 +798,11 @@
       else                 { fx = 0.1 + Math.random()*0.8; fy = 1.06;  vy = -sp; vx = (Math.random()-0.5)*sp*0.4; }
     }
 
-    const src = pickRandom(ASTEROID_FILES);
+    // One draw, as ever: a picture never shifts the rolls after it.
+    const { src, family } = AsteroidArt.pick(MSTATE.geology, Math.random(), {
+      family: opts.family, parent: opts.parent,
+      inUse: new Set(MSTATE.asteroids.filter(a => a.el.isConnected).map(a => a.src)),
+    });
 
     const el = document.createElement('img');
     el.className = 'mine-asteroid';
@@ -833,7 +839,7 @@
 
     const a = {
       el, fx, fy, vx, vy, rot, vrot, tier, sz, bri,
-      alive: true, parentTier: opts.parentTier || null,
+      alive: true, parentTier: opts.parentTier || null, src, family,
       life: maxLife, maxLife,
     };
     MSTATE.asteroids.push(a);
@@ -897,7 +903,7 @@
           const vy = Math.sin(ang) * fragMag;
           spawnAsteroid(false, {
             tier: cfg.splitsTo, fx: a.fx, fy: a.fy, vx, vy,
-            parentTier: a.tier, overridePool: fragPool
+            parentTier: a.tier, overridePool: fragPool, family: a.family, parent: a.src
           });
           const last = MSTATE.asteroids[MSTATE.asteroids.length - 1];
           if (last && fragPool) last.overridePool = fragPool;
