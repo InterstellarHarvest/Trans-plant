@@ -1,0 +1,163 @@
+diff --git a/index.html b/index.html
+index 178f798..f6b61fd 100644
+--- a/index.html
++++ b/index.html
+@@ -750,6 +750,7 @@ body:not(.modal-open) #fb-modal, body:not(.modal-open) #gb-modal,
+           <button type="button" class="title-btn accent" id="btn-new" style="--i:0" aria-describedby="title-st-msg" data-hint="Begin a new voyage: a trail, a crop, a crew."><span class="btn-led"></span><span class="lbl">New Game</span></button>
+           <button type="button" class="title-btn disabled" id="btn-continue" style="--i:1" aria-describedby="title-st-msg" aria-disabled="true"><span class="btn-led"></span><span class="lbl">Continue</span></button>
+           <button type="button" class="title-btn disabled" id="btn-records" style="--i:2" aria-describedby="title-st-msg" aria-disabled="true"><span class="btn-led"></span><span class="lbl">Records</span></button><!-- ruling 89: engine/js/screens/records.js -->
++          <button type="button" class="title-btn" id="btn-handbook" style="--i:3" aria-describedby="title-st-msg" aria-disabled="false" data-hint="Open the Captain's Handbook in a new tab."><span class="btn-led"></span><span class="lbl">Handbook</span></button>
+         </nav>
+       </div></div>
+       <div class="title-disp" id="title-disp-lower"><div class="glass"></div><div class="inner">
+diff --git a/resources/shared.js b/resources/shared.js
+index d19a0e5..c5648cf 100644
+--- a/resources/shared.js
++++ b/resources/shared.js
+@@ -855,6 +855,20 @@ function tpConfirm(opts) {
+ }
+ window.tpConfirm = tpConfirm;
+ 
++/* tpOpenHandbook — the Captain's Handbook (the published web manual) in a
++   new tab, from the title menu and the Bridge Terminal. The path is relative
++   to the page, so it holds on Pages, on any server and from disk; noopener:
++   the manual gets no handle on the game. It only opens the tab: nothing here
++   reads or writes the run, the save or the pause. A double-click or a held
++   key opens one tab, not several. */
++let _handbookAt = -Infinity;
++function tpOpenHandbook() {
++  const now = performance.now(), again = now - _handbookAt < 600;
++  _handbookAt = now;
++  if (!again) window.open('docs/manual/index.html', '_blank', 'noopener');
++}
++window.tpOpenHandbook = tpOpenHandbook;
++
+ function tpLoadSettings() {
+   try { return JSON.parse(localStorage.getItem(TP_SETTINGS_KEY)) || {}; }
+   catch (e) { return {}; }
+@@ -893,6 +907,7 @@ const PauseMenu = (() => {
+     { id: 'load',     label: 'LOAD',       icon: 'load.png'     },
+     { id: 'log',      label: "SHIP'S LOG", icon: 'log.png'      },
+     { id: 'help',     label: 'HELP',       icon: 'help.png'     },
++    { id: 'handbook', label: 'HANDBOOK',   icon: 'log.png'      }, // the book icon; HELP sits between it and SHIP'S LOG
+     { id: 'quit',     label: 'QUIT',       icon: 'quit.png'     },
+   ];
+ 
+@@ -965,6 +980,12 @@ const PauseMenu = (() => {
+         '<span>' + sec.label + '</span>';
+       b.addEventListener('mouseenter', () => select(sec.id, false));
+       b.addEventListener('click', () => activate(sec.id));
++      // Enter goes to the terminal's selection (onKey), which Tab doesn't
++      // move: on a tabbed-to HANDBOOK it must open the handbook, not RESUME.
++      if (sec.id === 'handbook') b.addEventListener('keydown', e => {
++        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') b.blur(); // the arrows take over
++        else if (e.key === 'Enter' && b.matches(':focus-visible')) { e.preventDefault(); e.stopPropagation(); activate(sec.id); }
++      });
+       sidebar.appendChild(b);
+     });
+     overlay.addEventListener('click', e => {
+@@ -1012,6 +1033,7 @@ const PauseMenu = (() => {
+   function activate(id) {
+     select(id, true);
+     if (id === 'resume') close();
++    else if (id === 'handbook') tpOpenHandbook(); // the terminal stays up: the game is still paused on return
+   }
+ 
+   function toast(msg) {
+@@ -1031,6 +1053,7 @@ const PauseMenu = (() => {
+     else if (id === 'load')     c.appendChild(panelSaveLoad('load'));
+     else if (id === 'log')      c.appendChild(panelLog());
+     else if (id === 'help')     c.appendChild(panelHelp());
++    else if (id === 'handbook') c.appendChild(panelHandbook());
+     else if (id === 'quit')     c.appendChild(panelQuit());
+   }
+ 
+@@ -1279,6 +1302,20 @@ const PauseMenu = (() => {
+     return w;
+   }
+ 
++  function panelHandbook() {
++    const w = document.createElement('div');
++    w.className = 'pause-panel';
++    w.innerHTML =
++      '<h2 class="pause-h">CAPTAIN\'S HANDBOOK</h2>' +
++      '<p class="pause-log-blurb">The Captain\'s Handbook opens in a new tab. The game stays paused here until you resume it.</p>' +
++      '<div class="pause-log-actions">' +
++        '<button type="button" class="pause-btn" data-act="open-handbook">OPEN HANDBOOK ↗</button>' +
++      '</div>' +
++      '<p class="pause-blurb">No new tab? Your browser may have blocked it. Allow pop-ups for this page, then try again.</p>';
++    w.querySelector('[data-act="open-handbook"]').addEventListener('click', tpOpenHandbook);
++    return w;
++  }
++
+   function panelQuit() {
+     const w = document.createElement('div');
+     w.className = 'pause-panel pause-quit';
+diff --git a/resources/sprites/interface/menu/code/menu.css b/resources/sprites/interface/menu/code/menu.css
+index c593c20..0f54bb7 100644
+--- a/resources/sprites/interface/menu/code/menu.css
++++ b/resources/sprites/interface/menu/code/menu.css
+@@ -151,8 +151,8 @@
+    perspective. They come up one after another when the menu appears and
+    take clicks once .visible (title.js: the menu is up). */
+ #screen-title #title-buttons {
+-  position: absolute; left: calc(26px - var(--gx)); right: calc(12px + var(--gx)); top: 78px;
+-  display: flex; flex-direction: column; gap: 10px;
++  position: absolute; left: calc(26px - var(--gx)); right: calc(12px + var(--gx)); top: 73px;
++  display: flex; flex-direction: column; gap: 7px;
+   pointer-events: none;
+ }
+ #screen-title #title-buttons.visible { pointer-events: auto; }
+@@ -161,11 +161,11 @@
+ 
+ /* Indicator lamp at the left; the label centred in the space right of
+    it. Lit = available (New Game always; Continue with a valid save;
+-   Records with records on file); dark = not. */
++   Records with records on file; Handbook always); dark = not. */
+ #screen-title .title-btn {
+   position: relative;
+   display: flex; align-items: center; justify-content: center;
+-  height: 45px; padding: 0 9px 0 31px;
++  height: 37px; padding: 0 9px 0 31px;
+   font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 17px; line-height: 1;
+   letter-spacing: 1.2px; text-transform: uppercase; text-align: center; white-space: nowrap;
+   border-radius: 7px; border: 1.5px solid #5c4a2c;
+diff --git a/resources/sprites/interface/menu/code/menu.js b/resources/sprites/interface/menu/code/menu.js
+index d98e364..d8ae715 100644
+--- a/resources/sprites/interface/menu/code/menu.js
++++ b/resources/sprites/interface/menu/code/menu.js
+@@ -7,12 +7,13 @@
+    A key or click dismisses the poster (once the view behind it is ready:
+    background-views.js composites it behind the poster); once it has faded the two painted
+    terminal displays power on and the intro types (a key or click shows it
+-   whole). The menu is three real buttons on the upper display — NEW GAME,
+-   CONTINUE, RECORDS (ruling 89) — and SHIP STATUS on the lower one. NEW
++   whole). The menu is four real buttons on the upper display — NEW GAME,
++   CONTINUE, RECORDS (ruling 89), HANDBOOK — and SHIP STATUS on the lower one. NEW
+    GAME and CONTINUE play the departure (skippable), then hand over to
+    startNewGame() / loadRun(); RECORDS opens the records panel
+-   (engine/js/screens/records.js). Coming back (setup's BACK) shows the
+-   menu again.
++   (engine/js/screens/records.js); HANDBOOK opens the manual in a new tab
++   (shared.js tpOpenHandbook) and leaves the menu as it is. Coming back
++   (setup's BACK) shows the menu again.
+ 
+    The menu is live HTML mapped onto the painting's displays: each display
+    is a flat box carried by a matrix3d homography onto its measured corners,
+@@ -243,7 +244,7 @@
+     b.addEventListener('focus', () => { if (stage === 'menu' && b.matches(':focus-visible')) showHint(b); });
+     b.addEventListener('blur', () => { if (stage === 'menu') showHint(null); });
+   });
+-  // Arrow keys move between the three; Home/End jump.
++  // Arrow keys move between the buttons; Home/End jump.
+   $('title-buttons').addEventListener('keydown', e => {
+     const list = btns(), i = list.indexOf(document.activeElement);
+     if (i < 0) return;
+@@ -258,6 +259,7 @@
+     if (!armed()) return;
+     if (readEligibility().save) startDeparture('continue'); else refreshButtons();
+   });
++  $('btn-handbook').addEventListener('click', () => { if (armed()) tpOpenHandbook(); });
+   // RECORDS: records.js opens the panel (when there are records). This
+   // guard runs first, in the capture phase: a click into a menu that hasn't
+   // armed yet, or during the departure, never reaches it.
