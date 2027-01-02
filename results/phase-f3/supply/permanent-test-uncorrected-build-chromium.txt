@@ -1,0 +1,93 @@
+— 14–16: saving and loading
+— every way aboard
+— 1–3, 9: a refill ends the old count; running out again starts a new one
+— 8, 18, 19: exact days
+  ✓ [play] black-market bulk_o2_tank: +35 o2, count 0 — caught: {"food":0,"water":0,"o2":2}
+  ✓ [play] food: USE ration_brick after 9 days without: the count is 0 at once — caught: {"food":9,"water":0,"o2":0}
+  ✓ [play] food: then 15 days supplied and 1 without, in one stretch: alive, count 1 — caught: {"ended":true,"dep":{"food":10,"water":0,"o2":0}}
+  ✓ 12 [play] food: that one day costs 4 health and about 2 morale
+  ✓ [play] food: the log says it ran out — caught: null
+  ✓ [play] black-market bulk_o2_tank, gone wrong: +8 o2, count 0 — caught: {"food":0,"water":0,"o2":2}
+  ✓ [play] water: USE water_canister after 4 days without: the count is 0 at once — caught: {"food":0,"water":4,"o2":0}
+  ✓ [play] water: then 26 days supplied and 1 without, in one stretch: alive, count 1 — caught: {"ended":true,"dep":{"food":0,"water":5,"o2":0}}
+  ✓ 12 [play] water: that one day costs 6 health and about 3 morale
+  ✓ [play] water: the log says it ran out — caught: null
+  ✓ [play] black-market unlabeled_rations: +25 food, count 0 — caught: {"food":2,"water":0,"o2":0}
+  ✓ [play] o2: USE o2_canister after 2 days without: the count is 0 at once — caught: {"food":0,"water":0,"o2":2}
+  ✓ [play] o2: then 25 days supplied and 1 without, in one stretch: alive, count 1 — caught: {"ended":true,"dep":{"food":0,"water":0,"o2":3}}
+  ✓ 12 [play] o2: that one day costs 12 health and about 5 morale
+  ✓ [play] o2: the log says it ran out — caught: null
+— 4–6: how much counts as a refill
+  ✓ [play] black-market unlabeled_rations, gone wrong: +5 food, count 0 — caught: {"food":2,"water":0,"o2":0}
+  ✓ 4 [game] food: a refill of 0.1, under a day's worth, then that day: count 1, alive — caught: {"food":10,"water":0,"o2":0}
+  ✓ 5 [game] food: a refill of 0, a loss, or something else does not end it
+  ✓ 5 [game] food: added and taken away again before the ship moves on: still empty, still counting
+  ✓ 14 [game] three dry days, saved and loaded: still three, health and morale as they were
+  ✓ 14 [game] …and the next dry day is the fourth
+  ✓ [play] bought at a market, then used: water count 4 → 0 — caught: {"dep":{"food":0,"water":4,"o2":0},"ended":false,"got":10}
+  ✓ [game] an event that gives 1 and takes 4 days: water count 4 → 2 — caught: {"dep":{"food":0,"water":6,"o2":0},"ended":true,"got":0}
+  ✓ 4 [game] water: a refill of 0.1, under a day's worth, then that day: count 1, alive — caught: {"food":0,"water":5,"o2":0}
+  ✓ 5 [game] water: a refill of 0, a loss, or something else does not end it
+  ✓ 5 [game] water: added and taken away again before the ship moves on: still empty, still counting
+  ✓ [game] asteroid ice, 5 runs for 1 water: water count 4 → 3 — caught: {"dep":{"food":0,"water":7,"o2":0},"ended":true,"got":0,"note":"clicked"}
+  ✓ [play] CONDENSE over a nebula: water count 4 → 0
+  ✓ 4 [game] o2: a refill of 0.1, under a day's worth, then that day: count 1, alive — caught: {"food":0,"water":0,"o2":3}
+  ✓ 5 [game] o2: a refill of 0, a loss, or something else does not end it
+  ✓ 5 [game] o2: added and taken away again before the ship moves on: still empty, still counting
+  ✓ [game] foraged food: food count 9 → 0
+  ✓ [game] ration cans from a wreck: food count 9 → 0
+  ✓ [game] an air tank from a wreck: o2 count 2 → 0
+  ✓ 6 [play] a refused USE (that tank is full) changes nothing and keeps the item
+  ✓ 6 [play] a market visit without gold buys nothing and ends nothing
+  ✓ 6 [play] buying a ration brick is not eating it: the count stands until it is used
+  ✓ 6 [play] CONDENSE without the condenser: locked, the count stands
+  ✓ 6 [game] MINE left without a run: no day, no water, the count stands
+— 7, 13: each supply keeps its own count
+  ✓ [play] the harvest: food count 9 → 0 — caught: {"dep":{"food":9,"water":0,"o2":0},"ended":false,"got":40}
+  ✓ 7 [play] USE a water canister with all three gone: only water starts again — caught: {"food":6,"water":3,"o2":1}
+  ✓ 13 [play] a day later food and air count on and cost their own health
+  ✓ 13 [game] fed but still dry: thirst ends the run on its own day
+— 10–12, 14: what has not changed
+  ✓ [game] paying a pirate in food does not touch the water count
+  ✓ 10 [game] food: 10 days without, one by one, end the run on day 10 and not before
+  ✓ 12 [game] food: 4 health a day
+  ✓ 11 [game] food: the stretch it first runs out in cannot end the run, the next day does
+  ✓ 10 [game] food: one day short of the limit with nothing found: the run ends
+  ✓ 10 [game] water: 5 days without, one by one, end the run on day 5 and not before
+  ✓ 12 [game] water: 6 health a day
+  ✓ 11 [game] water: the stretch it first runs out in cannot end the run, the next day does
+  ✓ 10 [game] water: one day short of the limit with nothing found: the run ends
+  ✓ 10 [game] o2: 3 days without, one by one, end the run on day 3 and not before
+  ✓ 12 [game] o2: 12 health a day
+  ✓ 11 [game] o2: the stretch it first runs out in cannot end the run, the next day does
+  ✓ 10 [game] o2: one day short of the limit with nothing found: the run ends
+  ✓ 12 [play] a refill heals nobody and lifts nobody
+  ✓ 12 [game] the medic still softens a day without air (12 → 7)
+— the limit already reached is not taken back
+  ✓ 15 [play] USE saves by itself: the save holds 10 food and a count of 0 — caught: {"now":{"food":9,"water":0,"o2":0},"food":10}
+  ✓ [game] a leg without water, then the purifier fills up over a planet: the count is 0 — caught: [{"food":0,"water":4,"o2":0},8,7]
+  ✓ 10 [game] five days without reached on the leg: the run ends, though the purifier ran on arrival (as before)
+  ✓ 15 [game] saved in the instant after a refill, before the screen is drawn: the count saved is 0 — caught: {"food":0,"water":0,"o2":2}
+  ✓ 16 [game] a real save of the previous build, 10 food and an old count of 9: loads with 0 — caught: {"food":9,"water":0,"o2":0}
+  ✓ 16 [game] a real save of the previous build, three dry days and no water: still three, nobody healed
+  ✓ 16 [game] a save from before the counts existed: loads, starts at 0, nothing invented
+    {"draws":27,"exact":325,"below":325,"above":325,"part":215,"singles":240}
+  ✓ [sum] 27 different daily draws: 3 trails, 1–5 aboard, 3 rations, recycler, a healthy or a sick crop
+  ✓ 8, 18 [sum] 325 exact stocks for 1–20 days: no day without, no health lost — caught: [53,[{"res":"o2","D":0.2,"d":3,"q":0.6,"dep":1,"hp":12,"left":0},{"res":"o2","D":0.2,"d":6,"q":1.2,"dep":1,"hp":12,"left":0},{"res":"o2","D":0.2,"d":7,"q":1.4,"dep":1,"hp":12,"left":0}]]
+  ✓ 19 [sum] the same less 0.01: exactly one day without, and its cost
+  ✓ 8 [sum] the same and 0.01 more: no day without, and some left
+  ✓ 8 [sum] 215 stocks that are not exact days: the whole days they cover, no more
+  ✓ 8 [sum] 240 exact stocks spent one day at a time: the same — caught: [{"res":"o2","D":0.15000000000000002,"d":1,"q":0.15,"dep":1,"hp":12,"left":0},{"res":"o2","D":0.15000000000000002,"d":2,"q":0.3,"dep":1,"hp":12,"left":0},{"res":"o2","D":0.15000000000000002,"d":3,"q":0.45,"dep":1,"hp":12,"left":0}]
+  ✓ 18 [game] the reported case: 0.6 air at 0.2 a day for 3 days costs nobody any health — caught: [0.2,88,{"food":0,"water":0,"o2":1}]
+— 17: what is foretold is what happens
+  ✓ 17 [sum] 2022 states: a pirate demand is called survivable exactly when it is
+  ✓ 17 [sum] the same states: the red warning says "ends the run" exactly when it does, and "runs out" exactly when it will — caught: [585,[{"res":"food","q":0.01,"c":1,"d":13,"pay":0,"warn":["Food runs out on the first day. Every day without it hurts everyone aboard."],"dead":true,"dry":true},{"res":"food","q":0.01,"c":2,"d":8,"pay":0,"warn":["Food runs out on the first day. Every day without it hurts everyone aboard."],"dead":true,"dry":true},{"res":"food","q":0.01,"c":2,"d":13,"pay":0,"warn":["Food runs out on the first day. Every day without it hurts everyone aboard."],"dead":true,"dry":true}]]
+  ✓ [play] Adrift, CRACK THE WATER with a little air: it warns that air runs out, and the crew lives
+  ✓ [play] Adrift, the same with two days of no air behind you: it warns the run ends, and it does, as Adrift
+— 20: no free supplies
+  ✓ 20 [play] six quick clicks on USE: one brick, 10 food, no more
+  ✓ 20 [game] living on sips (0.1 water a day): health still runs out, after 5 days — caught: {"n":4,"why":"dehydration","hp":70}
+  ✓ no page errors
+known-bad build: 30 checks caught it
+
+supply refill: 79 passed, 0 failed

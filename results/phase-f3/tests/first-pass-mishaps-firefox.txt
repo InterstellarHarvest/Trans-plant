@@ -1,0 +1,31 @@
+— the module and the odds
+  ✓ 21 mishaps, every tier written (ok)
+  ✓ hull, oxygen, fuel and the captain all have mishaps: captain,crew,crop,fuel,hull,o2,supply
+  ✓ odds rise Lunar → Mars → Interstellar (0.060 / 0.080 / 0.090)
+  ✓ a cracked hull raises them (ruling 143): Mars 0.080 → 0.120 → 0.192
+— a leg with a mishap
+  ✓ the popup opens on the cruise: ⚠ PINHOLE BREACH
+  ✓ the stop waits: still on the cruise, no event yet
+  ✓ the moderate tier's cost landed at once (O2 -7, hull −3 on Mars ×1.15)
+  ✓ the popup states the cost: −7 O2 −3 HULL
+  ✓ the Ship's Log keeps it, in red on the cruise log
+  ✓ ESC neither closes it nor opens the pause menu
+  ✓ no ✕: one ACKNOWLEDGED button
+— a reload on the popup
+  ✓ saved with the popup and the arrival pending, the cost already in
+  ✓ Continue lands on the same popup
+  ✓ nothing applied twice (O2 90, one log line)
+— acknowledged
+  ✓ the popup closes and nothing is left pending
+  ✓ the stop plays on: screen-encounter event_launch_004
+— a fix, a lethal leg, the hull band
+  ✓ an engineer aboard turns the severe leak into a small one (−9 fuel, not −16): A fuel line splits clean through. Kazuki clamps it with both…
+  ✓ never two legs running (cooldown)
+  ✓ a mishap that breaks the hull shows its popup first (hull 0)
+  ✓ …and acknowledging it ends the run (BREACH)
+  ✓ under 25 hull, hull mishaps dominate (89 → 259 of 400)
+  ✗ …and the severe ones are likelier (25/89 → 103/259)
+  ✓ an automated browser gets none unless it asks (?mishaps=1): the batteries stay deterministic
+  ✓ no page errors
+
+23 passed, 1 failed
