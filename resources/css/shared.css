@@ -232,6 +232,7 @@ html, body { cursor: var(--cursor-pointer, default); }
 /* The display:flex above outranks the UA's [hidden] {display:none}.
    Restore the hide-when-hidden contract for the JS toggle. */
 .pause-overlay[hidden] { display: none; }
+.pause-overlay:focus { outline: none; } /* it only holds the focus; the lit item shows where you are */
 .pause-overlay-fixed { position: fixed; }
 
 .pause-shell {
@@ -383,10 +384,8 @@ html, body { cursor: var(--cursor-pointer, default); }
   -webkit-mask: var(--icon) center/contain no-repeat;
   image-rendering: pixelated;
 }
-.pause-item:hover {
-  background: rgba(200,168,90,0.08);
-  color: var(--pause-amber-bright);
-}
+/* One item is lit at a time: the mouse selects what it points at (shared.js
+   PauseMenu), so there is no :hover look of its own. */
 .pause-item.selected {
   background: rgba(200,168,90,0.14);
   color: var(--pause-amber-bright);

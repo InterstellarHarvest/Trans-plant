@@ -819,7 +819,8 @@ const TP_SAVE_PREFIX  = 'transplant:save:';
 /* tpConfirm — the game's own yes/no dialog (the pause terminal's look), in
    place of the browser's confirm(): a voyage about to be replaced, a filled
    slot about to be overwritten, an incomplete crew. Resolves true on yes.
-   ESC or the backdrop says no; ENTER says yes. */
+   ESC or the backdrop says no; ENTER says yes — or, with opts.enterPresses
+   (the Bridge Terminal), presses the button that has the focus. */
 function tpConfirm(opts) {
   opts = opts || {};
   return new Promise(resolve => {
@@ -843,7 +844,11 @@ function tpConfirm(opts) {
     const done = v => { document.removeEventListener('keydown', onKey, true); ov.remove(); resolve(v); };
     const onKey = e => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
-      else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); done(true); }
+      else if (e.key === 'Enter') {
+        e.preventDefault(); e.stopPropagation();
+        if (!opts.enterPresses) done(true);
+        else if (!e.repeat) done(document.activeElement === ov.querySelector('[data-act="yes"]')); // a held key answers nothing
+      }
     };
     document.addEventListener('keydown', onKey, true);
     ov.addEventListener('click', e => { if (e.target === ov) done(false); });
@@ -919,8 +924,14 @@ const PauseMenu = (() => {
   ];
 
   let overlay = null;
-  let selected = 'resume';
+  let selected = 'resume'; // the section highlighted at left
+  let shown = null;        // the section whose panel is up
   let toastTimer = null;
+  let hovering = false;    // the mouse is moving the focus: highlight only
+  let back = null;         // what had the focus before the terminal opened
+  let quieted = [];        // the page behind it, inert while it's up
+  let mouseAt = '';        // the mouse's last place: a page that moves under it is not a hover
+  let heldKey = null;      // an Enter / Space pressed in the terminal, not yet let go
 
   function isOpen() { return overlay && !overlay.hidden; }
 
@@ -943,6 +954,7 @@ const PauseMenu = (() => {
     overlay.id = 'pause-overlay';
     overlay.className = 'pause-overlay';
     overlay.hidden = true;
+    overlay.tabIndex = -1; // holds the focus until Tab or an arrow picks an item
     overlay.innerHTML =
       '<div class="pause-shell">' +
         '<div class="pause-bezel">' +
@@ -978,14 +990,8 @@ const PauseMenu = (() => {
         '<span class="pause-arrow">▶</span>' +
         (sec.icon ? '<span class="pause-item-icon" style="--icon:url(\'' + pauseIconUrl(sec.icon) + '\')"></span>' : '') +
         '<span>' + sec.label + '</span>';
-      b.addEventListener('mouseenter', () => select(sec.id, false));
+      b.addEventListener('focus', () => select(sec.id, !hovering && shown !== sec.id));
       b.addEventListener('click', () => activate(sec.id));
-      // Enter goes to the terminal's selection (onKey), which Tab doesn't
-      // move: on a tabbed-to HANDBOOK it must open the handbook, not RESUME.
-      if (sec.id === 'handbook') b.addEventListener('keydown', e => {
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') b.blur(); // the arrows take over
-        else if (e.key === 'Enter' && b.matches(':focus-visible')) { e.preventDefault(); e.stopPropagation(); activate(sec.id); }
-      });
       sidebar.appendChild(b);
     });
     overlay.addEventListener('click', e => {
@@ -993,6 +999,10 @@ const PauseMenu = (() => {
       // require ESC or RESUME. Swallow stray clicks on the dim layer.
       if (e.target === overlay) e.stopPropagation();
     });
+    // A control of the panel has the focus: its own section is the one lit.
+    overlay.querySelector('.pause-content').addEventListener('focusin', () => select(shown, false));
+    // The terminal's keys stay in it (ESC goes on to onKey, below).
+    overlay.addEventListener('keydown', e => { if (e.key !== 'Escape') { e.stopPropagation(); menuKey(e); } });
   }
 
   // No voyage under way (the title, the setup wizard): SAVE, SHIP'S LOG and
@@ -1006,13 +1016,19 @@ const PauseMenu = (() => {
   function visibleSections() { return noVoyage() ? SECTIONS.filter(sec => !NO_VOYAGE_HIDDEN.has(sec.id)) : SECTIONS; }
   function open() {
     if (!overlay) build();
-    const hide = noVoyage();
+    const fresh = overlay.hidden, hide = noVoyage();
     overlay.querySelectorAll('.pause-item').forEach(b => { b.hidden = hide && NO_VOYAGE_HIDDEN.has(b.dataset.section); });
     overlay.hidden = false;
     document.body.classList.add('pause-open');
     selected = 'resume';
     select('resume', true);
     PauseBus.pause();
+    if (!fresh) return;
+    // The keyboard belongs to the terminal now: nothing behind it can be
+    // tabbed to or pressed until it closes.
+    back = document.activeElement;
+    for (const el of overlay.parentNode.children) if (el !== overlay && !el.inert) { el.inert = true; quieted.push(el); }
+    overlay.focus({ preventScroll: true });
   }
 
   function close() {
@@ -1020,6 +1036,10 @@ const PauseMenu = (() => {
     overlay.hidden = true;
     document.body.classList.remove('pause-open');
     PauseBus.resume();
+    quieted.forEach(el => { el.inert = false; });
+    quieted = [];
+    if (back && back !== document.body && back.isConnected && back.getClientRects().length) back.focus({ preventScroll: true });
+    back = null;
   }
 
   function select(id, render) {
@@ -1028,6 +1048,40 @@ const PauseMenu = (() => {
       b.classList.toggle('selected', b.dataset.section === id);
     });
     if (render !== false) renderSection(id);
+  }
+
+  // The mouse lights an item without opening its panel. If a control in the
+  // terminal has the focus, the focus comes along, so the two never differ.
+  // Only a real move counts: with the mouse at rest the keys have the say.
+  function onMouse(e) {
+    const at = e.screenX + ',' + e.screenY;
+    if (at === mouseAt) return;
+    mouseAt = at;
+    const b = isOpen() && e.target.closest && e.target.closest('.pause-item');
+    if (!b || b.dataset.section === selected) return;
+    select(b.dataset.section, false);
+    if (!focused()) return;
+    hovering = true;
+    b.focus({ preventScroll: true });
+    hovering = false;
+  }
+
+  // The item or control in the terminal that has the focus, if any.
+  function focused() {
+    const el = document.activeElement;
+    return el !== overlay && overlay.contains(el) ? el : null;
+  }
+  const itemOf = id => overlay.querySelector('.pause-item[data-section="' + id + '"]');
+  const panelControls = () => [...overlay.querySelectorAll('.pause-content button:not(:disabled)')];
+
+  // Ask in the game's dialog, then hand the focus back where it was.
+  async function ask(opts) {
+    const from = focused();
+    overlay.inert = true;
+    const yes = await tpConfirm(Object.assign({ danger: true, enterPresses: true }, opts));
+    overlay.inert = false;
+    (from && from.isConnected ? from : overlay).focus({ preventScroll: true });
+    return yes;
   }
 
   function activate(id) {
@@ -1046,6 +1100,7 @@ const PauseMenu = (() => {
 
   function renderSection(id) {
     const c = overlay.querySelector('.pause-content');
+    shown = id;
     c.innerHTML = '';
     if (id === 'resume')   c.appendChild(panelWelcome());
     else if (id === 'settings') c.appendChild(panelSettings());
@@ -1215,7 +1270,7 @@ const PauseMenu = (() => {
       btn.addEventListener('click', async () => {
         const filled = !!slots[n - 1].blob;
         if (btn.dataset.act === 'save') {
-          if (inEngine && filled && !(await tpConfirm({ title: 'OVERWRITE SLOT ' + n + '?', message: 'The voyage saved there will be replaced.', yes: 'OVERWRITE', danger: true }))) return;
+          if (inEngine && filled && !(await ask({ title: 'OVERWRITE SLOT ' + n + '?', message: 'The voyage saved there will be replaced.', yes: 'OVERWRITE' }))) return;
           if (inEngine) {
             if (!window.saveRun(TP_SAVE_PREFIX + n)) {
               toast((typeof window.saveBlockedReason === 'function' && window.saveBlockedReason()) || 'SAVE UNAVAILABLE — RETURN TO CRUISE');
@@ -1226,13 +1281,15 @@ const PauseMenu = (() => {
             try { localStorage.setItem(TP_SAVE_PREFIX + n, JSON.stringify(blob)); } catch (e) {}
           }
           toast('SAVED TO SLOT ' + n);
+          const had = focused() === btn;
           renderSection('save');
+          if (had) overlay.querySelector('.pause-slot[data-slot="' + n + '"] .pause-btn').focus({ preventScroll: true });
         } else {
           if (btn.disabled) return;
           if (inEngine) {
             // A voyage under way is replaced by the slot (its autosave too).
             const live = typeof STATE !== 'undefined' && STATE.trail && STATE.nodes && STATE.nodes.length && !STATE.ended;
-            if (live && !(await tpConfirm({ title: 'LOAD SLOT ' + n + '?', message: 'The voyage you are flying now will be replaced. Anything since its last save is lost.', yes: 'LOAD', danger: true }))) return;
+            if (live && !(await ask({ title: 'LOAD SLOT ' + n + '?', message: 'The voyage you are flying now will be replaced. Anything since its last save is lost.', yes: 'LOAD' }))) return;
             if (window.loadRun(TP_SAVE_PREFIX + n)) close();
             else toast('LOAD FAILED — SLOT IS NOT A RUN SAVE');
           } else {
@@ -1261,6 +1318,7 @@ const PauseMenu = (() => {
       '</div>';
     w.querySelector('[data-act="open-log"]').addEventListener('click', () => {
       if (inEngine) {
+        back = null; // the log comes up next, not what was behind the terminal
         PauseMenu.close && PauseMenu.close();
         window.openShipsLog();
       } else {
@@ -1339,7 +1397,50 @@ const PauseMenu = (() => {
     return w;
   }
 
-  // Keyboard — global ESC + sidebar arrows/enter while open.
+  /* Keys while the terminal is open. There is one current item: whatever has
+     the focus is what's lit, and Enter and Space press that and nothing else.
+     Tab runs down the list as it reads — an item, the controls of its panel,
+     the next item — and Shift+Tab runs back up it; past either end it comes
+     round by ESC ✕. The arrows go from item to item. */
+  function menuKey(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const at = focused(), list = visibleSections(), i = list.findIndex(s => s.id === selected);
+    const go = el => { e.preventDefault(); el.focus({ preventScroll: true }); };
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      go(itemOf(list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length].id));
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (at) return; // the browser presses the button that has the focus
+      e.preventDefault();
+      if (!e.repeat) activate(selected);
+    } else if (e.key === 'Tab') {
+      if (!at) return go(itemOf(selected));
+      const x = overlay.querySelector('.pause-close-hint');
+      if (at.classList.contains('pause-item') && shown !== selected) renderSection(selected); // lit by the mouse, its panel not up yet
+      const here = panelControls(), k = here.indexOf(at); // -1 on an item or ESC ✕
+      if (!e.shiftKey) {
+        const next = list[at === x ? 0 : i + 1];
+        go(here[at === x ? -1 : k + 1] || (next ? itemOf(next.id) : x));
+      } else if (k >= 0) {
+        go(here[k - 1] || itemOf(selected));
+      } else {
+        const up = list[(at === x ? list.length : i) - 1];
+        if (!up) return go(x);
+        select(up.id, true);
+        go(panelControls().pop() || itemOf(up.id));
+      }
+    }
+  }
+
+  // A held Enter or Space presses once, and never what comes up next (the
+  // same key still down when the terminal closes, say).
+  function onHeld(e) {
+    if (e.type === 'keyup') { if (e.key === heldKey) heldKey = null; return; }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (!e.repeat) heldKey = isOpen() ? e.key : null;
+    else if (isOpen() ? e.key === 'Enter' : e.key === heldKey) { e.preventDefault(); e.stopPropagation(); }
+  }
+
+  // Keyboard — global ESC, and the terminal's own keys while it's open.
   function onKey(e) {
     if (e.key === 'Escape') {
       if (isOpen()) { e.preventDefault(); close(); return; }
@@ -1357,17 +1458,7 @@ const PauseMenu = (() => {
       }
       e.preventDefault(); open(); return;
     }
-    if (!isOpen()) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const list = visibleSections();
-      const i = list.findIndex(s => s.id === selected);
-      const j = (i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
-      select(list[j].id, true);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      activate(selected);
-    }
+    if (isOpen() && !overlay.inert) menuKey(e); // the focus was nowhere (from inside, overlay's own listener has it)
   }
 
   let _initialized = false;
@@ -1375,6 +1466,9 @@ const PauseMenu = (() => {
     if (_initialized) return;
     _initialized = true;
     document.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onHeld, true);
+    document.addEventListener('keyup', onHeld, true);
+    document.addEventListener('mousemove', onMouse, { passive: true });
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
