@@ -1,0 +1,199 @@
+Phase H.2 candidate c66d26232f951f8474afa23fce75892f45504457, chromium
+— walk
+  ✓ opens on RESUME, and on nothing else
+  ✓ Tab: at each of 24 steps the lit item, its arrow and the panel belong to what has the focus
+  ✓ Tab reaches all eight items, in order
+  ✓ Tab: a focus ring at every step
+  ✓ Tab also reaches every control of every panel
+  ✓ Shift+Tab: they agree at each of 24 steps
+  ✓ Shift+Tab reaches all eight, in reverse
+  ✓ Shift+Tab is the same road backwards
+  ✓ two full walks: no save, load, setting, tab, or change to the voyage
+  ✓ walk: no error, nothing asked outside
+— mix
+  ✓ Down: settings is lit and has the focus
+  ✓ Down: save is lit and has the focus
+  ✓ Down: load is lit and has the focus
+  ✓ Down: log is lit and has the focus
+  ✓ Down: help is lit and has the focus
+  ✓ Down: handbook is lit and has the focus
+  ✓ Down: quit is lit and has the focus
+  ✓ Down: resume is lit and has the focus
+  ✓ Up from RESUME wraps to QUIT
+  ✓ Up three: SHIP'S LOG
+  ✓ Tab goes into its panel
+  ✓ Tab again: HELP
+  ✓ Shift+Tab twice: SHIP'S LOG
+  ✓ then Up: LOAD
+  ✓ then Down twice: HELP
+  ✓ Tab twice: the button in HANDBOOK’s panel
+  ✓ an arrow from inside a panel goes on from its item
+  ✓ the mouse over SAVE: SAVE alone is lit, its panel not opened
+  ✓ an arrow goes on from where the mouse was
+  ✓ the item under the resting mouse is no longer lit too
+  ✓ mouse over SETTINGS, then Tab: into the SETTINGS panel
+  ✓ mouse over QUIT: lit, and a key would no longer go to SETTINGS
+  ✓ Enter there only shows the question
+  ✓ a click picks HELP
+  ✓ Down after the click: HANDBOOK
+  ✓ past LOAD with the mouse to a SAVE slot: SAVE is the one lit again
+  ✓ Esc closes, opens, closes
+  ✓ opened with the mouse already lying where QUIT appears: still RESUME, alone
+  ✓ and as soon as the mouse moves, what it points at
+  ✓ after a dozen more openings and closings it starts on RESUME as ever
+  ✓ the voyage is as before
+  ✓ mix: no error, nothing asked outside
+— press
+  ✓ Tab + Enter: each of the eight does its own thing, once
+  ✓ Tab + Enter: no error, nothing asked outside
+  ✓ arrows + Enter: each of the eight does its own thing, once
+  ✓ arrows + Enter: no error, nothing asked outside
+  ✓ Tab + Space: each of the eight does its own thing, once
+  ✓ Tab + Space: no error, nothing asked outside
+  ✓ arrows + Space: each of the eight does its own thing, once
+  ✓ arrows + Space: no error, nothing asked outside
+— icons
+  ✓ 1920×1080: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book
+  ✓ 1920×1080: 32×32, one tone, hard edges (58% filled)
+  ✓ 1920×1080: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1920×1080: no error, nothing asked outside
+  ✓ 1600×900: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book
+  ✓ 1600×900: 32×32, one tone, hard edges (58% filled)
+  ✓ 1600×900: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1600×900: no error, nothing asked outside
+  ✓ 1440×900: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book
+  ✓ 1440×900: 32×32, one tone, hard edges (58% filled)
+  ✓ 1440×900: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1440×900: no error, nothing asked outside
+  ✓ 1366×768: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book
+  ✓ 1366×768: 32×32, one tone, hard edges (58% filled)
+  ✓ 1366×768: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1366×768: no error, nothing asked outside
+  ✓ 1280×720: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book
+  ✓ 1280×720: 32×32, one tone, hard edges (58% filled)
+  ✓ 1280×720: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1280×720: no error, nothing asked outside
+  ✓ 1024×768: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book
+  ✓ 1024×768: 32×32, one tone, hard edges (58% filled)
+  ✓ 1024×768: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1024×768: no error, nothing asked outside
+  ✓ 960×640: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book
+  ✓ 960×640: 32×32, one tone, hard edges (58% filled)
+  ✓ 960×640: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 960×640: no error, nothing asked outside
+— handbook
+  ✓ Tab, Enter: the handbook opens
+  ✓ Tab, Enter: in one tab
+  ✓ Tab, Enter: back in the game, still paused, the focus where it was
+  ✓ Space: the handbook opens
+  ✓ Space: in one tab
+  ✓ Space: back in the game, still paused, the focus where it was
+  ✓ the panel’s button, Enter: the handbook opens
+  ✓ the panel’s button, Enter: in one tab
+  ✓ the panel’s button, Enter: back in the game, still paused, the focus where it was
+  ✓ Enter held for over a second: one tab
+  ✓ the voyage is as before
+  ✓ RESUME, chosen, resumes
+  ✓ handbook: no error, nothing asked outside
+— settings
+  ✓ the panel is up, nothing set
+  ✓ colour, outline, tips and text speed by Enter and by Space: each sets itself, once, and keeps the focus; the terminal stays on SETTINGS
+  ✓ Tab after the last one: SAVE
+  ✓ Shift+Tab: back to it
+  ✓ the voyage is as before
+  ✓ settings: no error, nothing asked outside
+— save
+  ✓ Enter and Space on SAVE itself write nothing
+  ✓ Enter on the empty SLOT 2: saved there, once, and nowhere else
+  ✓ the focus is still on SLOT 2
+  ✓ Space on the empty SLOT 3: the same
+  ✓ Enter on the filled SLOT 1 asks first, on CANCEL
+  ✓ arrows don’t move the terminal behind the question
+  ✓ Enter on CANCEL: not overwritten, back on SLOT 1
+  ✓ Space on the filled SLOT 1 asks first, on CANCEL
+  ✓ arrows don’t move the terminal behind the question
+  ✓ Space on CANCEL: not overwritten, back on SLOT 1
+  ✓ Esc answers no and leaves the terminal up
+  ✓ Enter held on it: the question, unanswered
+  ✓ Shift+Tab: OVERWRITE
+  ✓ Enter on OVERWRITE: overwritten, once, the focus back on SLOT 1
+  ✓ save: no error, nothing asked outside
+— load
+  ✓ Enter and Space on LOAD itself load nothing
+  ✓ Tab skips the empty slots
+  ✓ and goes on to SHIP'S LOG
+  ✓ Enter on SLOT 2 asks first, on CANCEL
+  ✓ Enter on CANCEL: nothing loaded, back on SLOT 2
+  ✓ Space on SLOT 2 asks first, on CANCEL
+  ✓ Space on CANCEL: nothing loaded, back on SLOT 2
+  ✓ LOAD, chosen: loaded once, the terminal closed
+  ✓ load: no error, nothing asked outside
+— quit
+  ✓ Enter, Space, Enter on QUIT: only the question
+  ✓ Enter on CANCEL: no quit, the voyage goes on
+  ✓ Space on CANCEL: no quit, the voyage goes on
+  ✓ Esc on CONFIRM: no quit
+  ✓ Tab reaches CONFIRM and does nothing by itself
+  ✓ Enter on CONFIRM: the title
+  ✓ quit: no error, nothing asked outside
+— hold
+  ✓ a game button had the focus: the terminal takes it
+  ✓ Enter held on RESUME: resumes, gives the focus back, and doesn’t press the button that gets it
+  ✓ Enter held straight after opening: the same
+  ✓ hold Enter: no error, nothing asked outside
+  ✓ a game button had the focus: the terminal takes it
+  ✓ Space held on RESUME: resumes, gives the focus back, and doesn’t press the button that gets it
+  ✓ Space held straight after opening: the same
+  ✓ hold Space: no error, nothing asked outside
+— behind
+  ✓ seventy Tabs, past both ends: never onto the game behind
+  ✓ and never caught: two rounds pass every item twice
+  ✓ closed: the game’s own buttons answer again
+  ✓ by keyboard too
+  ✓ behind: no error, nothing asked outside
+  ✓ OPEN SHIP'S LOG by Enter: the log, once
+  ✓ log: no error, nothing asked outside
+— title
+  ✓ Tab: its five items, all agreeing
+  ✓ Down wraps to RESUME
+  ✓ RESUME: back on btn-new, nothing pressed
+  ✓ Space on the terminal never reaches NEW GAME behind it
+  ✓ title: no error, nothing asked outside
+— states
+  ✓ cockpit: reached
+  ✓ cockpit: Esc pauses
+  ✓ cockpit: Tab, arrows, Enter and Space all agree
+  ✓ cockpit: the game behind hasn’t moved
+  ✓ cockpit: RESUME resumes
+  ✓ cockpit: no error, nothing asked outside
+— states
+  ✓ station: reached
+  ✓ station: Esc pauses
+  ✓ station: Tab, arrows, Enter and Space all agree
+  ✓ station: the game behind hasn’t moved
+  ✓ station: RESUME resumes
+  ✓ station: no error, nothing asked outside
+— states
+  ✓ encounter: reached
+  ✓ encounter: Esc pauses
+  ✓ encounter: Tab, arrows, Enter and Space all agree
+  ✓ encounter: the game behind hasn’t moved
+  ✓ encounter: RESUME resumes
+  ✓ encounter: no error, nothing asked outside
+— states
+  ✓ aiming: reached
+  ✓ aiming: Esc pauses
+  ✓ aiming: Tab, arrows, Enter and Space all agree
+  ✓ aiming: the game behind hasn’t moved
+  ✓ aiming: RESUME resumes
+  ✓ aiming: no error, nothing asked outside
+— states
+  ✓ breach: reached
+  ✓ breach: Esc pauses
+  ✓ breach: Tab, arrows, Enter and Space all agree
+  ✓ breach: the game behind hasn’t moved
+  ✓ breach: RESUME resumes
+  ✓ breach: no error, nothing asked outside
+
+total: 178 passed, 0 failed
+From disk, internet refused: 77 passed, 0 failed. Nested folder: 53 passed, 0 failed.

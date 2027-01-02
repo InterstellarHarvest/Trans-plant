@@ -1,0 +1,193 @@
+The same test on the Phase H candidate 6a92fce, chromium: the original fault, found.
+(Where a section stops early, the steps after it could not be reached.)
+— walk
+  ✓ opens on RESUME, and on nothing else
+  ✓ Tab: at each of 0 steps the lit item, its arrow and the panel belong to what has the focus
+  ✗ Tab reaches all eight items, in order — []
+  ✓ Tab: a focus ring at every step
+  ✗ Tab also reaches every control of every panel — []
+  ✗ Shift+Tab: they agree at each of 10 steps — [["handbook","quit","QUIT TO TITLE"],["help","quit","QUIT TO TITLE"],["log","quit","QUIT TO TITLE"],["load","quit","QUIT TO TITLE"],["save","quit","QUIT TO TITLE"],["settings","quit","QUIT TO TITLE"],["resume","quit","QUIT TO TITLE"]]
+  ✓ Shift+Tab reaches all eight, in reverse
+  ✗ Shift+Tab is the same road backwards
+  ✓ two full walks: no save, load, setting, tab, or change to the voyage
+  ✓ walk: no error, nothing asked outside
+— mix
+  ✗ Down: settings is lit and has the focus — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"settings","arrow":"settings","bright":"resume","ring":false,"head":"SETTINGS","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Down: save is lit and has the focus — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"save","arrow":"save","bright":"resume,save","ring":false,"head":"SAVE GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Down: load is lit and has the focus — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"load","arrow":"load","bright":"resume,save","ring":false,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Down: log is lit and has the focus — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"log","arrow":"log","bright":"","ring":false,"head":"SHIP'S LOG","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Down: help is lit and has the focus — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"help","arrow":"help","bright":"","ring":false,"head":"HELP","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Down: handbook is lit and has the focus — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"handbook","arrow":"handbook","bright":"","ring":false,"head":"CAPTAIN'S HANDBOOK","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Down: quit is lit and has the focus — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"quit","arrow":"quit","bright":"handbook,quit","ring":false,"head":"QUIT TO TITLE","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Down: resume is lit and has the focus — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"resume","arrow":"resume","bright":"quit","ring":false,"head":"WELCOME, CAPTAIN.","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Up from RESUME wraps to QUIT — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"quit","arrow":"quit","bright":"quit","ring":false,"head":"QUIT TO TITLE","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Up three: SHIP'S LOG — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"log","arrow":"log","bright":"quit","ring":false,"head":"SHIP'S LOG","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Tab goes into its panel — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-inv","lit":"log","arrow":"log","bright":"log","ring":true,"head":"SHIP'S LOG","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Tab again: HELP — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-map","lit":"log","arrow":"log","bright":"log","ring":true,"head":"SHIP'S LOG","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Shift+Tab twice: SHIP'S LOG — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"log","arrow":"log","bright":"log","ring":false,"head":"SHIP'S LOG","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ then Up: LOAD — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"load","arrow":"load","bright":"log","ring":false,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ then Down twice: HELP — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"help","arrow":"help","bright":"load,log","ring":false,"head":"HELP","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Tab twice: the button in HANDBOOK’s panel — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-map","lit":"help","arrow":"help","bright":"help","ring":true,"head":"HELP","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ an arrow from inside a panel goes on from its item — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-map","lit":"handbook","arrow":"handbook","bright":"help","ring":true,"head":"CAPTAIN'S HANDBOOK","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ the mouse over SAVE: SAVE alone is lit, its panel not opened — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-map","lit":"save","arrow":"save","bright":"save","ring":true,"head":"CAPTAIN'S HANDBOOK","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ an arrow goes on from where the mouse was — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-map","lit":"load","arrow":"load","bright":"save","ring":true,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ the item under the resting mouse is no longer lit too — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-map","lit":"load","arrow":"load","bright":"save,load","ring":true,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ mouse over SETTINGS, then Tab: into the SETTINGS panel — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BUTTON","lit":"settings","arrow":"settings","bright":"settings,save,load","ring":true,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✓ mouse over QUIT: lit, and a key would no longer go to SETTINGS
+  ✓ Enter there only shows the question
+  ✓ a click picks HELP
+  ✗ Down after the click: HANDBOOK — {"open":true,"paused":true,"on":"help","in":null,"other":"pause-item","lit":"handbook","arrow":"handbook","bright":"help","ring":true,"head":"CAPTAIN'S HANDBOOK","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ past LOAD with the mouse to a SAVE slot: SAVE is the one lit again — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"load","arrow":"load","bright":"load","ring":false,"head":"SAVE GAME","n":{"saved":1,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✓ Esc closes, opens, closes
+  ✗ opened with the mouse already lying where QUIT appears: still RESUME, alone — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"quit","arrow":"quit","bright":"quit","ring":false,"head":"WELCOME, CAPTAIN.","n":{"saved":1,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✓ and as soon as the mouse moves, what it points at
+  ✗ after a dozen more openings and closings it starts on RESUME as ever — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"quit","arrow":"quit","bright":"resume","ring":false,"head":"WELCOME, CAPTAIN.","n":{"saved":1,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✓ the voyage is as before
+  ✓ mix: no error, nothing asked outside
+— press
+  ✗ Tab + Enter: each of the eight does its own thing, once — [["settings",false,"settings","resume","WELCOME, CAPTAIN.",false]]
+  ✓ Tab + Enter: no error, nothing asked outside
+  ✗ arrows + Enter: each of the eight does its own thing, once — [["settings",false,null,"settings","SETTINGS",true],["save",false,null,"save","SAVE GAME",true],["load",false,null,"load","LOAD GAME",true],["log",false,null,"log","SHIP'S LOG",true],["help",false,null,"help","HELP",true],["handbook",false,null,"handbook","CAPTAIN'S HANDBOOK",true],["quit",false,null,"quit","QUIT TO TITLE",true],["resume",false,null
+  ✓ arrows + Enter: no error, nothing asked outside
+  ✓ Tab + Space: each of the eight does its own thing, once
+  ✓ Tab + Space: no error, nothing asked outside
+  ✗ arrows + Space: each of the eight does its own thing, once — [["settings",false,null,"settings","SETTINGS",true],["save",false,null,"save","SAVE GAME",true],["load",false,null,"load","LOAD GAME",true],["log",false,null,"log","SHIP'S LOG",true],["help",false,null,"help","HELP",true],["handbook",false,null,"handbook","CAPTAIN'S HANDBOOK",true],["quit",false,null,"quit","QUIT TO TITLE",true],["resume",false,null
+  ✓ arrows + Space: no error, nothing asked outside
+— icons
+  ✗ 1920×1080: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book — ["tes/interface/pause/resume.png","s/interface/pause/settings.png","rites/interface/pause/save.png","rites/interface/pause/load.png","prites/interface/pause/log.png","rites/interface/pause/help.png","prites/interface/pause/log.png","rites/interface/pause/quit.png"]
+  ✗ 1920×1080: 32×32, one tone, hard edges (59% filled) — {"id":"handbook","u":"http://127.0.0.1:8791/phaseh/sprites/interface/pause/log.png","size":[32,23],"soft":0,"tint":3,"fill":0.5910326086956522,"drawn":"38×38","left":34,"mid":0,"text":80,"px":"pixelated","colour":"rgb(232, 216, 160)","lit":"rgb(232, 216, 160)"}
+  ✓ 1920×1080: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1920×1080: no error, nothing asked outside
+  ✗ 1600×900: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book — ["tes/interface/pause/resume.png","s/interface/pause/settings.png","rites/interface/pause/save.png","rites/interface/pause/load.png","prites/interface/pause/log.png","rites/interface/pause/help.png","prites/interface/pause/log.png","rites/interface/pause/quit.png"]
+  ✗ 1600×900: 32×32, one tone, hard edges (59% filled) — {"id":"handbook","u":"http://127.0.0.1:8791/phaseh/sprites/interface/pause/log.png","size":[32,23],"soft":0,"tint":3,"fill":0.5910326086956522,"drawn":"38×38","left":34,"mid":0,"text":80,"px":"pixelated","colour":"rgb(232, 216, 160)","lit":"rgb(232, 216, 160)"}
+  ✓ 1600×900: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1600×900: no error, nothing asked outside
+  ✗ 1440×900: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book — ["tes/interface/pause/resume.png","s/interface/pause/settings.png","rites/interface/pause/save.png","rites/interface/pause/load.png","prites/interface/pause/log.png","rites/interface/pause/help.png","prites/interface/pause/log.png","rites/interface/pause/quit.png"]
+  ✗ 1440×900: 32×32, one tone, hard edges (59% filled) — {"id":"handbook","u":"http://127.0.0.1:8791/phaseh/sprites/interface/pause/log.png","size":[32,23],"soft":0,"tint":3,"fill":0.5910326086956522,"drawn":"38×38","left":34,"mid":0,"text":80,"px":"pixelated","colour":"rgb(232, 216, 160)","lit":"rgb(232, 216, 160)"}
+  ✓ 1440×900: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1440×900: no error, nothing asked outside
+  ✗ 1366×768: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book — ["tes/interface/pause/resume.png","s/interface/pause/settings.png","rites/interface/pause/save.png","rites/interface/pause/load.png","prites/interface/pause/log.png","rites/interface/pause/help.png","prites/interface/pause/log.png","rites/interface/pause/quit.png"]
+  ✗ 1366×768: 32×32, one tone, hard edges (59% filled) — {"id":"handbook","u":"http://127.0.0.1:8791/phaseh/sprites/interface/pause/log.png","size":[32,23],"soft":0,"tint":3,"fill":0.5910326086956522,"drawn":"38×38","left":34,"mid":0,"text":80,"px":"pixelated","colour":"rgb(232, 216, 160)","lit":"rgb(232, 216, 160)"}
+  ✓ 1366×768: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1366×768: no error, nothing asked outside
+  ✗ 1280×720: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book — ["tes/interface/pause/resume.png","s/interface/pause/settings.png","rites/interface/pause/save.png","rites/interface/pause/load.png","prites/interface/pause/log.png","rites/interface/pause/help.png","prites/interface/pause/log.png","rites/interface/pause/quit.png"]
+  ✗ 1280×720: 32×32, one tone, hard edges (59% filled) — {"id":"handbook","u":"http://127.0.0.1:8791/phaseh/sprites/interface/pause/log.png","size":[32,23],"soft":0,"tint":3,"fill":0.5910326086956522,"drawn":"38×38","left":34,"mid":0,"text":80,"px":"pixelated","colour":"rgb(232, 216, 160)","lit":"rgb(232, 216, 160)"}
+  ✓ 1280×720: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1280×720: no error, nothing asked outside
+  ✗ 1024×768: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book — ["tes/interface/pause/resume.png","s/interface/pause/settings.png","rites/interface/pause/save.png","rites/interface/pause/load.png","prites/interface/pause/log.png","rites/interface/pause/help.png","prites/interface/pause/log.png","rites/interface/pause/quit.png"]
+  ✗ 1024×768: 32×32, one tone, hard edges (59% filled) — {"id":"handbook","u":"http://127.0.0.1:8791/phaseh/sprites/interface/pause/log.png","size":[32,23],"soft":0,"tint":3,"fill":0.5910326086956522,"drawn":"38×38","left":34,"mid":0,"text":80,"px":"pixelated","colour":"rgb(232, 216, 160)","lit":"rgb(232, 216, 160)"}
+  ✓ 1024×768: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 1024×768: no error, nothing asked outside
+  ✗ 960×640: eight items, eight pictures, HANDBOOK's its own and SHIP'S LOG's the open book — ["tes/interface/pause/resume.png","s/interface/pause/settings.png","rites/interface/pause/save.png","rites/interface/pause/load.png","prites/interface/pause/log.png","rites/interface/pause/help.png","prites/interface/pause/log.png","rites/interface/pause/quit.png"]
+  ✗ 960×640: 32×32, one tone, hard edges (59% filled) — {"id":"handbook","u":"http://127.0.0.1:8791/phaseh/sprites/interface/pause/log.png","size":[32,23],"soft":0,"tint":3,"fill":0.5910326086956522,"drawn":"38×38","left":34,"mid":0,"text":80,"px":"pixelated","colour":"rgb(232, 216, 160)","lit":"rgb(232, 216, 160)"}
+  ✓ 960×640: all drawn 38×38 in one column, labels in line, in the item's own colour
+  ✓ 960×640: no error, nothing asked outside
+— handbook
+  ✓ Tab, Enter: the handbook opens
+  ✓ Tab, Enter: in one tab
+  ✓ Tab, Enter: back in the game, still paused, the focus where it was
+  ✓ Space: the handbook opens
+  ✓ Space: in one tab
+  ✓ Space: back in the game, still paused, the focus where it was
+  ✓ the panel’s button, Enter: the handbook opens
+  ✓ the panel’s button, Enter: in one tab
+  ✗ the panel’s button, Enter: back in the game, still paused, the focus where it was — {"open":true,"paused":true,"on":"quit","in":null,"other":"pause-item","lit":"handbook","arrow":"handbook","bright":"handbook","ring":true,"head":"CAPTAIN'S HANDBOOK","n":{"saved":0,"loaded":0,"tabs":3,"log":0},"same":true}
+  ✓ Enter held for over a second: one tab
+  ✓ the voyage is as before
+  ✓ RESUME, chosen, resumes
+  ✓ handbook: no error, nothing asked outside
+— settings
+  ✓ the panel is up, nothing set
+  ✗ settings stopped: page.evaluate: TypeError: Cannot read properties of null (reading 'textSpeed')
+— save
+  ✓ Enter and Space on SAVE itself write nothing
+  ✗ Enter on the empty SLOT 2: saved there, once, and nowhere else — {"saved":0,"loaded":0,"tabs":0,"log":0}
+  ✗ the focus is still on SLOT 2 — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"save","arrow":"save","bright":"save","ring":false,"head":"SAVE GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Space on the empty SLOT 3: the same — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"save","arrow":"save","bright":"save","ring":false,"head":"SAVE GAME","n":{"saved":1,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Enter on the filled SLOT 1 asks first, on CANCEL — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"save","arrow":"save","bright":"save","ring":false,"head":"SAVE GAME","n":{"saved":1,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ arrows don’t move the terminal behind the question
+  ✗ Enter on CANCEL: not overwritten, back on SLOT 1 — [{"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"log","arrow":"log","bright":"log","ring":false,"head":"SHIP'S LOG","n":{"saved":1,"loaded":0,"tabs":0,"log":0},"same":true},77]
+  ✗ Space on the filled SLOT 1 asks first, on CANCEL — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BUTTON","lit":"log","arrow":"log","bright":"log","ring":true,"head":"SHIP'S LOG","n":{"saved":1,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ arrows don’t move the terminal behind the question
+  ✗ Space on CANCEL: not overwritten, back on SLOT 1 — [{"open":true,"paused":true,"on":null,"in":null,"other":"outside BUTTON","lit":"handbook","arrow":"handbook","bright":"handbook","ring":true,"head":"CAPTAIN'S HANDBOOK","n":{"saved":1,"loaded":0,"tabs":0,"log":0},"same":true},77]
+  ✗ Esc answers no and leaves the terminal up — {"open":false,"paused":false,"on":null,"in":null,"other":"outside BODY","lit":"handbook","arrow":"handbook","bright":"handbook","ring":false,"head":"CAPTAIN'S HANDBOOK","n":{"saved":1,"loaded":0,"tabs":1,"log":0},"same":true}
+  ✗ Enter held on it: the question, unanswered — [null,77]
+  ✓ save: no error, nothing asked outside
+— load
+  ✓ Enter and Space on LOAD itself load nothing
+  ✗ Tab skips the empty slots — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-inv","lit":"load","arrow":"load","bright":"load","ring":true,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ and goes on to SHIP'S LOG
+  ✗ Enter on SLOT 2 asks first, on CANCEL — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-inv","lit":"load","arrow":"load","bright":"load","ring":true,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Enter on CANCEL: nothing loaded, back on SLOT 2 — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-inv","lit":"load","arrow":"load","bright":"load","ring":true,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Space on SLOT 2 asks first, on CANCEL — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-inv","lit":"load","arrow":"load","bright":"load","ring":true,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Space on CANCEL: nothing loaded, back on SLOT 2 — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-inv","lit":"load","arrow":"load","bright":"load","ring":true,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ LOAD, chosen: loaded once, the terminal closed — [{"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"load","arrow":"load","bright":"load","ring":false,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true},0]
+  ✓ load: no error, nothing asked outside
+— quit
+  ✗ Enter, Space, Enter on QUIT: only the question — {"open":false,"paused":false,"on":null,"in":null,"other":"outside BODY","lit":"resume","arrow":"resume","bright":"resume","ring":false,"head":"WELCOME, CAPTAIN.","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Enter on CANCEL: no quit, the voyage goes on — {"open":false,"paused":false,"on":null,"in":null,"other":"outside BODY","lit":"resume","arrow":"resume","bright":"resume","ring":false,"head":"WELCOME, CAPTAIN.","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Space on CANCEL: no quit, the voyage goes on — {"open":true,"paused":true,"on":"help","in":null,"other":"pause-item selected","lit":"help","arrow":"help","bright":"resume,help","ring":true,"head":"HELP","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Esc on CONFIRM: no quit — {"open":true,"paused":true,"on":null,"in":null,"other":"outside BODY","lit":"resume","arrow":"resume","bright":"resume","ring":false,"head":"WELCOME, CAPTAIN.","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Tab reaches CONFIRM and does nothing by itself — {"open":false,"paused":false,"on":null,"in":null,"other":"outside BODY","lit":"resume","arrow":"resume","bright":"resume","ring":false,"head":"WELCOME, CAPTAIN.","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Enter on CONFIRM: the title
+  ✓ quit: no error, nothing asked outside
+— hold
+  ✗ a game button had the focus: the terminal takes it — {"open":true,"paused":true,"on":null,"in":null,"other":"outside stop-log-btn","lit":"resume","arrow":"resume","bright":"resume","ring":true,"head":"WELCOME, CAPTAIN.","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Enter held on RESUME: resumes, gives the focus back, and doesn’t press the button that gets it — [{"open":false,"paused":false,"on":null,"in":null,"other":"outside BUTTON","lit":"resume","arrow":"resume","bright":"resume","ring":true,"head":"WELCOME, CAPTAIN.","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true},0]
+  ✓ Enter held straight after opening: the same
+  ✓ hold Enter: no error, nothing asked outside
+  ✗ a game button had the focus: the terminal takes it — {"open":true,"paused":true,"on":null,"in":null,"other":"outside stop-log-btn","lit":"resume","arrow":"resume","bright":"resume","ring":true,"head":"WELCOME, CAPTAIN.","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✗ Space held on RESUME: resumes, gives the focus back, and doesn’t press the button that gets it — [{"open":true,"paused":true,"on":null,"in":null,"other":"outside BUTTON","lit":"resume","arrow":"resume","bright":"resume","ring":true,"head":"WELCOME, CAPTAIN.","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true},0]
+  ✓ Space held straight after opening: the same
+  ✓ hold Space: no error, nothing asked outside
+— behind
+  ✗ seventy Tabs, past both ends: never onto the game behind — ["btn-inv","btn-map","ai-bubble-x","stop-log-btn","stop-choice","stop-choice","stop-choice hint","stop-choice","stop-choice hint","stop-choice hint","stop-btn","btn-inv","btn-map","ai-bubble-x","stop-log-btn","stop-choice","stop-choice","stop-choice hint","stop-choice","stop-choice hint","stop-choice hint","stop-btn","stop-btn","stop-choice hint","sto
+  ✓ and never caught: two rounds pass every item twice
+  ✓ closed: the game’s own buttons answer again
+  ✓ by keyboard too
+  ✓ behind: no error, nothing asked outside
+  ✗ OPEN SHIP'S LOG by Enter: the log, once — {"open":true,"paused":true,"on":null,"in":null,"other":"outside btn-inv","lit":"log","arrow":"log","bright":"log","ring":true,"head":"SHIP'S LOG","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✓ log: no error, nothing asked outside
+— title
+  ✗ Tab: its five items, all agreeing — [["resume",true],["settings",false],["save",false],["load",false],["log",false],["help",false],["handbook",false]]
+  ✗ Down wraps to RESUME
+  ✗ RESUME: back on btn-new, nothing pressed
+  ✓ Space on the terminal never reaches NEW GAME behind it
+  ✓ title: no error, nothing asked outside
+— states
+  ✓ cockpit: reached
+  ✓ cockpit: Esc pauses
+  ✗ cockpit: Tab, arrows, Enter and Space all agree — [["settings","resume"],["save","resume"],["load","resume"],["log","resume"],["help","resume"],["handbook","resume"],["quit","resume"]]
+  ✓ cockpit: the game behind hasn’t moved
+  ✓ cockpit: RESUME resumes
+  ✓ cockpit: no error, nothing asked outside
+— states
+  ✓ station: reached
+  ✓ station: Esc pauses
+  ✗ station: Tab, arrows, Enter and Space all agree — [["settings","resume"],["save","resume"],["load","resume"],["log","resume"],["help","resume"],["handbook","resume"],["quit","resume"],["Enter","resume","help"],["Space",null,"resume"],["ArrowUp",null,"resume"],["Enter",null,"resume"],["ArrowDown",null,"resume"],["ArrowDown",null,"resume"],["ArrowDown",null,"resume"],["Enter",null,"resume"],["Space",null,"resum
+  ✓ station: the game behind hasn’t moved
+  ✓ station: RESUME resumes
+  ✓ station: no error, nothing asked outside
+— states
+  ✓ encounter: reached
+  ✓ encounter: Esc pauses
+  ✗ encounter: Tab, arrows, Enter and Space all agree — [["settings","resume"],["save","resume"],["load","resume"],["log","resume"],["help","resume"],["handbook","resume"],["quit","resume"],["settings","resume"],["save","resume"],["Enter","save","help"],["ArrowUp","save","settings"],["Enter","save","settings"],["ArrowDown","save","load"],["ArrowDown","save","log"],["Enter","save","log"]]
+  ✓ encounter: the game behind hasn’t moved
+  ✗ encounter: RESUME resumes — {"open":true,"paused":true,"on":"save","in":null,"other":"pause-item","lit":"load","arrow":"load","bright":"save,load","ring":true,"head":"LOAD GAME","n":{"saved":0,"loaded":0,"tabs":0,"log":0},"same":true}
+  ✓ encounter: no error, nothing asked outside
+— states
+  ✓ aiming: reached
+  ✓ aiming: Esc pauses
+  ✗ aiming: Tab, arrows, Enter and Space all agree — [["settings","resume"],["save","resume"],["load","resume"],["log","resume"],["help","resume"],["handbook","resume"],["quit","resume"],["settings","resume"],["save","resume"],["load","resume"],["log","resume"],["help","resume"],["handbook","resume"],["quit","resume"]]
+  ✓ aiming: the game behind hasn’t moved
+  ✓ aiming: RESUME resumes
+  ✓ aiming: no error, nothing asked outside
+— states
+  ✓ breach: reached
+  ✓ breach: Esc pauses
+  ✗ breach: Tab, arrows, Enter and Space all agree — [["settings","resume"],["save","resume"],["load","resume"],["log","resume"],["help","resume"],["handbook","resume"],["quit","resume"]]
+  ✗ breach: the game behind hasn’t moved — [0,0,0,[],0,0,0]
+  ✓ breach: RESUME resumes
+  ✓ breach: no error, nothing asked outside
+
+total: 84 passed, 88 failed

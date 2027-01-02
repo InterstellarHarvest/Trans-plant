@@ -1,0 +1,12 @@
+First tries, and what was wrong
+
+In the candidate, found and corrected before the final runs
+1. Past the last button of QUIT, Tab left the menu for the browser, and then came back to QUIT, not to the top. Chromium went round QUIT and its two buttons. Tab now comes round by ESC X. (implementation)
+2. The first version switched off everything outside the game's own frame as well. In the game nothing is there, but it is not the menu's business. It now stops at the frame. The tests affected were run again. (implementation)
+
+In the new test itself, not the game
+3. It read an item's colour during its tenth-of-a-second fade. It now waits. (test)
+4. It put the browser's own "open a tab" back wrongly, so the handbook could not open in the test. (test)
+5. It looked for the aiming state under a name the page does not share. It now reads it from the screen. (test)
+
+The older tests passed at the first try. In the final runs nothing failed and nothing had to be repeated.
