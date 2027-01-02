@@ -3341,6 +3341,7 @@ function initSalvage(container, onResult, opts){
     <div class="sal-stage" id="sal-stage">
       <img class="sal-bg" id="sal-bg" src="${sceneBg}" alt="">
       <div class="sal-bay-glow${DERELICT ? ' sal-bay-mark' : ''}" id="sal-bay-glow"></div>
+      <div class="sal-clutter" id="sal-clutter"></div>
       <div class="sal-items" id="sal-items"></div>
       <canvas class="sal-canvas" id="sal-canvas" width="720" height="480"></canvas>
       <div class="sal-hud">
@@ -3381,7 +3382,7 @@ function initSalvage(container, onResult, opts){
     thickness:HUDCUR.thickness, outline:HUDCUR.outline, opacity:HUDCUR.opacity,
   });
 
-  // ── Foreground drifting asteroid clutter ──
+  // ── Drifting asteroid clutter, behind the salvage (ruling 163) ──
   // Only on space-context bgs (`space`, `deepspace`). The bg literally named
   // "asteroid" is an asteroid SURFACE, not a field — no foreground rocks.
   // "planet" is a planet surface — also no.
@@ -3390,12 +3391,14 @@ function initSalvage(container, onResult, opts){
   // Layer is rolled at spawn time and never changes.
   const asteroids = [];  // {el, fx, fy, vx, vy, rot, vrot, layer}
   const ASTEROID_LAYERS = [
-    {scale:[0.4,0.6],  speed:0.45, bri:0.45, z:1},  // back  (dim, distant)
-    {scale:[0.6,0.85], speed:0.7,  bri:0.7,  z:2},  // mid
-    {scale:[0.85,1.2], speed:1.0,  bri:1.0,  z:3},  // front (full bright)
+    {scale:[0.4,0.6],  speed:0.45, bri:0.35, z:1},  // back  (dim, distant)
+    {scale:[0.6,0.85], speed:0.7,  bri:0.5,  z:2},  // mid
+    {scale:[0.85,1.2], speed:1.0,  bri:0.65, z:3},  // front (ruling 163: darker than any salvage)
   ];
+  const geology = AsteroidArt.fieldAt(STATE.currentId);
+  if (wantsAsteroids) AsteroidArt.preload(geology);
   function spawnAsteroid(initial) {
-    const src = pickRandom(ASTEROID_FILES);
+    const { src } = AsteroidArt.pick(geology, Math.random(), { inUse: new Set(asteroids.map(a => a.src)) });
     const layer = ASTEROID_LAYERS[Math.floor(Math.random() * ASTEROID_LAYERS.length)];
     const speedMul = layer.speed;
     let vx = drift.dx * speedMul + (Math.random()-0.5) * (drift.jx||0.01);
@@ -3424,8 +3427,8 @@ function initSalvage(container, onResult, opts){
     a.style.setProperty('--scl', scale);
     a.style.setProperty('--rot', rot+'deg');
     a.style.setProperty('--bri', layer.bri);
-    stage.insertBefore(a, glowEl);
-    asteroids.push({el:a, fx, fy, vx, vy, rot, vrot});
+    document.getElementById('sal-clutter').appendChild(a);
+    asteroids.push({el:a, fx, fy, vx, vy, rot, vrot, src});
   }
   let asteroidSpawnIv = null;
   if (wantsAsteroids) {
@@ -3707,7 +3710,7 @@ function initSalvage(container, onResult, opts){
     for (const it of items)   updateTractorable(it);
     for (const h  of hazards) updateTractorable(h);
 
-    // Foreground drifting asteroid clutter (tumbling, parallax layers)
+    // Drifting asteroid clutter (tumbling, parallax layers)
     for (let i = asteroids.length - 1; i >= 0; i--) {
       const a = asteroids[i];
       a.fx += a.vx * dt;

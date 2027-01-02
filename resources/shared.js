@@ -726,35 +726,6 @@ if (document.readyState === 'loading') {
 }
 
 
-/* ============================================================
-   Asteroid sprite pool
-   ------------------------------------------------------------
-   The shared 81-sprite asteroid grid, for any space-context
-   surface (viewscreen, encounter bg layer, salvage debris field).
-   ============================================================ */
-
-const ASTEROIDS_DIR = 'sprites/asteroids/';
-const ASTEROID_FILES = (() => {
-  const out = [];
-  for (let r = 1; r <= 9; r++) for (let c = 1; c <= 9; c++) {
-    out.push(ASTEROIDS_DIR + 'r' + r + '_c' + c + '.png');
-  }
-  return out;
-})();
-
-// N unique asteroid sprites from the grid (sampled without
-// replacement). The first argument is the demos' call label; picks
-// are not cached.
-//   pickAsteroids('salvage-debris', 12)    → 12 unique paths
-function pickAsteroids(label, n) {
-  const pool = ASTEROID_FILES.slice();
-  const chosen = [];
-  for (let i = 0, k = Math.min(n, pool.length); i < k; i++) {
-    chosen.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  }
-  return chosen;
-}
-
 // Loot pools by scene context, drawn by weight.
 // r = resource/material id matching materials.json. w = relative weight.
 const CRATE_POOLS = {
