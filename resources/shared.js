@@ -855,6 +855,20 @@ function tpConfirm(opts) {
 }
 window.tpConfirm = tpConfirm;
 
+/* tpOpenHandbook — the Captain's Handbook (the published web manual) in a
+   new tab, from the title menu and the Bridge Terminal. The path is relative
+   to the page, so it holds on Pages, on any server and from disk; noopener:
+   the manual gets no handle on the game. It only opens the tab: nothing here
+   reads or writes the run, the save or the pause. A double-click or a held
+   key opens one tab, not several. */
+let _handbookAt = -Infinity;
+function tpOpenHandbook() {
+  const now = performance.now(), again = now - _handbookAt < 600;
+  _handbookAt = now;
+  if (!again) window.open('docs/manual/index.html', '_blank', 'noopener');
+}
+window.tpOpenHandbook = tpOpenHandbook;
+
 function tpLoadSettings() {
   try { return JSON.parse(localStorage.getItem(TP_SETTINGS_KEY)) || {}; }
   catch (e) { return {}; }
@@ -893,6 +907,7 @@ const PauseMenu = (() => {
     { id: 'load',     label: 'LOAD',       icon: 'load.png'     },
     { id: 'log',      label: "SHIP'S LOG", icon: 'log.png'      },
     { id: 'help',     label: 'HELP',       icon: 'help.png'     },
+    { id: 'handbook', label: 'HANDBOOK',   icon: 'log.png'      }, // the book icon; HELP sits between it and SHIP'S LOG
     { id: 'quit',     label: 'QUIT',       icon: 'quit.png'     },
   ];
 
@@ -965,6 +980,12 @@ const PauseMenu = (() => {
         '<span>' + sec.label + '</span>';
       b.addEventListener('mouseenter', () => select(sec.id, false));
       b.addEventListener('click', () => activate(sec.id));
+      // Enter goes to the terminal's selection (onKey), which Tab doesn't
+      // move: on a tabbed-to HANDBOOK it must open the handbook, not RESUME.
+      if (sec.id === 'handbook') b.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') b.blur(); // the arrows take over
+        else if (e.key === 'Enter' && b.matches(':focus-visible')) { e.preventDefault(); e.stopPropagation(); activate(sec.id); }
+      });
       sidebar.appendChild(b);
     });
     overlay.addEventListener('click', e => {
@@ -1012,6 +1033,7 @@ const PauseMenu = (() => {
   function activate(id) {
     select(id, true);
     if (id === 'resume') close();
+    else if (id === 'handbook') tpOpenHandbook(); // the terminal stays up: the game is still paused on return
   }
 
   function toast(msg) {
@@ -1031,6 +1053,7 @@ const PauseMenu = (() => {
     else if (id === 'load')     c.appendChild(panelSaveLoad('load'));
     else if (id === 'log')      c.appendChild(panelLog());
     else if (id === 'help')     c.appendChild(panelHelp());
+    else if (id === 'handbook') c.appendChild(panelHandbook());
     else if (id === 'quit')     c.appendChild(panelQuit());
   }
 
@@ -1276,6 +1299,20 @@ const PauseMenu = (() => {
         'The crop is the mission. Get it home alive. ' +
         'Choose your trail, ration carefully, and listen to the AI when it sounds nervous.' +
       '</p>';
+    return w;
+  }
+
+  function panelHandbook() {
+    const w = document.createElement('div');
+    w.className = 'pause-panel';
+    w.innerHTML =
+      '<h2 class="pause-h">CAPTAIN\'S HANDBOOK</h2>' +
+      '<p class="pause-log-blurb">The Captain\'s Handbook opens in a new tab. The game stays paused here until you resume it.</p>' +
+      '<div class="pause-log-actions">' +
+        '<button type="button" class="pause-btn" data-act="open-handbook">OPEN HANDBOOK ↗</button>' +
+      '</div>' +
+      '<p class="pause-blurb">No new tab? Your browser may have blocked it. Allow pop-ups for this page, then try again.</p>';
+    w.querySelector('[data-act="open-handbook"]').addEventListener('click', tpOpenHandbook);
     return w;
   }
 
